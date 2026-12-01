@@ -4,6 +4,7 @@ import {
   Post,
   Body,
   Patch,
+  ParseUUIDPipe,
   Param,
   Query,
   Req,
@@ -42,8 +43,8 @@ export class AuthController {
 
   @Post()
   @Permissions('user.manage')
-  create(@Body() createAuthDto: CreateAuthDto) {
-    return this.authService.create(createAuthDto);
+  create(@Body() createAuthDto: CreateAuthDto, @Req() req: RequestWithUser) {
+    return this.authService.create(createAuthDto, req.user);
   }
 
   @Public()
@@ -66,7 +67,11 @@ export class AuthController {
 
   @Patch(':id')
   @Permissions('user.manage')
-  update(@Param('id') id: string, @Body() updateAuthDto: UpdateAuthDto) {
-    return this.authService.update(id, updateAuthDto);
+  update(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() updateAuthDto: UpdateAuthDto,
+    @Req() req: RequestWithUser,
+  ) {
+    return this.authService.update(id, updateAuthDto, req.user);
   }
 }

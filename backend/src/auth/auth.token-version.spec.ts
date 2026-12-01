@@ -4,7 +4,17 @@ import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '@/prisma/prisma.service';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
+import type { JwtPayload } from '@/common/types';
 import { AuthService } from './auth.service';
+
+const admin: JwtPayload = {
+  sub: 'admin-1',
+  name: 'Admin',
+  username: 'admin',
+  permissions: ['product.read'],
+  roles: ['admin'],
+  tokenVersion: 0,
+};
 
 const SESSION_ENDED_MESSAGE =
   'Tu sesión ya no es válida. Inicia sesión de nuevo.';
@@ -84,7 +94,11 @@ describe('JwtAuthGuard: versión del token', () => {
 describe('AuthService: tokens con versión', () => {
   const prisma = {
     user: { findUnique: jest.fn(), update: jest.fn() },
-    role: { findMany: jest.fn().mockResolvedValue([{ id: 'r1' }]) },
+    role: {
+      findMany: jest
+        .fn()
+        .mockResolvedValue([{ id: 'r1', rolePermissions: [] }]),
+    },
     userRole: {
       findMany: jest.fn().mockResolvedValue([{ roleId: 'r-viejo' }]),
     },
@@ -95,7 +109,10 @@ describe('AuthService: tokens con versión', () => {
     jwt as unknown as JwtService,
   );
 
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => {
+    jest.clearAllMocks();
+    prisma.user.findUnique.mockResolvedValue({ userRoles: [] });
+  });
 
   it('el login mete la versión actual del usuario en el token', async () => {
     prisma.user.findUnique.mockResolvedValue(userRow(4));
@@ -135,10 +152,12 @@ describe('AuthService: tokens con versión', () => {
   it('el admin al cambiar contraseña o roles sube la versión', async () => {
     prisma.user.update.mockResolvedValue({ id: 'u1' });
 
-    await service.update('u1', { password: 'nueva12' });
-    await service.update('u1', {
-      roleIds: ['3f1c2b4a-5d6e-4f70-8a9b-0c1d2e3f4a5b'],
-    });
+    await service.update('u1', { password: 'nueva12' }, admin);
+    await service.update(
+      'u1',
+      { roleIds: ['3f1c2b4a-5d6e-4f70-8a9b-0c1d2e3f4a5b'] },
+      admin,
+    );
 
     expect(prisma.user.update.mock.calls[0][0].data.tokenVersion).toEqual({
       increment: 1,
@@ -150,13 +169,20 @@ describe('AuthService: tokens con versión', () => {
 
   it('el admin guardando el formulario con los mismos roles no cierra las sesiones', async () => {
     prisma.user.update.mockResolvedValue({ id: 'u1' });
-    prisma.role.findMany.mockResolvedValueOnce([{ id: 'r1' }, { id: 'r2' }]);
+    prisma.role.findMany.mockResolvedValueOnce([
+      { id: 'r1', rolePermissions: [] },
+      { id: 'r2', rolePermissions: [] },
+    ]);
     prisma.userRole.findMany.mockResolvedValueOnce([
       { roleId: 'r2' },
       { roleId: 'r1' },
     ]);
 
-    await service.update('u1', { name: 'Ana María', roleIds: ['r1', 'r2'] });
+    await service.update(
+      'u1',
+      { name: 'Ana María', roleIds: ['r1', 'r2'] },
+      admin,
+    );
 
     expect(
       prisma.user.update.mock.calls[0][0].data.tokenVersion,
@@ -166,7 +192,7 @@ describe('AuthService: tokens con versión', () => {
   it('el admin al cambiar solo el nombre no cierra las sesiones', async () => {
     prisma.user.update.mockResolvedValue({ id: 'u1' });
 
-    await service.update('u1', { name: 'Ana María' });
+    await service.update('u1', { name: 'Ana María' }, admin);
 
     expect(
       prisma.user.update.mock.calls[0][0].data.tokenVersion,
