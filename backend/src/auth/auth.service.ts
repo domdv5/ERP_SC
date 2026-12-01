@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
   UnauthorizedException,
@@ -33,6 +34,19 @@ const TOKEN_USER_INCLUDE = {
 
 type TokenUser = Prisma.UserGetPayload<{ include: typeof TOKEN_USER_INCLUDE }>;
 
+const MANAGEMENT_PERMISSIONS = ['user.manage', 'system.manage'];
+const ADMIN_ROLE_NAME = 'admin';
+
+function hasManagementPower(permissionCodes: string[]) {
+  return permissionCodes.some((permissionCode) =>
+    MANAGEMENT_PERMISSIONS.includes(permissionCode),
+  );
+}
+
+function isAdmin(actor: JwtPayload) {
+  return actor.roles.includes(ADMIN_ROLE_NAME);
+}
+
 @Injectable()
 export class AuthService {
   constructor(
@@ -40,15 +54,10 @@ export class AuthService {
     private readonly jwt: JwtService,
   ) {}
 
-  async create(createAuthDto: CreateAuthDto) {
+  async create(createAuthDto: CreateAuthDto, actor: JwtPayload) {
     const { password, roleIds, ...rest } = createAuthDto;
 
-    const roles = await this.prisma.role.findMany({
-      where: { id: { in: roleIds } },
-    });
-    if (roles.length !== roleIds.length) {
-      throw new NotFoundException('Uno o más roles no existen');
-    }
+    await this.assertCanAssignRoles(actor, roleIds);
 
     const hashedPassword = await bcrypt.hash(password, 10);
     return this.prisma.user.create({
@@ -108,17 +117,18 @@ export class AuthService {
     return { access_token: this.jwt.sign(payload) };
   }
 
-  async update(id: string, updateAuthDto: UpdateAuthDto) {
+  async update(id: string, updateAuthDto: UpdateAuthDto, actor: JwtPayload) {
     const { roleIds, password, ...rest } = updateAuthDto;
 
-    if (roleIds?.length) {
-      const roles = await this.prisma.role.findMany({
-        where: { id: { in: roleIds } },
-      });
-      if (roles.length !== roleIds.length) {
-        throw new NotFoundException('Uno o más roles no existen');
-      }
+    // La propia contraseña va por PATCH /auth/me/password; roles y estado propios no se tocan
+    // Postgres acepta el UUID en mayúsculas: comparar normalizado
+    if (id.toLowerCase() === actor.sub.toLowerCase()) {
+      throw new ForbiddenException(
+        'No puede modificar su propio usuario desde aquí.',
+      );
     }
+    await this.assertCanManageUser(actor, id);
+    if (roleIds?.length) await this.assertCanAssignRoles(actor, roleIds);
 
     const hashedPassword = password
       ? await bcrypt.hash(password, 10)
@@ -141,6 +151,59 @@ export class AuthService {
       },
       select: { id: true, name: true, username: true },
     });
+  }
+
+  // Solo el rol admin da o quita el poder de gestionar usuarios o el sistema
+  private async assertCanAssignRoles(actor: JwtPayload, roleIds: string[]) {
+    const roles = await this.prisma.role.findMany({
+      where: { id: { in: roleIds } },
+      select: {
+        rolePermissions: { select: { permission: { select: { code: true } } } },
+      },
+    });
+    if (roles.length !== roleIds.length) {
+      throw new NotFoundException('Uno o más roles no existen');
+    }
+    const rolePermissionCodes = roles.flatMap((role) =>
+      role.rolePermissions.map(
+        (rolePermission) => rolePermission.permission.code,
+      ),
+    );
+    if (hasManagementPower(rolePermissionCodes) && !isAdmin(actor)) {
+      throw new ForbiddenException(
+        'Solo un administrador puede asignar roles que gestionan usuarios o el sistema.',
+      );
+    }
+  }
+
+  private async assertCanManageUser(actor: JwtPayload, targetUserId: string) {
+    const target = await this.prisma.user.findUnique({
+      where: { id: targetUserId },
+      select: {
+        userRoles: {
+          select: {
+            role: {
+              select: {
+                rolePermissions: {
+                  select: { permission: { select: { code: true } } },
+                },
+              },
+            },
+          },
+        },
+      },
+    });
+    if (!target) throw new NotFoundException('Usuario no encontrado.');
+    const targetPermissionCodes = target.userRoles.flatMap((userRole) =>
+      userRole.role.rolePermissions.map(
+        (rolePermission) => rolePermission.permission.code,
+      ),
+    );
+    if (hasManagementPower(targetPermissionCodes) && !isAdmin(actor)) {
+      throw new ForbiddenException(
+        'Solo un administrador puede modificar usuarios que gestionan usuarios o el sistema.',
+      );
+    }
   }
 
   // El formulario de usuarios siempre manda roleIds; solo cuenta si el conjunto cambió
