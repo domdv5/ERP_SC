@@ -28,8 +28,10 @@ import {
   VoidDocumentDto,
 } from './dto/index';
 import { Permissions } from '@/common/decorators/permissions.decorator';
+import { PermissionCheckedInService } from '@/common/decorators/route-access.decorator';
 import type { RequestWithUser } from '@/common/types';
 
+// Las rutas @PermissionCheckedInService validan document.{acción}.{TIPO} en el service
 @Controller('documents')
 export class DocumentsController {
   constructor(
@@ -82,8 +84,8 @@ export class DocumentsController {
     return this.documentsService.findMissingStock(id, req.user);
   }
 
-  // Sin @Permissions: el permiso depende del tipo de documento y se resuelve en el service.
   @Post()
+  @PermissionCheckedInService()
   create(
     @Body() createDocumentDto: CreateDocumentDto,
     @Req() req: RequestWithUser,
@@ -92,6 +94,7 @@ export class DocumentsController {
   }
 
   @Patch(':id')
+  @PermissionCheckedInService()
   update(
     @Param('id') id: string,
     @Body() updateDocumentDto: UpdateDocumentDto,
@@ -101,6 +104,7 @@ export class DocumentsController {
   }
 
   @Post(':id/confirm')
+  @PermissionCheckedInService()
   confirm(
     @Param('id') id: string,
     @Body() confirmDocumentDto: ConfirmDocumentDto,
@@ -110,6 +114,7 @@ export class DocumentsController {
   }
 
   @Post(':id/void')
+  @PermissionCheckedInService()
   void(
     @Param('id') id: string,
     @Body() dto: VoidDocumentDto,
@@ -119,11 +124,13 @@ export class DocumentsController {
   }
 
   @Post(':id/duplicate')
+  @PermissionCheckedInService()
   duplicate(@Param('id') id: string, @Req() req: RequestWithUser) {
     return this.documentConversion.duplicate(id, req.user);
   }
 
   @Post(':id/convert')
+  @PermissionCheckedInService()
   convert(
     @Param('id') id: string,
     @Body() convertDocumentDto: ConvertDocumentDto,
@@ -151,9 +158,8 @@ export class DocumentsController {
     res.send(buffer);
   }
 
-  // Igual que create/update/confirm/void: el permiso (document.release.{type})
-  // se resuelve dinámicamente en el service según el tipo del documento.
   @Post(':id/release-items')
+  @PermissionCheckedInService()
   releaseItems(
     @Param('id') id: string,
     @Body() releaseItemsDto: ReleaseItemsDto,
@@ -163,6 +169,7 @@ export class DocumentsController {
   }
 
   @Delete(':id')
+  @PermissionCheckedInService()
   remove(@Param('id') id: string, @Req() req: RequestWithUser) {
     return this.documentsService.remove(id, req.user);
   }

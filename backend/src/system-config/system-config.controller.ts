@@ -16,6 +16,7 @@ import { SystemConfigService } from './system-config.service';
 import { ToggleReadOnlyDto } from './dto/index';
 import { Permissions } from '@/common/decorators/permissions.decorator';
 import { Public } from '@/common/decorators/public.decorator';
+import { AnyLoggedInUser } from '@/common/decorators/route-access.decorator';
 import { BypassReadOnly } from '@/common/decorators/bypass-read-only.decorator';
 import type { RequestWithUser } from '@/common/types';
 
@@ -27,6 +28,7 @@ export class SystemConfigController {
   ) {}
 
   @Get('status')
+  @AnyLoggedInUser()
   getStatus() {
     return this.systemConfigService.getStatus();
   }
