@@ -9,6 +9,7 @@ import {
   Req,
 } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
+import { AnyLoggedInUser } from '@/common/decorators/route-access.decorator';
 import { AuthService } from './auth.service';
 import {
   ChangePasswordDto,
@@ -52,8 +53,9 @@ export class AuthController {
     return this.authService.login(loginAuthDto);
   }
 
-  // Sin @Permissions: cualquier usuario autenticado cambia solo la suya; va antes de `PATCH :id`
+  // Cada usuario cambia solo la suya; va antes de `PATCH :id`
   @Patch('me/password')
+  @AnyLoggedInUser()
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   changePassword(
     @Req() req: RequestWithUser,
