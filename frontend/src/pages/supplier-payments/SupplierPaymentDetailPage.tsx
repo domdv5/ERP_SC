@@ -215,7 +215,7 @@ export default function SupplierPaymentDetailPage() {
                         {TREASURY_PAYMENT_METHOD_LABELS[payment.method]}
                       </span>
                     </td>
-                    <td className="px-5 py-3.5 text-content-secondary font-medium text-xs whitespace-nowrap">
+                    <td className="px-5 py-3.5 text-content font-semibold text-xs whitespace-nowrap">
                       {formatCOP(Number(payment.amount))}
                     </td>
                     <td className="px-5 py-3.5 text-content-muted text-xs">
@@ -281,13 +281,13 @@ export default function SupplierPaymentDetailPage() {
                         )}
                       </Link>
                     </td>
-                    <td className="px-5 py-3.5 text-content-secondary font-medium text-xs whitespace-nowrap">
+                    <td className="px-5 py-3.5 text-content font-semibold text-xs whitespace-nowrap">
                       {formatCOP(amount)}
                     </td>
-                    <td className="px-5 py-3.5 text-content-muted text-xs whitespace-nowrap">
+                    <td className="px-5 py-3.5 text-content font-semibold text-xs whitespace-nowrap">
                       {formatCOP(cashAmount)}
                     </td>
-                    <td className="px-5 py-3.5 text-content-muted text-xs whitespace-nowrap">
+                    <td className="px-5 py-3.5 text-content font-semibold text-xs whitespace-nowrap">
                       {formatCOP(creditAmount)}
                     </td>
                   </tr>
@@ -356,7 +356,7 @@ export default function SupplierPaymentDetailPage() {
                         )}
                       </Link>
                     </td>
-                    <td className="px-5 py-3.5 text-content-secondary font-medium text-xs whitespace-nowrap">
+                    <td className="px-5 py-3.5 text-content font-semibold text-xs whitespace-nowrap">
                       {formatCOP(Number(application.amount))}
                     </td>
                   </tr>

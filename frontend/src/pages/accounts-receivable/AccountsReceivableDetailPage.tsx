@@ -191,7 +191,7 @@ export default function AccountsReceivableDetailPage() {
                           {origin.label}
                         </span>
                       </td>
-                      <td className="px-5 py-3.5 text-content-secondary font-medium text-xs whitespace-nowrap">
+                      <td className="px-5 py-3.5 text-content font-semibold text-xs whitespace-nowrap">
                         {formatCOP(Number(entry.amount))}
                         {entry.source === 'customer_payment' &&
                           Number(entry.discountAmount) > 0 && (

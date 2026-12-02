@@ -202,7 +202,7 @@ export default function AccountsPayableDetailPage() {
                           {origin.label}
                         </span>
                       </td>
-                      <td className="px-5 py-3.5 text-content-secondary font-medium text-xs whitespace-nowrap">
+                      <td className="px-5 py-3.5 text-content font-semibold text-xs whitespace-nowrap">
                         {formatCOP(Number(entry.amount))}
                         {entry.source === 'supplier_payment' && Number(entry.creditAmount) > 0 && (
                           <p className="text-content-faint text-[11px] font-normal mt-0.5">

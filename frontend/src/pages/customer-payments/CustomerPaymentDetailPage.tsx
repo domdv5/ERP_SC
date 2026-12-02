@@ -244,7 +244,7 @@ export default function CustomerPaymentDetailPage() {
                         {TREASURY_PAYMENT_METHOD_LABELS[payment.method]}
                       </span>
                     </td>
-                    <td className="px-5 py-3.5 text-content-secondary font-medium text-xs whitespace-nowrap">
+                    <td className="px-5 py-3.5 text-content font-semibold text-xs whitespace-nowrap">
                       {formatCOP(Number(payment.amount))}
                     </td>
                     <td className="px-5 py-3.5 text-content-muted text-xs">
@@ -314,19 +314,19 @@ export default function CustomerPaymentDetailPage() {
                         )}
                       </Link>
                     </td>
-                    <td className="px-5 py-3.5 text-content-secondary font-medium text-xs whitespace-nowrap">
+                    <td className="px-5 py-3.5 text-content font-semibold text-xs whitespace-nowrap">
                       {formatCOP(Number(allocation.amount))}
                     </td>
-                    <td className="px-5 py-3.5 text-content-muted text-xs whitespace-nowrap">
+                    <td className="px-5 py-3.5 text-content font-semibold text-xs whitespace-nowrap">
                       {cashAmount === null ? '—' : formatCOP(cashAmount)}
                     </td>
-                    <td className="px-5 py-3.5 text-content-muted text-xs whitespace-nowrap">
+                    <td className="px-5 py-3.5 text-content font-semibold text-xs whitespace-nowrap">
                       {allocation.creditAmount === null
                         ? '—'
                         : formatCOP(Number(allocation.creditAmount))}
                     </td>
                     {hasDiscount && (
-                      <td className="px-5 py-3.5 text-content-muted text-xs whitespace-nowrap">
+                      <td className="px-5 py-3.5 text-content font-semibold text-xs whitespace-nowrap">
                         {formatCOP(Number(allocation.discountAmount))}
                       </td>
                     )}
@@ -396,7 +396,7 @@ export default function CustomerPaymentDetailPage() {
                         <span className="text-xs text-content-faint">—</span>
                       )}
                     </td>
-                    <td className="px-5 py-3.5 text-content-secondary font-medium text-xs whitespace-nowrap">
+                    <td className="px-5 py-3.5 text-content font-semibold text-xs whitespace-nowrap">
                       {formatCOP(Number(application.amount))}
                     </td>
                   </tr>

@@ -173,13 +173,13 @@ export default function AccountsPayableSupplierStatementPage() {
                     <td className="px-5 py-3.5 text-content-muted text-xs whitespace-nowrap">
                       {formatDate(payable.document.date)}
                     </td>
-                    <td className="px-5 py-3.5 text-content-secondary font-medium text-xs whitespace-nowrap">
+                    <td className="px-5 py-3.5 text-content font-semibold text-xs whitespace-nowrap">
                       {formatCOP(Number(payable.totalAmount))}
                     </td>
-                    <td className="px-5 py-3.5 text-content-muted text-xs whitespace-nowrap">
+                    <td className="px-5 py-3.5 text-content font-semibold text-xs whitespace-nowrap">
                       {formatCOP(Number(payable.paidAmount))}
                     </td>
-                    <td className="px-5 py-3.5 text-content-secondary font-medium text-xs whitespace-nowrap">
+                    <td className="px-5 py-3.5 text-content font-semibold text-xs whitespace-nowrap">
                       {formatCOP(Number(payable.balance))}
                     </td>
                     <td className="px-5 py-3.5 text-content-muted text-xs whitespace-nowrap">
