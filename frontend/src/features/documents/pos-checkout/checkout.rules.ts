@@ -1,4 +1,3 @@
-import type { AvailableCustomerCredit, CreditLimitExceededDetail } from '../types'
 import type { PaymentLine, PriceFloorViolation } from './types'
 
 export function findPriceFloorViolations(
@@ -12,32 +11,6 @@ export function findPriceFloorViolations(
       unitPrice: line.unitPrice,
       minSalePrice: minSalePriceByProductId.get(line.productId) ?? 0,
     }))
-}
-
-// El saldo llega como string (Decimal); se pasa a número una sola vez aquí para que todo el reparto sume números.
-export function toNumericCredits(credits: AvailableCustomerCredit[]) {
-  return credits.map((credit) => ({
-    id: credit.id,
-    balance: Number(credit.balance),
-    sourceDocument: credit.sourceDocument,
-  }))
-}
-
-// Igual que missingStock: el backend responde { message, credit }, credit al lado de message
-export function parseCreditLimitError(error: unknown): CreditLimitExceededDetail | null {
-  const data = (error as { response?: { data?: unknown } })?.response?.data
-  if (typeof data !== 'object' || data === null) return null
-  const credit = (data as { credit?: unknown }).credit
-  if (typeof credit !== 'object' || credit === null) return null
-  const creditRecord = credit as Record<string, unknown>
-  if (
-    typeof creditRecord.creditLimit !== 'number' ||
-    typeof creditRecord.usedCredit !== 'number' ||
-    typeof creditRecord.availableCredit !== 'number'
-  ) {
-    return null
-  }
-  return credit as CreditLimitExceededDetail
 }
 
 // Lo que falta por cubrir (negativo = sobra); en centavos enteros para no arrastrar error de punto flotante.

@@ -52,13 +52,13 @@ export const STATUS_PILL: Record<InventoryCaseStatus, { label: string; className
   },
 }
 
-export const STATUS_OPTIONS: { value: StatusFilter; label: string }[] = [
+export const INVENTORY_CASES_STATUS_OPTIONS: { value: StatusFilter; label: string }[] = [
   { value: 'open', label: 'Abiertos' },
   { value: 'closed', label: 'Cerrados' },
   { value: 'all', label: 'Todos' },
 ]
 
-export const COLUMNS = [
+export const INVENTORY_CASES_TABLE_COLUMNS = [
   'N° caso',
   'Fecha ajuste',
   'Código',
@@ -71,4 +71,21 @@ export const COLUMNS = [
   'Fecha cierre',
   'Días abierto',
   'Estado',
+]
+
+export const CASE_MOVEMENTS_TABLE_COLUMNS = [
+  'Fecha',
+  'Documento',
+  'Tipo',
+  'Cant.',
+  'Stock',
+  'Usuario',
+]
+
+export const INVENTORY_CASES_REPORT_TABLE_COLUMNS = [
+  'Producto',
+  'Casos',
+  'Unidades',
+  'Costo aprox.',
+  'Causa principal',
 ]

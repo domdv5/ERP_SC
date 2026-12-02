@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import type { PaymentLine } from '../types'
-
 import { calculatePaymentDifference } from '../checkout.rules'
 
 export function usePaymentLines(totalToPay: number) {

@@ -7,22 +7,16 @@ import type {
   UseFormWatch,
 } from 'react-hook-form'
 import type { ScannedProductInfo } from '../types'
-
 import { cn } from '@/lib/utils'
-
 import { formatCOP } from '@/lib/format'
-
 import { computeOfficialTotals } from '../../tax.rules'
-
 import { ProductRow } from './ProductRow'
-
-import type { FormValues } from '../document-form.schema'
-
+import type { DocumentFormValues } from '../document-form.schema'
 import type { DocumentTypeFlags } from '../document-type-flags.rules'
 
 interface DocumentItemsTableProps {
-  fields: FieldArrayWithId<FormValues, 'items'>[]
-  docType: FormValues['type']
+  fields: FieldArrayWithId<DocumentFormValues, 'items'>[]
+  docType: DocumentFormValues['type']
   typeFlags: Pick<
     DocumentTypeFlags,
     | 'needsSupplier'
@@ -34,11 +28,11 @@ interface DocumentItemsTableProps {
     | 'showTimeColumn'
   >
   remove: (index: number) => void
-  register: UseFormRegister<FormValues>
-  control: Control<FormValues>
-  setValue: UseFormSetValue<FormValues>
-  watch: UseFormWatch<FormValues>
-  getValues: UseFormGetValues<FormValues>
+  register: UseFormRegister<DocumentFormValues>
+  control: Control<DocumentFormValues>
+  setValue: UseFormSetValue<DocumentFormValues>
+  watch: UseFormWatch<DocumentFormValues>
+  getValues: UseFormGetValues<DocumentFormValues>
   scannedProductInfo: ScannedProductInfo
   selectedSupplierBrandIds: string[]
   barcodeInputRef: React.RefObject<{ focus: () => void } | null>

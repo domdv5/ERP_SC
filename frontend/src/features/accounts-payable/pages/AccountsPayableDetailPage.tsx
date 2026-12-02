@@ -8,7 +8,11 @@ import { cn } from '@/lib/utils'
 import { formatCOP, docNumber } from '@/lib/format'
 import { StatusBadge } from '../components/StatusBadge'
 import { formatHistoryDate } from '../accounts-payable.utils'
-import { DOCUMENT_TYPE_LABELS, ORIGIN_BADGE } from '../accounts-payable.constants'
+import {
+  DOCUMENT_TYPE_LABELS,
+  ORIGIN_BADGE,
+  ACCOUNTS_PAYABLE_HISTORY_TABLE_COLUMNS,
+} from '../accounts-payable.constants'
 
 export default function AccountsPayableDetailPage() {
   const { id } = useParams<{ id: string }>()
@@ -156,7 +160,7 @@ export default function AccountsPayableDetailPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b-2 border-ui-border-medium">
-                  {['Fecha', 'Origen', 'Monto', 'Detalle'].map((label) => (
+                  {ACCOUNTS_PAYABLE_HISTORY_TABLE_COLUMNS.map((label) => (
                     <th
                       key={label}
                       className="text-left text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3"

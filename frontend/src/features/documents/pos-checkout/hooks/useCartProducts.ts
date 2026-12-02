@@ -2,10 +2,10 @@ import { useMemo } from 'react'
 import { useQueries } from '@tanstack/react-query'
 import { getProductByCode } from '@/features/products'
 import { findPriceFloorViolations } from '../checkout.rules'
-import type { FormValues } from '../../document-form/document-form.schema'
+import type { DocumentFormValues } from '../../document-form/document-form.schema'
 
 // El escaneo no trae precio mínimo ni producto completo; se pide el detalle de cada código del carrito aparte.
-export function useCartProducts(cartItems: FormValues['items']) {
+export function useCartProducts(cartItems: DocumentFormValues['items']) {
   // Clave por códigos, no por referencia: elegir producto en una fila vacía no cambia la referencia del arreglo
   const codesKey = JSON.stringify(cartItems.map((item) => item.productCode ?? ''))
   const uniqueProductCodes = useMemo(

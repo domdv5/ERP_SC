@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils'
 import { docNumber, formatDateOnly } from '@/lib/format'
 import { DOC_TYPE_BADGE } from '@/lib/document-badges'
 import { formatQty, formatSigned } from '../official-ledger.utils'
+import { OFFICIAL_LEDGER_PRODUCT_TABLE_COLUMNS } from '../official-ledger.constants'
 
 export default function OfficialLedgerProductPage() {
   const { productId } = useParams<{ productId: string }>()
@@ -140,7 +141,7 @@ export default function OfficialLedgerProductPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-ui-border">
-                  {['Fecha', 'Documento', 'Tercero', 'Cantidad', 'Saldo acumulado'].map((label) => (
+                  {OFFICIAL_LEDGER_PRODUCT_TABLE_COLUMNS.map((label) => (
                     <th
                       key={label}
                       className="text-left text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3"

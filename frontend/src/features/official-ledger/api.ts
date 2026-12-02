@@ -10,17 +10,19 @@ import type {
 export async function getOfficialLedger(
   params?: GetOfficialLedgerParams,
 ): Promise<OfficialLedgerListResponse> {
-  const res = await api.get<ApiResponse<OfficialLedgerListResponse>>('/official-ledger', { params })
-  return res.data.data
+  const response = await api.get<ApiResponse<OfficialLedgerListResponse>>('/official-ledger', {
+    params,
+  })
+  return response.data.data
 }
 
 export async function getOfficialLedgerProduct(
   productId: string,
   params?: GetOfficialLedgerMovementsParams,
 ): Promise<OfficialLedgerProductDetail> {
-  const res = await api.get<ApiResponse<OfficialLedgerProductDetail>>(
+  const response = await api.get<ApiResponse<OfficialLedgerProductDetail>>(
     `/official-ledger/products/${productId}`,
     { params },
   )
-  return res.data.data
+  return response.data.data
 }

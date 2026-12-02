@@ -22,7 +22,11 @@ import type { StatusFilter } from '../types'
 import { CaseStatusPill } from '../components/CaseStatusPill'
 import { DocumentLink } from '../components/DocumentLink'
 import { InventoryCasesTabs } from '../components/InventoryCasesTabs'
-import { COLUMNS, OVERDUE_DAYS, STATUS_OPTIONS } from '../inventory-cases.constants'
+import {
+  INVENTORY_CASES_TABLE_COLUMNS,
+  OVERDUE_DAYS,
+  INVENTORY_CASES_STATUS_OPTIONS,
+} from '../inventory-cases.constants'
 import { formatSignedQuantity } from '../inventory-cases.utils'
 import { useCaseWarehouses } from '../hooks/useCaseWarehouses'
 
@@ -157,7 +161,7 @@ export default function InventoryCasesPage() {
               aria-label="Estado"
               className="inline-flex max-w-full flex-wrap items-center gap-1 p-1 rounded-md bg-surface-raised border-2 border-ui-border-medium"
             >
-              {STATUS_OPTIONS.map((option) => (
+              {INVENTORY_CASES_STATUS_OPTIONS.map((option) => (
                 <button
                   key={option.value}
                   type="button"
@@ -231,7 +235,7 @@ export default function InventoryCasesPage() {
             <table className="w-full text-sm whitespace-nowrap">
               <thead>
                 <tr className="border-b border-ui-border">
-                  {COLUMNS.map((header) => (
+                  {INVENTORY_CASES_TABLE_COLUMNS.map((header) => (
                     <th
                       key={header}
                       className="text-left text-xs font-semibold text-content-faint uppercase tracking-wider px-4 py-3"

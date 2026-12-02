@@ -9,16 +9,16 @@ import { getProducts } from '@/features/products'
 import { formatCOP, formatDateTimeBogota } from '@/lib/format'
 import { splitOfficialPrice } from '../../tax.rules'
 import { cn } from '@/lib/utils'
-import type { FormValues } from '../../document-form/document-form.schema'
+import type { DocumentFormValues } from '../../document-form/document-form.schema'
 import { AvailableStockHint } from '../../components/AvailableStockHint'
 import { sumQuantityByProduct } from '../../row-grouping.rules'
 import type { ProductListItem } from '@/features/products'
 
 interface POSCartLineProps {
   index: number
-  register: UseFormRegister<FormValues>
-  control: Control<FormValues>
-  watch: UseFormWatch<FormValues>
+  register: UseFormRegister<DocumentFormValues>
+  control: Control<DocumentFormValues>
+  watch: UseFormWatch<DocumentFormValues>
   onRemove: () => void
   // La pantalla decide qué hacer con el producto elegido en una fila vacía (precio, duplicados).
   onProductSelect: (product: ProductListItem) => void

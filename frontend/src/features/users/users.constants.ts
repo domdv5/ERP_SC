@@ -9,3 +9,12 @@ export const ROLE_LABELS: Record<string, string> = {
   inventory_manager: 'Encargado de inventario',
   gerencia: 'Gerencia',
 }
+
+export const USERS_TABLE_COLUMNS = [
+  'Usuario',
+  'Nombre de usuario',
+  'Roles',
+  'Estado',
+  'Creado',
+  'Acciones',
+]

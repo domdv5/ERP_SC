@@ -1,3 +1,4 @@
+import type { DateRangeValue, RangePreset } from '@/lib/date-range'
 export type {
   AccountsReport,
   AccountTotals,
@@ -19,4 +20,8 @@ export interface ReportRangeParams {
 export interface GetRotationReportParams extends ReportRangeParams {
   warehouseId?: string
   limit?: number
+}
+
+export interface RangeDraft extends DateRangeValue {
+  preset: RangePreset
 }

@@ -1,8 +1,8 @@
 import { DOC_TYPE_ACCENT } from '../documents.constants'
-import type { FormValues } from './document-form.schema'
-import { FIXED_TYPE_LABEL } from './document-type-labels.constants'
+import type { DocumentFormValues } from './document-form.schema'
+import { FIXED_TYPE_LABEL } from './document-form.constants'
 
-export function getDocumentTypeFlags(docType: FormValues['type']) {
+export function getDocumentTypeFlags(docType: DocumentFormValues['type']) {
   // Ícono y color de acento del encabezado; se recalculan en vivo al cambiar el tipo de operación.
   const accent = DOC_TYPE_ACCENT[docType]
   // Tipos que llegan con el tipo ya fijado por deep-link: el selector se reemplaza por un pill

@@ -46,7 +46,10 @@ export const ORIGIN_BADGE: Record<
   },
 }
 
-export const STATUS_OPTIONS: { value: PayableSuppliersStatus | ''; label: string }[] = [
+export const ACCOUNTS_PAYABLE_STATUS_OPTIONS: {
+  value: PayableSuppliersStatus | ''
+  label: string
+}[] = [
   { value: '', label: 'Todos' },
   { value: 'with_balance', label: 'Con saldo' },
   { value: 'settled', label: 'Al día' },
@@ -57,7 +60,7 @@ export const SORT_OPTIONS: { value: PayableSuppliersSort; label: string }[] = [
   { value: 'oldest_debt', label: 'Deuda más antigua' },
 ]
 
-export const COLUMNS = [
+export const ACCOUNTS_PAYABLE_TABLE_COLUMNS = [
   'Proveedor',
   'Facturas',
   'Total',
@@ -68,3 +71,5 @@ export const COLUMNS = [
   'Deuda más antigua',
   'Estado',
 ]
+
+export const ACCOUNTS_PAYABLE_HISTORY_TABLE_COLUMNS = ['Fecha', 'Origen', 'Monto', 'Detalle']

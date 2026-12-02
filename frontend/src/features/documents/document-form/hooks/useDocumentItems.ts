@@ -1,9 +1,9 @@
 import { useRef, useState } from 'react'
 import { useFieldArray, type Control } from 'react-hook-form'
-import type { FormValues } from '../document-form.schema'
+import type { DocumentFormValues } from '../document-form.schema'
 import type { ScannedProductInfo } from '../types'
 
-export function useDocumentItems(control: Control<FormValues>) {
+export function useDocumentItems(control: Control<DocumentFormValues>) {
   // Datos del producto al momento de escanearlo; availableToSell queda vacío al reabrir un borrador (mostrar el "actual" engañaría, ya está reservando).
   const [scannedProductInfo, setScannedProductInfo] = useState<ScannedProductInfo>({})
 

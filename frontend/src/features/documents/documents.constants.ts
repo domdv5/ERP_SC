@@ -13,7 +13,6 @@ import {
   BadgeCheck,
   type LucideIcon,
 } from 'lucide-react'
-
 import type {
   DocumentType,
   DocumentVoidReason,
@@ -209,7 +208,7 @@ export const PRINTABLE_TYPES: ReadonlySet<DocumentType> = new Set<DocumentType>(
 ])
 
 // Estado de una nota de saldo a favor: solo 'available' | 'used' en el backend.
-export const CREDIT_STATUS_BADGE: Record<string, { label: string; className: string }> = {
+export const DOCUMENT_CREDIT_STATUS_BADGE: Record<string, { label: string; className: string }> = {
   available: {
     label: 'Disponible',
     className: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400',
@@ -259,7 +258,7 @@ export const ALL_TYPES: { value: string; label: string }[] = [
   ...DOC_TYPE_SELECT_OPTIONS,
 ]
 
-export const ALL_STATUSES: { value: string; label: string }[] = [
+export const DOCUMENTS_STATUS_OPTIONS: { value: string; label: string }[] = [
   { value: '', label: 'Todos los estados' },
   { value: 'draft', label: 'Borrador' },
   { value: 'confirmed', label: 'Confirmado' },

@@ -3,6 +3,7 @@ import { cn } from '@/lib/utils'
 import type { InventoryCaseMovement } from '../types'
 import { formatSignedQuantity, formatTime, getMovementLabel } from '../inventory-cases.utils'
 import { DocumentLink } from './DocumentLink'
+import { CASE_MOVEMENTS_TABLE_COLUMNS } from '../inventory-cases.constants'
 
 interface CaseMovementsTableProps {
   movements: InventoryCaseMovement[]
@@ -26,7 +27,7 @@ export function CaseMovementsTable({
       <table className="w-full text-sm whitespace-nowrap">
         <thead>
           <tr className="border-b border-ui-border">
-            {['Fecha', 'Documento', 'Tipo', 'Cant.', 'Stock', 'Usuario'].map((header) => (
+            {CASE_MOVEMENTS_TABLE_COLUMNS.map((header) => (
               <th
                 key={header}
                 className="text-left text-xs font-semibold text-content-faint uppercase tracking-wider px-4 py-3"

@@ -1,14 +1,9 @@
 import { useEffect, useState } from 'react'
 import type { SaleMode } from '../types'
-
 import { useQuery } from '@tanstack/react-query'
-
 import { getCreditLimit } from '../../api'
-
-import { parseCreditLimitError } from '../checkout.rules'
-
+import { parseCreditLimitError } from '../pos-checkout.utils'
 import type { CreditLimitExceededDetail } from '../../types'
-
 import { findApiErrorMessage } from '@/lib/api-error'
 
 // Cupo de crédito del cliente (modo crédito o POS con línea de pago "Crédito") y el error de cupo excedido que devuelve el backend.

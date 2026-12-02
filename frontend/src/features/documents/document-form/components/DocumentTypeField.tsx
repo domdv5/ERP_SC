@@ -6,13 +6,13 @@ import {
 } from 'react-hook-form'
 import { cn } from '@/lib/utils'
 import type { operationFormTypes } from '../../documents.rules'
-import type { FormValues } from '../document-form.schema'
+import type { DocumentFormValues } from '../document-form.schema'
 import type { DocumentTypeFlags } from '../document-type-flags.rules'
 
 interface DocumentTypeFieldProps {
-  control: Control<FormValues>
-  setValue: UseFormSetValue<FormValues>
-  replace: UseFieldArrayReplace<FormValues, 'items'>
+  control: Control<DocumentFormValues>
+  setValue: UseFormSetValue<DocumentFormValues>
+  replace: UseFieldArrayReplace<DocumentFormValues, 'items'>
   typeFlags: Pick<DocumentTypeFlags, 'accent' | 'isFixedType' | 'fixedTypeLabel'>
   availableTypes: ReturnType<typeof operationFormTypes>
   isEditing: boolean

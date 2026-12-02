@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom'
 import { useQuery, keepPreviousData } from '@tanstack/react-query'
 import { useDebounce } from 'use-debounce'
 import { Wallet, Plus } from 'lucide-react'
-
 import { getCustomerPayments } from '../api'
 import { getThirdParties, type ThirdPartyDetail } from '@/features/third-parties'
 import { usePermission } from '@/hooks/usePermission'
@@ -107,10 +106,12 @@ export default function CustomerPaymentsListPage() {
     enabled: hasClientSearch,
   })
 
-  const clientOptions: ComboboxOption[] = (clientData?.items ?? []).map((tp: ThirdPartyDetail) => ({
-    id: tp.id,
-    label: tp.name,
-  }))
+  const clientOptions: ComboboxOption[] = (clientData?.items ?? []).map(
+    (thirdParty: ThirdPartyDetail) => ({
+      id: thirdParty.id,
+      label: thirdParty.name,
+    }),
+  )
   const clientDisplayOptions: ComboboxOption[] =
     clientId && !debouncedClientSearch
       ? [

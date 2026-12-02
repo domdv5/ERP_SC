@@ -1,20 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { SelectedCredit } from '../types'
-
 import { useQuery } from '@tanstack/react-query'
-
 import { getAvailableCustomerCredits } from '../../api'
-
 import { canUseCredit, suggestCreditAmounts } from '@/lib/credit-application'
-
-import { toNumericCredits } from '../checkout.rules'
-
-interface UseAppliedCreditsArgs {
-  thirdPartyId: string
-  official: boolean
-  total: number
-  grandTotal: number
-}
+import { toNumericCredits } from '../pos-checkout.utils'
+import type { SelectedCredit, UseAppliedCreditsArgs } from '../types'
 
 export function useAppliedCredits({
   thirdPartyId,

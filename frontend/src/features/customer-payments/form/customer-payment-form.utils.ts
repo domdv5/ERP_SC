@@ -1,7 +1,7 @@
 import { todayInBogota } from '@/lib/format'
 import type { CustomerPaymentFormValues } from './customer-payment-form.schema'
 
-export const emptyDefaults = (): CustomerPaymentFormValues => ({
+export const customerPaymentEmptyValues = (): CustomerPaymentFormValues => ({
   clientId: '',
   customerBranchId: '',
   date: todayInBogota(),

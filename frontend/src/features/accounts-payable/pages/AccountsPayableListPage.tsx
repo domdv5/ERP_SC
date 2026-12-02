@@ -21,7 +21,11 @@ import type { PickedParty } from '@/components/shared'
 import { formatCOP } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { formatDate } from '../accounts-payable.utils'
-import { STATUS_OPTIONS, SORT_OPTIONS, COLUMNS } from '../accounts-payable.constants'
+import {
+  ACCOUNTS_PAYABLE_STATUS_OPTIONS,
+  SORT_OPTIONS,
+  ACCOUNTS_PAYABLE_TABLE_COLUMNS,
+} from '../accounts-payable.constants'
 import type { PayableSuppliersStatus, PayableSuppliersSort } from '../types'
 
 export default function AccountsPayableListPage() {
@@ -177,7 +181,7 @@ export default function AccountsPayableListPage() {
             onChange={(event) => setStatusFilter(event.target.value as PayableSuppliersStatus | '')}
             className="input-hard text-sm px-3 py-1.5 w-full sm:w-auto"
           >
-            {STATUS_OPTIONS.map((statusOption) => (
+            {ACCOUNTS_PAYABLE_STATUS_OPTIONS.map((statusOption) => (
               <option key={statusOption.value} value={statusOption.value}>
                 {statusOption.label}
               </option>
@@ -240,7 +244,7 @@ export default function AccountsPayableListPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b-2 border-ui-border-medium">
-                  {COLUMNS.map((column) => (
+                  {ACCOUNTS_PAYABLE_TABLE_COLUMNS.map((column) => (
                     <th
                       key={column}
                       className="text-left text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3"

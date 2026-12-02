@@ -2,11 +2,10 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useForm, useFieldArray } from 'react-hook-form'
 import { CalendarDays, User, UserCog } from 'lucide-react'
-
 import { Combobox, SegmentedToggle, CreditsPanel, CustomerBranchSelect } from '@/components/shared'
 import { cn } from '@/lib/utils'
 import { docNumber, todayInBogota } from '@/lib/format'
-import type { FormValues } from '../document-form/document-form.schema'
+import type { DocumentFormValues } from '../document-form/document-form.schema'
 import {
   canOfferCredit,
   getCreditAmount,
@@ -38,7 +37,7 @@ export default function POSCheckoutPage() {
   const navigate = useNavigate()
 
   // Reusa el form genérico solo para el input de escaneo; el resto de sus campos no se usan, la venta se arma aparte.
-  const form = useForm<FormValues>({
+  const form = useForm<DocumentFormValues>({
     defaultValues: { type: 'PV', date: todayInBogota(), items: [] },
   })
   const { fields, append, remove, replace } = useFieldArray({

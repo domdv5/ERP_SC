@@ -1,13 +1,8 @@
 import { SEPARATE_ROW_TYPES } from './documents.constants'
-import type { DocumentType } from './types'
+import type { DocumentType, ProductRowLike } from './types'
 
 export function separatesRows(docType: DocumentType) {
   return SEPARATE_ROW_TYPES.includes(docType)
-}
-
-interface ProductRowLike {
-  productId?: string
-  quantity?: unknown
 }
 
 // Fila donde sumar un producto recién escaneado; -1 = agregar fila nueva

@@ -6,7 +6,6 @@ import { useDebounce } from 'use-debounce'
 import { Controller } from 'react-hook-form'
 import { toast } from 'sonner'
 import { Plus, Trash2, Loader2, Wallet } from 'lucide-react'
-
 import { getThirdParties, type ThirdPartyDetail } from '@/features/third-parties'
 import {
   Combobox,
@@ -25,6 +24,8 @@ import {
   CUSTOMER_PAYMENT_DISCOUNT_REASONS,
   CUSTOMER_PAYMENT_DISCOUNT_REASON_LABELS,
   NO_BRANCH,
+  CUSTOMER_PAYMENT_RECEIVABLES_TABLE_COLUMNS,
+  CUSTOMER_PAYMENT_CREDITS_TABLE_COLUMNS,
 } from '../customer-payments.constants'
 import { TREASURY_PAYMENT_METHOD_LABELS } from '@/lib/treasury'
 import { ConfirmDialog } from '../components/ConfirmDialog'
@@ -94,10 +95,12 @@ export default function CustomerPaymentNewPage() {
     enabled: hasClientSearch,
   })
 
-  const clientOptions: ComboboxOption[] = (clientData?.items ?? []).map((tp: ThirdPartyDetail) => ({
-    id: tp.id,
-    label: tp.name,
-  }))
+  const clientOptions: ComboboxOption[] = (clientData?.items ?? []).map(
+    (thirdParty: ThirdPartyDetail) => ({
+      id: thirdParty.id,
+      label: thirdParty.name,
+    }),
+  )
   const clientDisplayOptions: ComboboxOption[] =
     clientId && !debouncedClientSearch
       ? [
@@ -277,7 +280,7 @@ export default function CustomerPaymentNewPage() {
                     <table className="w-full text-sm">
                       <thead>
                         <tr className="border-b border-ui-border">
-                          {['', 'Documento', 'Fecha', 'Saldo', 'Abono'].map((label) => (
+                          {CUSTOMER_PAYMENT_RECEIVABLES_TABLE_COLUMNS.map((label) => (
                             <th
                               key={label}
                               className="text-left text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3"
@@ -362,7 +365,7 @@ export default function CustomerPaymentNewPage() {
                     <table className="w-full text-sm">
                       <thead>
                         <tr className="border-b border-ui-border">
-                          {['Fecha', 'Origen', 'Saldo', 'Usar en este recibo'].map((label) => (
+                          {CUSTOMER_PAYMENT_CREDITS_TABLE_COLUMNS.map((label) => (
                             <th
                               key={label}
                               className="text-left text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3"

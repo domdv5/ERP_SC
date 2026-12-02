@@ -23,6 +23,7 @@ import {
 import { usePermission } from '@/hooks/usePermission'
 import { cn } from '@/lib/utils'
 import { formatBogotaDate } from '@/lib/format'
+import { USERS_TABLE_COLUMNS } from '../users.constants'
 
 export default function UsersPage() {
   const queryClient = useQueryClient()
@@ -211,16 +212,14 @@ export default function UsersPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b-2 border-ui-border-medium">
-                  {['Usuario', 'Nombre de usuario', 'Roles', 'Estado', 'Creado', 'Acciones'].map(
-                    (header) => (
-                      <th
-                        key={header}
-                        className="text-left text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3"
-                      >
-                        {header}
-                      </th>
-                    ),
-                  )}
+                  {USERS_TABLE_COLUMNS.map((header) => (
+                    <th
+                      key={header}
+                      className="text-left text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3"
+                    >
+                      {header}
+                    </th>
+                  ))}
                 </tr>
               </thead>
               <tbody className="divide-y divide-ui-divide">

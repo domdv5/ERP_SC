@@ -8,7 +8,10 @@ import { getClientStatement } from '../api'
 import { formatCOP, docNumber } from '@/lib/format'
 import { StatusBadge } from '../components/StatusBadge'
 import { formatDate } from '../accounts-receivable.utils'
-import { DOCUMENT_TYPE_LABELS } from '../accounts-receivable.constants'
+import {
+  DOCUMENT_TYPE_LABELS,
+  ACCOUNTS_RECEIVABLE_BRANCH_TABLE_COLUMNS,
+} from '../accounts-receivable.constants'
 
 export default function AccountsReceivableClientStatementPage() {
   const { clientId } = useParams<{ clientId: string }>()
@@ -139,16 +142,14 @@ export default function AccountsReceivableClientStatementPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b-2 border-ui-border-medium">
-                  {['Sucursal', 'Deuda', 'Pagado', 'Saldo', 'Saldo a favor (administración)'].map(
-                    (label) => (
-                      <th
-                        key={label}
-                        className="text-left text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3"
-                      >
-                        {label}
-                      </th>
-                    ),
-                  )}
+                  {ACCOUNTS_RECEIVABLE_BRANCH_TABLE_COLUMNS.map((label) => (
+                    <th
+                      key={label}
+                      className="text-left text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3"
+                    >
+                      {label}
+                    </th>
+                  ))}
                 </tr>
               </thead>
               <tbody className="divide-y divide-ui-divide">

@@ -22,11 +22,11 @@ export default function CreditsDetailPage() {
     queryKey: ['credits', tab, 'detail', id],
     queryFn: async () => {
       if (isCustomer) {
-        const res = await getCustomerCredits(id!)
-        return { header: res.customer, credits: res.credits }
+        const response = await getCustomerCredits(id!)
+        return { header: response.customer, credits: response.credits }
       }
-      const res = await getSupplierCredits(id!)
-      return { header: res.supplier, credits: res.credits }
+      const response = await getSupplierCredits(id!)
+      return { header: response.supplier, credits: response.credits }
     },
     staleTime: 5 * 60 * 1000,
     enabled: Boolean(id),

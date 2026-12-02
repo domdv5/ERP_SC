@@ -1,12 +1,12 @@
 import { Controller, type Control, type UseFormSetValue } from 'react-hook-form'
 import { cn } from '@/lib/utils'
 import type { WarehouseListItem } from '@/features/warehouses'
-import type { FormValues } from '../document-form.schema'
+import type { DocumentFormValues } from '../document-form.schema'
 import type { TransferLocations } from '../hooks/useTransferLocations'
 
 interface TransferFieldsProps {
-  control: Control<FormValues>
-  setValue: UseFormSetValue<FormValues>
+  control: Control<DocumentFormValues>
+  setValue: UseFormSetValue<DocumentFormValues>
   transfer: TransferLocations
 }
 

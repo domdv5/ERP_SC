@@ -3,7 +3,6 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useQuery, keepPreviousData } from '@tanstack/react-query'
 import { useDebounce } from 'use-debounce'
 import { PiggyBank } from 'lucide-react'
-
 import { getCredits } from '../api'
 import { usePermission } from '@/hooks/usePermission'
 import {
@@ -18,7 +17,7 @@ import {
 import type { PickedParty } from '@/components/shared'
 import { cn } from '@/lib/utils'
 import { formatCOP } from '@/lib/format'
-import { TAB_LABEL } from '../credits.constants'
+import { TAB_LABEL, CREDITS_TABLE_COLUMNS } from '../credits.constants'
 import type { CreditsTab } from '../types'
 
 export default function CreditsListPage() {
@@ -159,7 +158,7 @@ export default function CreditsListPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-ui-border">
-                  {['Tercero', 'Documento', 'Saldos', 'Total disponible'].map((label) => (
+                  {CREDITS_TABLE_COLUMNS.map((label) => (
                     <th
                       key={label}
                       className="text-left text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3"

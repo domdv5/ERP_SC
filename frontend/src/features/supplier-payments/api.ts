@@ -12,32 +12,32 @@ import type {
 export async function getSupplierPayments(
   params?: GetSupplierPaymentsParams,
 ): Promise<SupplierPaymentListResponse> {
-  const res = await api.get<ApiResponse<SupplierPaymentListResponse>>('/supplier-payments', {
+  const response = await api.get<ApiResponse<SupplierPaymentListResponse>>('/supplier-payments', {
     params,
   })
-  return res.data.data
+  return response.data.data
 }
 
 export async function getSupplierPayment(id: string): Promise<SupplierPayment> {
-  const res = await api.get<ApiResponse<SupplierPayment>>(`/supplier-payments/${id}`)
-  return res.data.data
+  const response = await api.get<ApiResponse<SupplierPayment>>(`/supplier-payments/${id}`)
+  return response.data.data
 }
 
 /** CxP abiertas y saldos a favor disponibles de un proveedor, para armar un nuevo egreso. */
 export async function getSupplierPaymentOpenItems(
   supplierId: string,
 ): Promise<SupplierPaymentOpenItems> {
-  const res = await api.get<ApiResponse<SupplierPaymentOpenItems>>(
+  const response = await api.get<ApiResponse<SupplierPaymentOpenItems>>(
     `/supplier-payments/suppliers/${supplierId}/open-items`,
   )
-  return res.data.data
+  return response.data.data
 }
 
 export async function createSupplierPayment(
   payload: CreateSupplierPaymentPayload,
 ): Promise<SupplierPayment> {
-  const res = await api.post<ApiResponse<SupplierPayment>>('/supplier-payments', payload)
-  return res.data.data
+  const response = await api.post<ApiResponse<SupplierPayment>>('/supplier-payments', payload)
+  return response.data.data
 }
 
 export async function voidSupplierPayment(
@@ -45,9 +45,9 @@ export async function voidSupplierPayment(
   reason: SupplierPaymentVoidReason,
   reasonOther?: string,
 ): Promise<SupplierPayment> {
-  const res = await api.post<ApiResponse<SupplierPayment>>(`/supplier-payments/${id}/void`, {
+  const response = await api.post<ApiResponse<SupplierPayment>>(`/supplier-payments/${id}/void`, {
     reason,
     reasonOther,
   })
-  return res.data.data
+  return response.data.data
 }

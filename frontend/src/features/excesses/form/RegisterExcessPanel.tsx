@@ -1,6 +1,5 @@
 import { Loader2, ShieldCheck } from 'lucide-react'
 import type { ExcessPartyType } from '@contracts/excesses'
-
 import { Combobox, SegmentedToggle, ThousandsInput } from '@/components/shared'
 import { NO_BRANCH } from '../excesses.constants'
 import { useRegisterExcessForm } from './useRegisterExcessForm'

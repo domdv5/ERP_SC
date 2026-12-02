@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom'
 import { useQuery, keepPreviousData } from '@tanstack/react-query'
 import { useDebounce } from 'use-debounce'
 import { Wallet, Plus } from 'lucide-react'
-
 import { getSupplierPayments } from '../api'
 import { getThirdParties, type ThirdPartyDetail } from '@/features/third-parties'
 import { usePermission } from '@/hooks/usePermission'
@@ -22,6 +21,7 @@ import type { ComboboxOption } from '@/components/shared'
 import { cn } from '@/lib/utils'
 import { formatCOP, docNumber, formatDateOnly } from '@/lib/format'
 import { DOC_STATUS_BADGE } from '@/lib/document-badges'
+import { SUPPLIER_PAYMENTS_TABLE_COLUMNS } from '../supplier-payments.constants'
 
 export default function SupplierPaymentsListPage() {
   const navigate = useNavigate()
@@ -80,9 +80,9 @@ export default function SupplierPaymentsListPage() {
   })
 
   const supplierOptions: ComboboxOption[] = (supplierData?.items ?? []).map(
-    (tp: ThirdPartyDetail) => ({
-      id: tp.id,
-      label: tp.name,
+    (thirdParty: ThirdPartyDetail) => ({
+      id: thirdParty.id,
+      label: thirdParty.name,
     }),
   )
   const supplierDisplayOptions: ComboboxOption[] =
@@ -179,16 +179,14 @@ export default function SupplierPaymentsListPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-ui-border">
-                  {['Número', 'Fecha', 'Proveedor', 'Dinero pagado', 'Saldo a favor', 'Estado'].map(
-                    (label) => (
-                      <th
-                        key={label}
-                        className="text-left text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3"
-                      >
-                        {label}
-                      </th>
-                    ),
-                  )}
+                  {SUPPLIER_PAYMENTS_TABLE_COLUMNS.map((label) => (
+                    <th
+                      key={label}
+                      className="text-left text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3"
+                    >
+                      {label}
+                    </th>
+                  ))}
                 </tr>
               </thead>
               <tbody className="divide-y divide-ui-divide">

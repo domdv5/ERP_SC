@@ -13,7 +13,7 @@ export type {
   TreasuryPaymentMethod,
   SupplierPaymentVoidReason,
 } from '@contracts/supplier-payments'
-import type { TreasuryPaymentMethod } from '@contracts/supplier-payments'
+import type { SupplierPaymentCredit, TreasuryPaymentMethod } from '@contracts/supplier-payments'
 
 export interface GetSupplierPaymentsParams {
   page?: number
@@ -50,3 +50,8 @@ export interface CreateSupplierPaymentPayload {
   credits?: CreateSupplierPaymentCreditPayload[]
   payments?: CreateSupplierPaymentMethodPayload[]
 }
+
+export type SupplierCreditOrigin = Pick<
+  SupplierPaymentCredit,
+  'kind' | 'number' | 'date' | 'createdAt'
+>

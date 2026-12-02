@@ -3,7 +3,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useDebounce } from 'use-debounce'
 import { toast } from 'sonner'
 import type { ExcessPartyType } from '@contracts/excesses'
-
 import { createExcess } from '../api'
 import { getThirdParties } from '@/features/third-parties'
 import { useCustomerBranches } from '@/hooks/useCustomerBranches'

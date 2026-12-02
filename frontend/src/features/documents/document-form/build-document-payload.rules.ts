@@ -1,13 +1,8 @@
-import type { FormValues } from './document-form.schema'
-
-interface BuildDocumentPayloadOptions {
-  needsCustomer: boolean
-  hasBranches: boolean
-  isEditing: boolean
-}
+import type { DocumentFormValues } from './document-form.schema'
+import type { BuildDocumentPayloadOptions } from './types'
 
 export function buildDocumentPayload(
-  values: FormValues,
+  values: DocumentFormValues,
   { needsCustomer, hasBranches, isEditing }: BuildDocumentPayloadOptions,
 ) {
   const branchId = needsCustomer && hasBranches ? values.customerBranchId : ''

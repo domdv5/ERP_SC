@@ -6,7 +6,7 @@ import { getProductByCode } from '@/features/products'
 import { cn } from '@/lib/utils'
 import type { ProductByCode, StockByWarehouse } from '@/features/products'
 import type { DocumentType } from '../types'
-import type { FormValues } from '../document-form/document-form.schema'
+import type { DocumentFormValues } from '../document-form/document-form.schema'
 import { suggestedUnitCost } from '../suggested-unit-cost.rules'
 import { createScanQueue, findRowIndexByCode } from '../scan-queue.rules'
 import { findRowIndexToAdd, separatesRows } from '../row-grouping.rules'
@@ -18,9 +18,9 @@ export interface BarcodeScanInputHandle {
 
 interface BarcodeScanInputProps {
   docType: DocumentType
-  append: UseFieldArrayAppend<FormValues, 'items'>
-  getValues: UseFormGetValues<FormValues>
-  setValue: UseFormSetValue<FormValues>
+  append: UseFieldArrayAppend<DocumentFormValues, 'items'>
+  getValues: UseFormGetValues<DocumentFormValues>
+  setValue: UseFormSetValue<DocumentFormValues>
   onProductScanned: (
     productId: string,
     avgCost: number,

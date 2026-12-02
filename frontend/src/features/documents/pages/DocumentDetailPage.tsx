@@ -26,7 +26,6 @@ import {
   Receipt,
   Link2,
 } from 'lucide-react'
-
 import {
   getDocument,
   getMissingStock,
@@ -56,18 +55,21 @@ import {
   DOCUMENT_VOID_REASON_LABELS,
   PRINTABLE_TYPES,
   PV_CONVERSION_BADGE,
+  SALE_PRICE_TYPES,
 } from '../documents.constants'
+import { calculateItemSubtotal, calculateItemUnitCost } from '../documents.rules'
 import {
   creditStatusBadgeFor,
   creditUsableInLabelFor,
   extractPrintErrorMessage,
+  parseMissingStockError,
   paymentMethodLabelFor,
   refundMethodLabelFor,
 } from '../documents.utils'
 import { DOC_TYPE_BADGE, DOC_STATUS_BADGE } from '@/lib/document-badges'
 import { ReleaseItemsDialog } from '../form/ReleaseItemsDialog'
 import { MissingStockDialog } from '../components/MissingStockDialog'
-import { getPendingQuantity, hasPendingItems, parseMissingStockError } from '../pending-items.rules'
+import { getPendingQuantity, hasPendingItems } from '../pending-items.rules'
 import { getApiErrorMessage } from '@/lib/api-error'
 
 export default function DocumentDetailPage() {
@@ -246,8 +248,6 @@ export default function DocumentDetailPage() {
       ? doc.voidReasonOther
       : doc.voidReason && DOCUMENT_VOID_REASON_LABELS[doc.voidReason]
 
-  // SAJ/T no guardan costo/subtotal en la línea; se calculan en vivo desde el costo promedio del producto.
-  const usesAvgCostFallback = doc.type === 'SAJ' || doc.type === 'T'
   // PV/REM comparten mecánica de reserva/conversión: columnas Liberado/Pendiente, panel "Liberar Stock", chip de conversión.
   const isReservationType = doc.type === 'PV' || doc.type === 'REM'
   const canRelease = doc.type === 'PV' ? canReleasePV : doc.type === 'REM' ? canReleaseREM : false
@@ -264,27 +264,13 @@ export default function DocumentDetailPage() {
     isReservationType && isConfirmed && pvConversion?.status === 'none'
       ? formatDaysSince(daysSince(doc.createdAt))
       : null
-  // Tipos que se valoran al precio de venta, no al costo (misma lista que en el backend). En
-  // estos, la línea guarda el precio de venta y el costo queda en cero.
-  const isPriceBasedType =
-    doc.type === 'PV' ||
-    doc.type === 'REM' ||
-    doc.type === 'POS' ||
-    doc.type === 'COT' ||
-    doc.type === 'DVV' ||
-    doc.type === 'POSO'
+  const isPriceBasedType = SALE_PRICE_TYPES.includes(doc.type)
   const isSaleType = doc.type === 'POS' || doc.type === 'COT' || doc.type === 'POSO'
   const itemTax = (item: (typeof doc.documentItems)[number]) => Number(item.taxAmount ?? 0)
   const itemUnitCost = (item: (typeof doc.documentItems)[number]) =>
-    isPriceBasedType
-      ? Number(item.unitPrice)
-      : usesAvgCostFallback
-        ? Number(item.product.avgCost)
-        : Number(item.unitCost)
+    calculateItemUnitCost(item, doc.type)
   const itemSubtotal = (item: (typeof doc.documentItems)[number]) =>
-    !isPriceBasedType && usesAvgCostFallback
-      ? item.quantity * Number(item.product.avgCost)
-      : Number(item.subtotal)
+    calculateItemSubtotal(item, doc.type)
 
   // El subtotal llega como texto; sin Number(), desde la 2ª línea la suma concatena en vez de sumar.
   const itemsTotal = doc.documentItems.reduce((sum, item) => sum + Number(itemSubtotal(item)), 0)

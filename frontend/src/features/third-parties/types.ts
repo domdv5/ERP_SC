@@ -15,7 +15,8 @@ export type {
   ThirdPartyRecord,
   WithholdingAgentType,
 } from '@contracts/third-parties'
-import type { TaxRegime, WithholdingAgentType } from '@contracts/third-parties'
+import type { TaxRegime, ThirdPartyDetail, WithholdingAgentType } from '@contracts/third-parties'
+import type { ThirdPartyFormValues } from './form/third-party-form.schema'
 
 // El contrato manda personType/documentType como string; estas son las uniones que acepta el formulario.
 export type PersonType = 'natural' | 'juridica'
@@ -75,4 +76,12 @@ export interface ThirdPartyRoleFlags {
   isSupplier?: boolean
   isSeller?: boolean
   isReceiver?: boolean
+}
+
+export interface UseThirdPartyFormOptions {
+  open: boolean
+  onSubmit: (data: ThirdPartyFormValues) => void
+  onRenameBrand?: (brandId: string, newName: string) => Promise<void>
+  onUpdateBranch?: (branchId: string, data: CustomerBranchInput) => Promise<unknown>
+  defaultValues?: ThirdPartyDetail
 }

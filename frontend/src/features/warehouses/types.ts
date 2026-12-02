@@ -8,7 +8,6 @@ export type {
   Zone,
   ZoneWithBins,
 } from '@contracts/warehouses'
-
 import type { Bin, WarehouseType, Zone } from '@contracts/warehouses'
 
 export interface CreateWarehousePayload {

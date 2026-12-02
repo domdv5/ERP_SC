@@ -17,6 +17,7 @@ import {
 } from '@/components/shared'
 import { cn } from '@/lib/utils'
 import { formatQty } from '../official-ledger.utils'
+import { OFFICIAL_LEDGER_TABLE_COLUMNS } from '../official-ledger.constants'
 
 export default function OfficialLedgerPage() {
   const navigate = useNavigate()
@@ -158,16 +159,14 @@ export default function OfficialLedgerPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-ui-border">
-                  {['Código', 'Producto', 'Saldo inicial', 'Compras', 'Ventas', 'Saldo'].map(
-                    (label) => (
-                      <th
-                        key={label}
-                        className="text-left text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3"
-                      >
-                        {label}
-                      </th>
-                    ),
-                  )}
+                  {OFFICIAL_LEDGER_TABLE_COLUMNS.map((label) => (
+                    <th
+                      key={label}
+                      className="text-left text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3"
+                    >
+                      {label}
+                    </th>
+                  ))}
                 </tr>
               </thead>
               <tbody className="divide-y divide-ui-divide">

@@ -1,3 +1,5 @@
+import type { UserFormValues } from './form/user-form.schema'
+
 export interface UserRole {
   id: string
   name: string
@@ -53,4 +55,10 @@ export interface UsersMeta {
   // Los conteos se calculan sobre el filtro aplicado, no sobre el total global.
   activeCount: number
   adminCount: number
+}
+
+export interface UseUserFormOptions {
+  open: boolean
+  onSubmit: (data: UserFormValues) => void
+  defaultValues?: AppUser
 }

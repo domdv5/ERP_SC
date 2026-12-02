@@ -1,28 +1,6 @@
-import { CREDITS_OVER_TOTAL_MESSAGE } from './pos-checkout.constants'
-import type { PaymentLine } from './types'
-
+import { CREDIT_FULL_SALE_MESSAGE, CREDITS_OVER_TOTAL_MESSAGE } from './pos-checkout.constants'
 import { arePaymentsValid } from './checkout.rules'
-import { CREDIT_FULL_SALE_MESSAGE } from './pos-checkout.constants'
-
-interface FindMissingItemsInput {
-  thirdPartyId: string
-  isLoadingBranches: boolean
-  needsBranch: boolean
-  customerBranchId: string
-  sellerId: string
-  needsPayments: boolean
-  paymentLines: PaymentLine[]
-  totalToPay: number
-  hasValidItems: boolean
-  hasPriceFloorViolations: boolean
-  isCredit: boolean
-  isLoadingCredit: boolean
-  creditExceeded: boolean
-  creditLineOverLimit?: boolean
-  creditCoversAll?: boolean
-  creditUnavailable?: boolean
-  creditsOverTotal?: boolean
-}
+import type { FindMissingItemsInput } from './types'
 
 // Lista de pendientes que bloquean "Confirmar venta"; vacía = se puede confirmar.
 export function findMissingItems(input: FindMissingItemsInput): string[] {

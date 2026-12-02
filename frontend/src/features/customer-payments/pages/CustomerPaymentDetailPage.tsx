@@ -14,7 +14,6 @@ import {
   XCircle,
   Ban,
 } from 'lucide-react'
-
 import { getCustomerPayment, voidCustomerPayment } from '../api'
 import { usePermission } from '@/hooks/usePermission'
 import { getApiErrorMessage } from '@/lib/api-error'
@@ -24,6 +23,7 @@ import { TREASURY_PAYMENT_METHOD_LABELS } from '@/lib/treasury'
 import {
   CUSTOMER_PAYMENT_VOID_REASON_LABELS,
   CUSTOMER_PAYMENT_DISCOUNT_REASON_LABELS,
+  CUSTOMER_PAYMENT_METHODS_TABLE_COLUMNS,
 } from '../customer-payments.constants'
 import type { CustomerPaymentVoidReason } from '../types'
 import { VoidCustomerPaymentDialog } from '../components/VoidCustomerPaymentDialog'
@@ -227,7 +227,7 @@ export default function CustomerPaymentDetailPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-ui-border">
-                  {['Método', 'Monto', 'Referencia', 'Banco'].map((label) => (
+                  {CUSTOMER_PAYMENT_METHODS_TABLE_COLUMNS.map((label) => (
                     <th
                       key={label}
                       className="text-left text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3"

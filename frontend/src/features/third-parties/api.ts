@@ -11,28 +11,28 @@ import type {
 export async function getThirdParties(
   params?: GetThirdPartiesParams,
 ): Promise<ThirdPartyListResponse> {
-  const res = await api.get<ApiResponse<ThirdPartyListResponse>>('/third-parties', { params })
-  return res.data.data
+  const response = await api.get<ApiResponse<ThirdPartyListResponse>>('/third-parties', { params })
+  return response.data.data
 }
 
 export async function getThirdParty(id: string): Promise<ThirdPartyDetail> {
-  const res = await api.get<ApiResponse<ThirdPartyDetail>>(`/third-parties/${id}`)
-  return res.data.data
+  const response = await api.get<ApiResponse<ThirdPartyDetail>>(`/third-parties/${id}`)
+  return response.data.data
 }
 
 export async function createThirdParty(
   payload: CreateThirdPartyPayload,
 ): Promise<ThirdPartyCreated> {
-  const res = await api.post<ApiResponse<ThirdPartyCreated>>('/third-parties', payload)
-  return res.data.data
+  const response = await api.post<ApiResponse<ThirdPartyCreated>>('/third-parties', payload)
+  return response.data.data
 }
 
 export async function updateThirdParty(
   id: string,
   payload: UpdateThirdPartyPayload,
 ): Promise<ThirdPartyDetail> {
-  const res = await api.patch<ApiResponse<ThirdPartyDetail>>(`/third-parties/${id}`, payload)
-  return res.data.data
+  const response = await api.patch<ApiResponse<ThirdPartyDetail>>(`/third-parties/${id}`, payload)
+  return response.data.data
 }
 
 export async function renameBrand(

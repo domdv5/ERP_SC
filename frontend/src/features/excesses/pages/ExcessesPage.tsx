@@ -5,7 +5,6 @@ import { useDebounce } from 'use-debounce'
 import { toast } from 'sonner'
 import { Coins } from 'lucide-react'
 import type { ExcessItem, ExcessPartyType, VoidExcessBody } from '@contracts/excesses'
-
 import { getExcesses, voidExcess } from '../api'
 import {
   EmptyState,
@@ -24,7 +23,7 @@ import { docNumber, formatCOP, formatDateOnly } from '@/lib/format'
 import { CREDIT_STATUS_BADGE } from '@/lib/credit-status'
 import { RegisterExcessPanel } from '../form/RegisterExcessPanel'
 import { VoidExcessDialog } from '../components/VoidExcessDialog'
-import { COLUMN_HEADERS, STATUS_FILTER_OPTIONS } from '../excesses.constants'
+import { EXCESSES_TABLE_COLUMNS, EXCESSES_STATUS_OPTIONS } from '../excesses.constants'
 import { getUsageLink, getVoidLabel } from '../excesses.utils'
 import type { StatusFilter } from '../types'
 
@@ -85,9 +84,9 @@ export default function ExcessesPage() {
   const items = data?.items ?? []
   const total = data?.meta.total ?? 0
   const totalPages = data?.meta.totalPages ?? 1
-  const headers = COLUMN_HEADERS.filter((header) => isCustomer || header !== 'Sucursal').map(
-    (header) => (header === 'Cliente' && !isCustomer ? 'Proveedor' : header),
-  )
+  const headers = EXCESSES_TABLE_COLUMNS.filter(
+    (header) => isCustomer || header !== 'Sucursal',
+  ).map((header) => (header === 'Cliente' && !isCustomer ? 'Proveedor' : header))
 
   return (
     <div className="space-y-6">
@@ -126,7 +125,7 @@ export default function ExcessesPage() {
                 onChange={(event) => setStatus(event.target.value as StatusFilter)}
                 className="input-hard text-sm px-3 py-1.5 w-full sm:w-auto"
               >
-                {STATUS_FILTER_OPTIONS.map((option) => (
+                {EXCESSES_STATUS_OPTIONS.map((option) => (
                   <option key={option.value} value={option.value}>
                     {option.label}
                   </option>

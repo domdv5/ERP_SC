@@ -27,12 +27,12 @@ export function LocationsTable({ locations }: LocationsTableProps) {
               { label: 'Zona', align: 'text-left' },
               { label: 'Bulto', align: 'text-left' },
               { label: 'Cantidad', align: 'text-right' },
-            ].map((label) => (
+            ].map((column) => (
               <th
-                key={label.label}
-                className={`${label.align} text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3`}
+                key={column.label}
+                className={`${column.align} text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3`}
               >
-                {label.label}
+                {column.label}
               </th>
             ))}
           </tr>

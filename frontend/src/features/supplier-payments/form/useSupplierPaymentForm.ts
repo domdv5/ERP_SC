@@ -4,7 +4,6 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
-
 import { getSupplierPaymentOpenItems, createSupplierPayment } from '../api'
 import {
   supplierPaymentFormSchema,
@@ -15,7 +14,7 @@ import {
   calculateCreditPending,
   limitPayableAmount,
 } from './supplier-payment-form.rules'
-import { emptyDefaults } from './supplier-payment-form.utils'
+import { supplierPaymentEmptyValues } from './supplier-payment-form.utils'
 import type { CreateSupplierPaymentPayload } from '../types'
 import { canUseCredit, findCreditOverflowIndex } from '@/lib/credit-application'
 import { getApiErrorMessage } from '@/lib/api-error'
@@ -39,7 +38,7 @@ export function useSupplierPaymentForm() {
   } = useForm<SupplierPaymentFormValues>({
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     resolver: zodResolver(supplierPaymentFormSchema) as any,
-    defaultValues: emptyDefaults(),
+    defaultValues: supplierPaymentEmptyValues(),
   })
 
   const payablesArray = useFieldArray({ control, name: 'payables' })

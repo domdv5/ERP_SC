@@ -11,10 +11,7 @@ import {
   findActivePendingPreventa,
   getPendingQuantity,
   hasPendingItems,
-  parseMissingStockError,
 } from './pending-items.rules'
-
-const apiError = (data: unknown) => ({ response: { data } })
 
 describe('getPendingQuantity', () => {
   it('cantidad menos liberada menos convertida', () => {
@@ -102,28 +99,5 @@ describe('findActivePendingPreventa', () => {
     vi.mocked(getDocuments).mockResolvedValue({ items: [{ id: 'a' }], meta: {} } as never)
     vi.mocked(getDocument).mockResolvedValue(detail('a', 2, 2))
     expect(await findActivePendingPreventa('cust-1')).toBeNull()
-  })
-})
-
-describe('parseMissingStockError', () => {
-  const missing = [{ productId: 'p1', code: 'A-1', requested: 5, available: 2 }]
-
-  it('devuelve el arreglo missingStock de response.data', () => {
-    expect(parseMissingStockError(apiError({ message: 'x', missingStock: missing }))).toEqual(
-      missing,
-    )
-  })
-
-  it('arreglo vacío también se devuelve (no es null)', () => {
-    expect(parseMissingStockError(apiError({ missingStock: [] }))).toEqual([])
-  })
-
-  it('missingStock que no es arreglo → null', () => {
-    expect(parseMissingStockError(apiError({ missingStock: 'x' }))).toBeNull()
-    expect(parseMissingStockError(apiError({ missingStock: {} }))).toBeNull()
-  })
-
-  it('sin missingStock → null', () => {
-    expect(parseMissingStockError(apiError({ message: 'x' }))).toBeNull()
   })
 })

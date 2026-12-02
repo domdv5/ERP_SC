@@ -1,16 +1,10 @@
 import { Plus, Trash2, Wallet } from 'lucide-react'
 import type { PaymentLine } from '../types'
-
 import { ThousandsInput } from '@/components/shared'
-
 import { cn } from '@/lib/utils'
-
 import { formatCOP } from '@/lib/format'
-
 import { PAYMENT_METHOD_OPTIONS } from '../../documents.constants'
-
 import { CREDIT_FULL_SALE_MESSAGE } from '../pos-checkout.constants'
-
 import { canOfferCredit, isCreditFullSale, isCreditOverLimit } from '../checkout.rules'
 import type { PaymentMethod } from '../../types'
 

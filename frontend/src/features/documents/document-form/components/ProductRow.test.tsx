@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useFieldArray, useForm } from 'react-hook-form'
-import type { FormValues } from '../document-form.schema'
+import type { DocumentFormValues } from '../document-form.schema'
 import type { DocumentType } from '../../types'
 import type { ProductListItem } from '@/features/products'
 import { getProducts } from '@/features/products'
@@ -29,8 +29,8 @@ const product = {
 const emptyRow = { productId: '', productCode: '', productDesc: '', quantity: 1 }
 
 function Harness({ docType, initialAvailableToSell, items = [emptyRow], index = 0 }: HarnessProps) {
-  const { register, control, setValue, watch, getValues } = useForm<FormValues>({
-    defaultValues: { items } as Partial<FormValues>,
+  const { register, control, setValue, watch, getValues } = useForm<DocumentFormValues>({
+    defaultValues: { items } as Partial<DocumentFormValues>,
   })
   const { remove } = useFieldArray({ control, name: 'items' })
   return (
@@ -64,7 +64,7 @@ function Harness({ docType, initialAvailableToSell, items = [emptyRow], index = 
 interface HarnessProps {
   docType: DocumentType
   initialAvailableToSell?: number
-  items?: Partial<FormValues['items'][number]>[]
+  items?: Partial<DocumentFormValues['items'][number]>[]
   index?: number
 }
 

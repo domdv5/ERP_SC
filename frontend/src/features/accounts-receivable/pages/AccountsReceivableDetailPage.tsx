@@ -8,7 +8,11 @@ import { cn } from '@/lib/utils'
 import { formatCOP, docNumber } from '@/lib/format'
 import { StatusBadge } from '../components/StatusBadge'
 import { formatDate } from '../accounts-receivable.utils'
-import { DOCUMENT_TYPE_LABELS, ORIGIN_BADGE } from '../accounts-receivable.constants'
+import {
+  DOCUMENT_TYPE_LABELS,
+  ORIGIN_BADGE,
+  ACCOUNTS_RECEIVABLE_HISTORY_TABLE_COLUMNS,
+} from '../accounts-receivable.constants'
 
 export default function AccountsReceivableDetailPage() {
   const { id } = useParams<{ id: string }>()
@@ -150,7 +154,7 @@ export default function AccountsReceivableDetailPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b-2 border-ui-border-medium">
-                  {['Fecha', 'Origen', 'Monto', 'Detalle'].map((label) => (
+                  {ACCOUNTS_RECEIVABLE_HISTORY_TABLE_COLUMNS.map((label) => (
                     <th
                       key={label}
                       className="text-left text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3"

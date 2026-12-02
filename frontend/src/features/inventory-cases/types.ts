@@ -11,7 +11,6 @@ export type {
   InventoryCaseUserRef,
   InventoryCaseWarehouse,
 } from '@contracts/inventory-cases'
-
 import type { InventoryCaseCause, InventoryCaseStatus } from '@contracts/inventory-cases'
 
 export type StatusFilter = InventoryCaseStatus | 'all'

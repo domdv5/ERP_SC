@@ -5,17 +5,9 @@ import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth.store'
 import { canAssignThirdPartyRole } from '../third-party-permissions.rules'
 import { EMPTY_BRANCH } from '../third-parties.constants'
-import type { CustomerBranchInput, ThirdPartyDetail } from '../types'
+import type { UseThirdPartyFormOptions } from '../types'
 import { thirdPartyFormSchema, type ThirdPartyFormValues } from './third-party-form.schema'
-import { buildEmptyValues, flattenDefaults } from './third-party-form.utils'
-
-interface UseThirdPartyFormOptions {
-  open: boolean
-  onSubmit: (data: ThirdPartyFormValues) => void
-  onRenameBrand?: (brandId: string, newName: string) => Promise<void>
-  onUpdateBranch?: (branchId: string, data: CustomerBranchInput) => Promise<unknown>
-  defaultValues?: ThirdPartyDetail
-}
+import { buildThirdPartyEmptyValues, flattenDefaults } from './third-party-form.utils'
 
 export function useThirdPartyForm({
   open,
@@ -49,7 +41,7 @@ export function useThirdPartyForm({
     {
       resolver: zodResolver(thirdPartyFormSchema) as never,
       defaultValues: {
-        ...buildEmptyValues(onlyCustomer),
+        ...buildThirdPartyEmptyValues(onlyCustomer),
         ...(defaultValues ? flattenDefaults(defaultValues) : {}),
       },
     },
@@ -58,7 +50,7 @@ export function useThirdPartyForm({
   useEffect(() => {
     if (open) {
       reset({
-        ...buildEmptyValues(onlyCustomer),
+        ...buildThirdPartyEmptyValues(onlyCustomer),
         ...(defaultValues ? flattenDefaults(defaultValues) : {}),
       })
       setBrandIds(

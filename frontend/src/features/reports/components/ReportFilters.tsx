@@ -1,17 +1,7 @@
 import { CalendarRange, Warehouse as WarehouseIcon, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import type { WarehouseStockRow } from '../types'
-import {
-  PRESET_OPTIONS,
-  getRangeError,
-  resolvePreset,
-  type DateRangeValue,
-  type RangePreset,
-} from '@/lib/date-range'
-
-export interface RangeDraft extends DateRangeValue {
-  preset: RangePreset
-}
+import { PRESET_OPTIONS, getRangeError, resolvePreset } from '@/lib/date-range'
+import type { RangeDraft, WarehouseStockRow } from '../types'
 
 interface ReportFiltersProps {
   range: RangeDraft

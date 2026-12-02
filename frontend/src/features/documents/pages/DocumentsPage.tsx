@@ -19,7 +19,7 @@ import { cn, daysSince, formatDaysSince } from '@/lib/utils'
 import { formatCOP, docNumber, formatDateOnly } from '@/lib/format'
 import { visibleDocumentTypes } from '@/lib/document-permissions'
 import {
-  ALL_STATUSES,
+  DOCUMENTS_STATUS_OPTIONS,
   ALL_TYPES,
   DOCUMENTS_TABLE_COLUMNS,
   PV_CONVERSION_BADGE,
@@ -161,7 +161,7 @@ export default function DocumentsPage() {
               onChange={(event) => setStatusFilter(event.target.value as DocumentStatus | '')}
               className="input-hard max-w-full text-sm border-ui-border-medium px-3 py-1.5 text-content transition-all"
             >
-              {ALL_STATUSES.map((option) => (
+              {DOCUMENTS_STATUS_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>
                   {option.label}
                 </option>

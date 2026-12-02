@@ -9,3 +9,5 @@ export const TAB_LABEL: Record<CreditsTab, string> = {
   clientes: 'Clientes',
   proveedores: 'Proveedores',
 }
+
+export const CREDITS_TABLE_COLUMNS = ['Tercero', 'Documento', 'Saldos', 'Total disponible']

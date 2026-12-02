@@ -1,14 +1,6 @@
 import type { CreateExcessBody, ExcessPartyType, ExcessVoidReason } from '@contracts/excesses'
-
 import { NO_BRANCH } from './excesses.constants'
-import type { BranchesState } from './types'
-
-interface BranchesQueryStatus {
-  isWaiting: boolean
-  isLoading: boolean
-  isError: boolean
-  hasLoaded: boolean
-}
+import type { BranchesQueryStatus, BranchesState, ExcessFormValues } from './types'
 
 // Solo falla si nunca cargaron: un refresco fallido no bloquea si la lista ya está
 export function findBranchesState(status: BranchesQueryStatus): BranchesState {
@@ -16,16 +8,6 @@ export function findBranchesState(status: BranchesQueryStatus): BranchesState {
   if (status.isLoading) return 'loading'
   if (status.isError && !status.hasLoaded) return 'failed'
   return 'ready'
-}
-
-interface ExcessFormValues {
-  thirdPartyId: string
-  hasBranches: boolean
-  branchesState: BranchesState
-  branchId: string
-  amount: number | undefined
-  date: string
-  today: string
 }
 
 export function findExcessFormError(values: ExcessFormValues): string | null {

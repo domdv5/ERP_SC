@@ -4,14 +4,13 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
-
 import { getCustomerPaymentOpenItems, createCustomerPayment } from '../api'
 import {
   customerPaymentFormSchema,
   type CustomerPaymentFormValues,
 } from './customer-payment-form.schema'
 import { calculateCreditPending } from './customer-payment-form.rules'
-import { emptyDefaults } from './customer-payment-form.utils'
+import { customerPaymentEmptyValues } from './customer-payment-form.utils'
 import { NO_BRANCH } from '../customer-payments.constants'
 import { canUseCredit, findCreditOverflowIndex } from '@/lib/credit-application'
 import type { CreateCustomerPaymentPayload, CustomerPaymentBranch } from '../types'
@@ -38,7 +37,7 @@ export function useCustomerPaymentForm() {
   } = useForm<CustomerPaymentFormValues>({
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     resolver: zodResolver(customerPaymentFormSchema) as any,
-    defaultValues: emptyDefaults(),
+    defaultValues: customerPaymentEmptyValues(),
   })
 
   const receivablesArray = useFieldArray({ control, name: 'receivables' })

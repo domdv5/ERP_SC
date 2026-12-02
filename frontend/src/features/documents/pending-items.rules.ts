@@ -1,5 +1,5 @@
 import { getDocument, getDocuments } from './api'
-import type { DocumentDetail, DocumentItem, MissingStockItem } from './types'
+import type { DocumentDetail, DocumentItem } from './types'
 
 // Misma fórmula que usa el backend para decidir si una preventa todavía tiene reserva activa
 export function getPendingQuantity(
@@ -27,11 +27,4 @@ export async function findActivePendingPreventa(
 
   const details = await Promise.all(items.map((item) => getDocument(item.id)))
   return details.find(hasPendingItems) ?? null
-}
-
-export function parseMissingStockError(error: unknown): MissingStockItem[] | null {
-  const data = (error as { response?: { data?: unknown } })?.response?.data
-  if (typeof data !== 'object' || data === null) return null
-  const missingStock = (data as { missingStock?: unknown }).missingStock
-  return Array.isArray(missingStock) ? (missingStock as MissingStockItem[]) : null
 }

@@ -6,7 +6,7 @@ function formatCity(city: CityWithDepartment | null | undefined) {
   return city ? formatCityLabel(city.name, city.department.name) : ''
 }
 
-export function buildEmptyValues(onlyCustomer: boolean): ThirdPartyFormValues {
+export function buildThirdPartyEmptyValues(onlyCustomer: boolean): ThirdPartyFormValues {
   return {
     personType: 'natural',
     documentType: 'CC',

@@ -19,6 +19,7 @@ import {
 import type { ComboboxOption } from '@/components/shared'
 import { formatCOP, docNumber, formatDateOnly } from '@/lib/format'
 import { buildSupplierDisplayOptions } from '../official-purchases.utils'
+import { OFFICIAL_PURCHASES_TABLE_COLUMNS } from '../official-purchases.constants'
 
 export default function OfficialPurchasesPendingPage() {
   const navigate = useNavigate()
@@ -66,9 +67,9 @@ export default function OfficialPurchasesPendingPage() {
   })
 
   const supplierOptions: ComboboxOption[] = (supplierData?.items ?? []).map(
-    (tp: ThirdPartyDetail) => ({
-      id: tp.id,
-      label: tp.name,
+    (thirdParty: ThirdPartyDetail) => ({
+      id: thirdParty.id,
+      label: thirdParty.name,
     }),
   )
   const supplierDisplayOptions = buildSupplierDisplayOptions(
@@ -195,16 +196,14 @@ export default function OfficialPurchasesPendingPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-ui-border">
-                  {['Compra', 'Fecha', 'Proveedor', 'Factura', 'Ítems', 'Total', ''].map(
-                    (label, index) => (
-                      <th
-                        key={`${label}-${index}`}
-                        className="text-left text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3"
-                      >
-                        {label}
-                      </th>
-                    ),
-                  )}
+                  {OFFICIAL_PURCHASES_TABLE_COLUMNS.map((label, index) => (
+                    <th
+                      key={`${label}-${index}`}
+                      className="text-left text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3"
+                    >
+                      {label}
+                    </th>
+                  ))}
                 </tr>
               </thead>
               <tbody className="divide-y divide-ui-divide">

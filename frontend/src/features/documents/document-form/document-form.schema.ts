@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-export const itemSchema = z.object({
+export const documentItemSchema = z.object({
   productId: z.string().min(1, 'Selecciona un producto'),
   productCode: z.string(),
   productDesc: z.string(),
@@ -15,7 +15,7 @@ export const itemSchema = z.object({
   addedAt: z.string().optional(),
 })
 
-export const formSchema = z
+export const documentFormSchema = z
   .object({
     // POS/COT solo para que el tipo encaje al reabrir en edición; el form redirige al checkout si detecta un borrador de venta.
     type: z.enum([
@@ -64,7 +64,7 @@ export const formSchema = z
     // Solo CMO: CM de origen cuando se llega desde la bandeja.
     sourceDocumentId: z.string().optional(),
     notes: z.string().optional(),
-    items: z.array(itemSchema).min(1, 'Agrega al menos un ítem'),
+    items: z.array(documentItemSchema).min(1, 'Agrega al menos un ítem'),
   })
   .superRefine((data, ctx) => {
     if (data.type === 'CM' || data.type === 'DVC' || data.type === 'CMO') {
@@ -206,4 +206,4 @@ export const formSchema = z
     }
   })
 
-export type FormValues = z.infer<typeof formSchema>
+export type DocumentFormValues = z.infer<typeof documentFormSchema>

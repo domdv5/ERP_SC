@@ -1,22 +1,22 @@
 import { Plus } from 'lucide-react'
 import type { UseFieldArrayAppend, UseFormGetValues, UseFormSetValue } from 'react-hook-form'
 import { BarcodeScanInput } from '../../components/BarcodeScanInput'
-import type { FormValues } from '../document-form.schema'
+import type { DocumentFormValues } from '../document-form.schema'
 import { DocumentItemsTable } from './DocumentItemsTable'
 import type { DocumentItems } from '../hooks/useDocumentItems'
 
 type TableProps = Parameters<typeof DocumentItemsTable>[0]
 
 interface DocumentItemsEditorProps {
-  docType: FormValues['type']
+  docType: DocumentFormValues['type']
   typeFlags: TableProps['typeFlags']
   items: DocumentItems
-  append: UseFieldArrayAppend<FormValues, 'items'>
+  append: UseFieldArrayAppend<DocumentFormValues, 'items'>
   register: TableProps['register']
   control: TableProps['control']
-  setValue: UseFormSetValue<FormValues>
+  setValue: UseFormSetValue<DocumentFormValues>
   watch: TableProps['watch']
-  getValues: UseFormGetValues<FormValues>
+  getValues: UseFormGetValues<DocumentFormValues>
   selectedSupplierBrandIds: string[]
   thirdPartySelectedName: string
 }

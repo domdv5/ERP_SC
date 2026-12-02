@@ -7,12 +7,12 @@ import {
   type WarehouseListItem,
   type WarehouseDetail,
 } from '@/features/warehouses'
-import type { FormValues } from '../document-form.schema'
+import type { DocumentFormValues } from '../document-form.schema'
 
 export function useTransferLocations(
-  docType: FormValues['type'],
-  watch: UseFormWatch<FormValues>,
-  setValue: UseFormSetValue<FormValues>,
+  docType: DocumentFormValues['type'],
+  watch: UseFormWatch<DocumentFormValues>,
+  setValue: UseFormSetValue<DocumentFormValues>,
 ) {
   const warehouseId = watch('warehouseId')
   const destWarehouseId = watch('destWarehouseId')
@@ -93,7 +93,9 @@ export function useTransferLocations(
   useEffect(() => {
     if (selectedSourceZoneId || !currentSourceBinId) return
     if (inferredSourceBinId.current === currentSourceBinId) return
-    const zone = sourceZones.find((zone) => zone.bins.some((bin) => bin.id === currentSourceBinId))
+    const zone = sourceZones.find((candidateZone) =>
+      candidateZone.bins.some((bin) => bin.id === currentSourceBinId),
+    )
     if (!zone) return
     inferredSourceBinId.current = currentSourceBinId
     setSelectedSourceZoneId(zone.id)
@@ -103,7 +105,9 @@ export function useTransferLocations(
   useEffect(() => {
     if (selectedZoneId || !currentDestBinId) return
     if (inferredDestBinId.current === currentDestBinId) return
-    const zone = destZones.find((zone) => zone.bins.some((bin) => bin.id === currentDestBinId))
+    const zone = destZones.find((candidateZone) =>
+      candidateZone.bins.some((bin) => bin.id === currentDestBinId),
+    )
     if (!zone) return
     inferredDestBinId.current = currentDestBinId
     setSelectedZoneId(zone.id)

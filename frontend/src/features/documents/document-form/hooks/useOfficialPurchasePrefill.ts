@@ -1,32 +1,9 @@
 import { useEffect, useRef } from 'react'
-import type { ScannedProductInfo } from '../types'
-
 import { useQuery } from '@tanstack/react-query'
-
 import { toast } from 'sonner'
-
-import type { UseFieldArrayReplace, UseFormSetValue } from 'react-hook-form'
-
 import { getDocument } from '../../api'
-
 import { removeOfficialTax } from '../../tax.rules'
-
-import type { DocumentSourceRef } from '../../types'
-
-import type { FormValues } from '../document-form.schema'
-
-import type { DocumentParties } from './useDocumentParties'
-
-interface UseOfficialPurchasePrefillArgs {
-  isEditing: boolean
-  docType: FormValues['type']
-  fromCMId: string | null
-  setValue: UseFormSetValue<FormValues>
-  replace: UseFieldArrayReplace<FormValues, 'items'>
-  parties: DocumentParties
-  setSourceRef: (ref: DocumentSourceRef | null) => void
-  setScannedProductInfo: (info: ScannedProductInfo) => void
-}
+import type { UseOfficialPurchasePrefillArgs } from '../types'
 
 export function useOfficialPurchasePrefill({
   isEditing,

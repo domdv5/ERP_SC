@@ -12,21 +12,23 @@ import type {
 export async function getUsers(
   params?: GetUsersParams,
 ): Promise<{ items: AppUser[]; meta: UsersMeta }> {
-  const res = await api.get<ApiResponse<{ items: AppUser[]; meta: UsersMeta }>>('/auth', { params })
-  return res.data.data
+  const response = await api.get<ApiResponse<{ items: AppUser[]; meta: UsersMeta }>>('/auth', {
+    params,
+  })
+  return response.data.data
 }
 
 export async function getRoles(): Promise<Role[]> {
-  const res = await api.get<ApiResponse<Role[]>>('/auth/roles')
-  return res.data.data
+  const response = await api.get<ApiResponse<Role[]>>('/auth/roles')
+  return response.data.data
 }
 
 export async function createUser(payload: CreateUserPayload): Promise<AppUser> {
-  const res = await api.post<ApiResponse<AppUser>>('/auth', payload)
-  return res.data.data
+  const response = await api.post<ApiResponse<AppUser>>('/auth', payload)
+  return response.data.data
 }
 
 export async function updateUser(id: string, payload: UpdateUserPayload): Promise<AppUser> {
-  const res = await api.patch<ApiResponse<AppUser>>(`/auth/${id}`, payload)
-  return res.data.data
+  const response = await api.patch<ApiResponse<AppUser>>(`/auth/${id}`, payload)
+  return response.data.data
 }

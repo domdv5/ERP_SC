@@ -53,3 +53,20 @@ export const VOID_REASON_OPTIONS = Object.entries(CUSTOMER_PAYMENT_VOID_REASON_L
   CustomerPaymentVoidReason,
   string,
 ][]
+
+export const CUSTOMER_PAYMENT_METHODS_TABLE_COLUMNS = ['Método', 'Monto', 'Referencia', 'Banco']
+
+export const CUSTOMER_PAYMENT_RECEIVABLES_TABLE_COLUMNS = [
+  '',
+  'Documento',
+  'Fecha',
+  'Saldo',
+  'Abono',
+]
+
+export const CUSTOMER_PAYMENT_CREDITS_TABLE_COLUMNS = [
+  'Fecha',
+  'Origen',
+  'Saldo',
+  'Usar en este recibo',
+]

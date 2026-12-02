@@ -4,17 +4,10 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { createDocument, updateDocument } from '../../api'
 import { invalidateAfterDocumentChange } from '@/lib/invalidation'
-import type { FormValues } from '../document-form.schema'
+import type { DocumentFormValues } from '../document-form.schema'
 import { buildDocumentPayload } from '../build-document-payload.rules'
 import { getApiErrorMessage } from '@/lib/api-error'
-
-interface UseSaveDocumentArgs {
-  id: string | undefined
-  isEditing: boolean
-  needsCustomer: boolean
-  customerBranchCount: number
-  isLoadingBranches: boolean
-}
+import type { UseSaveDocumentArgs } from '../types'
 
 export function useSaveDocument({
   id,
@@ -63,7 +56,7 @@ export function useSaveDocument({
 
   const isPending = isCreating || isUpdating
 
-  const onSubmit = (values: FormValues) => {
+  const onSubmit = (values: DocumentFormValues) => {
     if (needsCustomer && values.thirdPartyId) {
       if (isLoadingBranches) {
         toast.error('Espera a que carguen las sucursales del cliente')

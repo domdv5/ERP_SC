@@ -7,7 +7,7 @@ import type {
   UseFormReturn,
 } from 'react-hook-form'
 import { toast } from 'sonner'
-import type { FormValues } from '../../document-form/document-form.schema'
+import type { DocumentFormValues } from '../../document-form/document-form.schema'
 import { BarcodeScanInput } from '../../components/BarcodeScanInput'
 import { POSCartLine } from './POSCartLine'
 import { findRowIndexToPick } from '../../row-grouping.rules'
@@ -17,11 +17,14 @@ import type { ProductListItem } from '@/features/products'
 interface SaleCartProps {
   docType: DocumentType
   official: boolean
-  form: Pick<UseFormReturn<FormValues>, 'control' | 'register' | 'watch' | 'setValue' | 'getValues'>
-  fields: FieldArrayWithId<FormValues, 'items'>[]
-  append: UseFieldArrayAppend<FormValues, 'items'>
+  form: Pick<
+    UseFormReturn<DocumentFormValues>,
+    'control' | 'register' | 'watch' | 'setValue' | 'getValues'
+  >
+  fields: FieldArrayWithId<DocumentFormValues, 'items'>[]
+  append: UseFieldArrayAppend<DocumentFormValues, 'items'>
   remove: UseFieldArrayRemove
-  cartItems: FormValues['items']
+  cartItems: DocumentFormValues['items']
   productDetailByCode: Map<string, { minSalePrice: number; availableToSell: number; id: string }>
   minSalePriceByProductId: Map<string, number>
   onScanPendingChange: (hasPending: boolean) => void

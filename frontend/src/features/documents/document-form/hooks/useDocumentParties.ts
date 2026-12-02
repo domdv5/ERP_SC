@@ -5,7 +5,7 @@ import type { UseFormWatch } from 'react-hook-form'
 import { getThirdParties, type ThirdPartyDetail } from '@/features/third-parties'
 import { useCustomerBranches } from '@/hooks/useCustomerBranches'
 import type { ComboboxOption } from '@/components/shared'
-import type { FormValues } from '../document-form.schema'
+import type { DocumentFormValues } from '../document-form.schema'
 import type { DocumentTypeFlags } from '../document-type-flags.rules'
 
 // Las marcas bajo el nombre: en la empresa se reconoce al proveedor por ellas
@@ -16,7 +16,7 @@ function supplierSublabel(thirdParty: ThirdPartyDetail) {
 }
 
 export function useDocumentParties(
-  watch: UseFormWatch<FormValues>,
+  watch: UseFormWatch<DocumentFormValues>,
   { needsSupplier, needsCustomer, needsSeller, needsReceiver }: DocumentTypeFlags,
 ) {
   // Búsqueda de tercero: proveedor en compras y devoluciones, cliente en preventas y remisiones.

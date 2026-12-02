@@ -8,16 +8,16 @@ import {
 import { Info } from 'lucide-react'
 import { Combobox, CustomerBranchSelect } from '@/components/shared'
 import type { DocumentSourceRef } from '../../types'
-import type { FormValues } from '../document-form.schema'
+import type { DocumentFormValues } from '../document-form.schema'
 import type { DocumentTypeFlags } from '../document-type-flags.rules'
 import type { DocumentParties } from '../hooks/useDocumentParties'
 
 interface PartyFieldsProps {
-  control: Control<FormValues>
-  setValue: UseFormSetValue<FormValues>
-  getValues: UseFormGetValues<FormValues>
-  replace: UseFieldArrayReplace<FormValues, 'items'>
-  docType: FormValues['type']
+  control: Control<DocumentFormValues>
+  setValue: UseFormSetValue<DocumentFormValues>
+  getValues: UseFormGetValues<DocumentFormValues>
+  replace: UseFieldArrayReplace<DocumentFormValues, 'items'>
+  docType: DocumentFormValues['type']
   typeFlags: Pick<
     DocumentTypeFlags,
     'needsThirdParty' | 'needsCustomer' | 'needsSupplier' | 'needsSeller' | 'needsReceiver'

@@ -30,6 +30,7 @@ Un PR por fase; la prueba `src/architecture.test.ts` controla los límites.
 - T7 (S2-S4, S6): convención de nombres + form/ (L10). Commit: c5ea017
 - T8 (S7): auditoría profunda + aplicar el estándar en los 17 módulos (solo mover/extraer). Commit: (este commit)
 - T9 (S7): componentes repetidos → compartidos (Field/Input/Select, ConfirmDialog, StatusBadge). Commit: —
+- T10 (S7): corregir informativos del Judgment Day 2 + clasificación rules/utils + encabezados de tabla a constants. Commit: (este commit)
 - T5 (S2-S6): fase 5: limpieza (services/ y types/ borrados; hooks/ solo compartidos). Commit: ca36d12
 
 ## Log
@@ -46,3 +47,5 @@ Un PR por fase; la prueba `src/architecture.test.ts` controla los límites.
 - L10: "si" (2026-12-02) → convención de nombres y carpeta de formulario: archivos no-componente con guiones; sufijos `.schema.ts` (validación de form), `.rules.ts` (reglas de negocio y cálculos), `.utils.ts` (ayudas sin regla de negocio), `.constants.ts`, `.types.ts`; `form/` solo donde el formulario tiene varias piezas propias (Recibos, Egresos); `document-form.schema.ts` entra a `document-form/`. Componentes y hooks sin cambio. Solo renombrar/mover.
 - L11: "y en unas si hay carptra form y en otra no???  osea quiero que mires cada unoooooo a nivel profundo y que tenga consitencias todosssssssssssssssssssssssssss" → auditoría de los 202 archivos (gentle-ai-explore); estándar S7; error reconocido: la regla de form/ dependía de cuántos archivos tenía el formulario.
 - L12: T8 verificado: tsc OK, vitest 276/276, build OK; comparación de todos los textos de features/ (analizador de TypeScript) antes/después: solo un "es-CO" menos (formatQty duplicada unificada); navegador: 16 listados + detalles, 4 formularios de alta, modales de terceros/productos/usuarios y panel de excedentes sin errores en consola.
+- L13: Judgment Day 2 sobre 73583a6: APPROVED (0 graves). 15 informativos (JD-A-001..007, JD-B-001..008) → se corrigen en T10 por consistencia (S7), más `toNumericCredits`/`parseCreditLimitError` de checkout.rules.ts a utils (no son reglas).
+- L14: T10 verificado: tsc OK, vitest 276/276, build OK; textos vs 73583a6: solo se quitó la lista duplicada de tipos (PV, REM, POS, COT, DVV, POSO) del detalle, idéntica a SALE_PRICE_TYPES; el resto son literales de tipos movidos. Navegador: listados, detalles, formularios, POS con pistoleo y traslado sin errores. Además 18 encabezados de tabla escritos en páginas pasaron a constants (`<MÓDULO>_..._TABLE_COLUMNS`).

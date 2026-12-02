@@ -3,16 +3,10 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery } from '@tanstack/react-query'
 import { getRoles } from '../api'
-import type { AppUser } from '../types'
+import type { UseUserFormOptions } from '../types'
 import { createUserSchema, editUserSchema } from './user-form.schema'
 import type { EditUserFormValues, UserFormValues } from './user-form.schema'
 import { mapUserToFormValues } from './user-form.utils'
-
-interface UseUserFormOptions {
-  open: boolean
-  onSubmit: (data: UserFormValues) => void
-  defaultValues?: AppUser
-}
 
 export function useUserForm({ open, onSubmit, defaultValues }: UseUserFormOptions) {
   const isEdit = !!defaultValues

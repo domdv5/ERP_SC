@@ -1,9 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { PaymentLine } from '../types'
-
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-
 import { PaymentLinesField } from './PaymentLinesField'
 
 afterEach(cleanup)

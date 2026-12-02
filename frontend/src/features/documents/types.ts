@@ -30,7 +30,6 @@ export type {
   PvDerivedDocRef,
   PvStatus,
 } from '@contracts/documents'
-
 import type {
   CreditLimitSummary,
   DocumentDetail,
@@ -41,6 +40,8 @@ import type {
   DvvRefundMethod,
   PaymentMethod,
 } from '@contracts/documents'
+
+export type DocumentDetailItem = DocumentDetail['documentItems'][number]
 
 // Destino del saldo a favor de una DVV; sale del contrato para no duplicar el union.
 export type CreditUsableIn = NonNullable<DocumentDetail['creditUsableIn']>
@@ -160,4 +161,9 @@ export interface OfficialTotals {
   subtotal: number
   taxTotal: number
   total: number
+}
+
+export interface ProductRowLike {
+  productId?: string
+  quantity?: unknown
 }

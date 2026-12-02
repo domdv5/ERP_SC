@@ -1,42 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import type { PaymentLine, SaleMode } from '../types'
-
 import { useNavigate, useSearchParams } from 'react-router-dom'
-
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-
-import type { UseFieldArrayReplace } from 'react-hook-form'
-
 import { toast } from 'sonner'
-
 import { getDocument, convertDocument } from '../../api'
-
 import { docNumber } from '@/lib/format'
-
 import { invalidateAfterDocumentChange } from '@/lib/invalidation'
-
-import type { FormValues } from '../../document-form/document-form.schema'
-
 import { hasPendingItems, findActivePendingPreventa } from '../../pending-items.rules'
-
 import type { DocumentDetail, DocumentSourceRef } from '../../types'
-
 import { findApiErrorMessage } from '@/lib/api-error'
-
 import { sourceTypeLabel } from '../pos-checkout.utils'
-
-import type { SaleParties } from './useSaleParties'
-
-interface UseSaleDraftArgs {
-  mode: SaleMode
-  official: boolean
-  setMode: (mode: SaleMode) => void
-  setOfficial: (official: boolean) => void
-  parties: SaleParties
-  replaceItems: UseFieldArrayReplace<FormValues, 'items'>
-  setPaymentRows: (rows: PaymentLine[]) => void
-  handleCreditError: (error: unknown) => boolean
-}
+import type { UseSaleDraftArgs } from '../types'
 
 // Borrador en curso (create→confirm, o conversión ya aplicada) y preventa activa pendiente de convertir.
 export function useSaleDraft({

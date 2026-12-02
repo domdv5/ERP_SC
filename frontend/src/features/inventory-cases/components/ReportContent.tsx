@@ -4,6 +4,7 @@ import type { InventoryCaseReport } from '../types'
 import { formatPercent, formatUnits, getCauseLabel } from '../inventory-cases.utils'
 import { BarRow } from './BarRow'
 import { TotalCard } from './TotalCard'
+import { INVENTORY_CASES_REPORT_TABLE_COLUMNS } from '../inventory-cases.constants'
 
 export function ReportContent({ report }: { report: InventoryCaseReport }) {
   const { totals, byCause, byWarehouse, topProducts } = report
@@ -116,19 +117,17 @@ export function ReportContent({ report }: { report: InventoryCaseReport }) {
             <table className="w-full text-sm whitespace-nowrap">
               <thead>
                 <tr className="border-b border-ui-border">
-                  {['Producto', 'Casos', 'Unidades', 'Costo aprox.', 'Causa principal'].map(
-                    (header, index) => (
-                      <th
-                        key={header}
-                        className={cn(
-                          'text-xs font-semibold text-content-faint uppercase tracking-wider px-4 py-3',
-                          index === 0 || index === 4 ? 'text-left' : 'text-right',
-                        )}
-                      >
-                        {header}
-                      </th>
-                    ),
-                  )}
+                  {INVENTORY_CASES_REPORT_TABLE_COLUMNS.map((header, index) => (
+                    <th
+                      key={header}
+                      className={cn(
+                        'text-xs font-semibold text-content-faint uppercase tracking-wider px-4 py-3',
+                        index === 0 || index === 4 ? 'text-left' : 'text-right',
+                      )}
+                    >
+                      {header}
+                    </th>
+                  ))}
                 </tr>
               </thead>
               <tbody className="divide-y divide-ui-divide">

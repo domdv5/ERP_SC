@@ -1,32 +1,10 @@
 import { useEffect } from 'react'
-import type { ScannedProductInfo } from '../types'
-
 import { useNavigate } from 'react-router-dom'
-
 import { useQuery } from '@tanstack/react-query'
-
 import { toast } from 'sonner'
-
-import type { UseFormReset } from 'react-hook-form'
-
 import { getDocument } from '../../api'
-
 import { todayInBogota } from '@/lib/format'
-
-import type { DocumentSourceRef } from '../../types'
-
-import type { FormValues } from '../document-form.schema'
-
-import type { DocumentParties } from './useDocumentParties'
-
-interface UseExistingDocumentArgs {
-  id: string | undefined
-  isEditing: boolean
-  reset: UseFormReset<FormValues>
-  parties: DocumentParties
-  setSourceRef: (ref: DocumentSourceRef | null) => void
-  setScannedProductInfo: (info: ScannedProductInfo) => void
-}
+import type { UseExistingDocumentArgs } from '../types'
 
 export function useExistingDocument({
   id,

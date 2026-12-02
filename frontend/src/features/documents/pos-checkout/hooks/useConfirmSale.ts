@@ -1,51 +1,19 @@
 import { useRef, useState } from 'react'
-import type { PaymentLine, SelectedCredit } from '../types'
-
 import { useNavigate } from 'react-router-dom'
-
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-
 import { toast } from 'sonner'
-
 import { createDocument, updateDocument, confirmDocument } from '../../api'
-
 import { docNumber, todayInBogota } from '@/lib/format'
-
 import { invalidateAfterDocumentChange } from '@/lib/invalidation'
-
-import type { FormValues } from '../../document-form/document-form.schema'
-
-import { parseMissingStockError } from '../../pending-items.rules'
-
+import { parseMissingStockError } from '../../documents.utils'
 import type {
   DocumentDetail,
-  DocumentType,
   MissingStockItem,
   PaymentMethod,
   UpdateDocumentPayload,
 } from '../../types'
-
 import { findApiErrorMessage } from '@/lib/api-error'
-
-interface UseConfirmSaleArgs {
-  canConfirm: boolean
-  docType: DocumentType
-  official: boolean
-  isCredit: boolean
-  draftId: string | null
-  setDraftId: (id: string) => void
-  setDraftNumber: (number: string) => void
-  thirdPartyId: string
-  customerBranchId: string
-  needsBranch: boolean
-  sellerId: string
-  needsPayments: boolean
-  paymentLines: PaymentLine[]
-  cartItems: FormValues['items']
-  selectedCredits: SelectedCredit[]
-  clearCreditError: () => void
-  handleCreditError: (error: unknown) => boolean
-}
+import type { SelectedCredit, UseConfirmSaleArgs } from '../types'
 
 // Guarda el borrador (create o update) y lo confirma; maneja stock insuficiente y cupo de crédito.
 export function useConfirmSale({

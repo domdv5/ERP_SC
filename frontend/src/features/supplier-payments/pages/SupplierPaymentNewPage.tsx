@@ -6,7 +6,6 @@ import { useDebounce } from 'use-debounce'
 import { Controller } from 'react-hook-form'
 import { toast } from 'sonner'
 import { Plus, Trash2, Loader2, HandCoins } from 'lucide-react'
-
 import { getThirdParties, type ThirdPartyDetail } from '@/features/third-parties'
 import { getSupplierPaymentOpenItems } from '../api'
 import { Combobox, ThousandsInput, UseCreditButton } from '@/components/shared'
@@ -15,8 +14,13 @@ import { formatCOP, docNumber, formatDateOnly } from '@/lib/format'
 import { getFirstErrorMessage } from '@/lib/form-errors'
 import { cn } from '@/lib/utils'
 import { useSupplierPaymentForm } from '../form/useSupplierPaymentForm'
-import { formatSupplierCreditDate, getExcessCreditLabel } from '../form/supplier-payment-form.rules'
-import { CREDITS_OVERFLOW_MESSAGE, SUPPLIER_PAYMENT_METHODS } from '../supplier-payments.constants'
+import { formatSupplierCreditDate, getExcessCreditLabel } from '../form/supplier-payment-form.utils'
+import {
+  CREDITS_OVERFLOW_MESSAGE,
+  SUPPLIER_PAYMENT_METHODS,
+  SUPPLIER_PAYMENT_PAYABLES_TABLE_COLUMNS,
+  SUPPLIER_PAYMENT_CREDITS_TABLE_COLUMNS,
+} from '../supplier-payments.constants'
 import { TREASURY_PAYMENT_METHOD_LABELS } from '@/lib/treasury'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 
@@ -75,9 +79,9 @@ export default function SupplierPaymentNewPage() {
   })
 
   const supplierOptions: ComboboxOption[] = (supplierData?.items ?? []).map(
-    (tp: ThirdPartyDetail) => ({
-      id: tp.id,
-      label: tp.name,
+    (thirdParty: ThirdPartyDetail) => ({
+      id: thirdParty.id,
+      label: thirdParty.name,
     }),
   )
   const supplierDisplayOptions: ComboboxOption[] =
@@ -233,7 +237,7 @@ export default function SupplierPaymentNewPage() {
                     <table className="w-full text-sm">
                       <thead>
                         <tr className="border-b border-ui-border">
-                          {['', 'Documento', 'Fecha', 'Saldo', 'Abono'].map((label) => (
+                          {SUPPLIER_PAYMENT_PAYABLES_TABLE_COLUMNS.map((label) => (
                             <th
                               key={label}
                               className="text-left text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3"
@@ -317,7 +321,7 @@ export default function SupplierPaymentNewPage() {
                     <table className="w-full text-sm">
                       <thead>
                         <tr className="border-b border-ui-border">
-                          {['Fecha', 'Origen', 'Saldo', 'Usar en este egreso'].map((label) => (
+                          {SUPPLIER_PAYMENT_CREDITS_TABLE_COLUMNS.map((label) => (
                             <th
                               key={label}
                               className="text-left text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3"

@@ -4,7 +4,6 @@ import { useNavigate, useParams, Link } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { Wallet, Banknote, HandCoins, Landmark, Hash, StickyNote, XCircle, Ban } from 'lucide-react'
-
 import { getSupplierPayment, voidSupplierPayment } from '../api'
 import { usePermission } from '@/hooks/usePermission'
 import { getApiErrorMessage } from '@/lib/api-error'
@@ -12,11 +11,13 @@ import { formatCOP, docNumber, formatDateOnly, formatDateTimeBogota } from '@/li
 import {
   SUPPLIER_PAYMENT_VOID_REASON_LABELS,
   VOID_INVALIDATE_KEYS,
+  SUPPLIER_PAYMENT_METHODS_TABLE_COLUMNS,
+  SUPPLIER_PAYMENT_ALLOCATIONS_TABLE_COLUMNS,
 } from '../supplier-payments.constants'
 import { TREASURY_PAYMENT_METHOD_LABELS } from '@/lib/treasury'
 import type { SupplierPaymentVoidReason } from '../types'
 import { VoidSupplierPaymentDialog } from '../components/VoidSupplierPaymentDialog'
-import { getExcessCreditLabel } from '../form/supplier-payment-form.rules'
+import { getExcessCreditLabel } from '../form/supplier-payment-form.utils'
 
 export default function SupplierPaymentDetailPage() {
   const { id } = useParams<{ id: string }>()
@@ -191,7 +192,7 @@ export default function SupplierPaymentDetailPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-ui-border">
-                  {['Método', 'Monto', 'Referencia', 'Banco'].map((label) => (
+                  {SUPPLIER_PAYMENT_METHODS_TABLE_COLUMNS.map((label) => (
                     <th
                       key={label}
                       className="text-left text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3"
@@ -248,7 +249,7 @@ export default function SupplierPaymentDetailPage() {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-ui-border">
-                {['Documento', 'Abonado', 'Dinero pagado', 'Saldo a favor'].map((label) => (
+                {SUPPLIER_PAYMENT_ALLOCATIONS_TABLE_COLUMNS.map((label) => (
                   <th
                     key={label}
                     className="text-left text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3"

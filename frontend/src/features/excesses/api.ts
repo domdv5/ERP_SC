@@ -10,13 +10,13 @@ import type { ApiResponse } from '@/lib/api'
 import type { GetExcessesParams } from './types'
 
 export async function getExcesses(params: GetExcessesParams): Promise<ExcessListResponse> {
-  const res = await api.get<ApiResponse<ExcessListResponse>>('/excesses', { params })
-  return res.data.data
+  const response = await api.get<ApiResponse<ExcessListResponse>>('/excesses', { params })
+  return response.data.data
 }
 
 export async function createExcess(body: CreateExcessBody): Promise<ExcessItem> {
-  const res = await api.post<ApiResponse<ExcessItem>>('/excesses', body)
-  return res.data.data
+  const response = await api.post<ApiResponse<ExcessItem>>('/excesses', body)
+  return response.data.data
 }
 
 export async function voidExcess(
@@ -25,6 +25,6 @@ export async function voidExcess(
   body: VoidExcessBody,
 ): Promise<ExcessItem> {
   const path = partyType === 'customer' ? 'customers' : 'suppliers'
-  const res = await api.post<ApiResponse<ExcessItem>>(`/excesses/${path}/${id}/void`, body)
-  return res.data.data
+  const response = await api.post<ApiResponse<ExcessItem>>(`/excesses/${path}/${id}/void`, body)
+  return response.data.data
 }

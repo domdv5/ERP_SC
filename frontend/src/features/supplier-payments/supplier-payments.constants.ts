@@ -29,3 +29,30 @@ export const VOID_REASON_OPTIONS = Object.entries(SUPPLIER_PAYMENT_VOID_REASON_L
   SupplierPaymentVoidReason,
   string,
 ][]
+
+export const SUPPLIER_PAYMENT_METHODS_TABLE_COLUMNS = ['Método', 'Monto', 'Referencia', 'Banco']
+
+export const SUPPLIER_PAYMENT_ALLOCATIONS_TABLE_COLUMNS = [
+  'Documento',
+  'Abonado',
+  'Dinero pagado',
+  'Saldo a favor',
+]
+
+export const SUPPLIER_PAYMENT_PAYABLES_TABLE_COLUMNS = ['', 'Documento', 'Fecha', 'Saldo', 'Abono']
+
+export const SUPPLIER_PAYMENT_CREDITS_TABLE_COLUMNS = [
+  'Fecha',
+  'Origen',
+  'Saldo',
+  'Usar en este egreso',
+]
+
+export const SUPPLIER_PAYMENTS_TABLE_COLUMNS = [
+  'Número',
+  'Fecha',
+  'Proveedor',
+  'Dinero pagado',
+  'Saldo a favor',
+  'Estado',
+]

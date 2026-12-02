@@ -1,14 +1,14 @@
 import type { UseFormRegister } from 'react-hook-form'
 import { CREDIT_USABLE_IN_OPTIONS, DVV_REFUND_METHOD_OPTIONS } from '../../documents.constants'
-import type { FormValues } from '../document-form.schema'
+import type { DocumentFormValues } from '../document-form.schema'
 
 interface DocumentExtraFieldsProps {
-  register: UseFormRegister<FormValues>
-  docType: FormValues['type']
+  register: UseFormRegister<DocumentFormValues>
+  docType: DocumentFormValues['type']
   needsAdjustmentReason: boolean
-  currentAdjustmentReason: FormValues['adjustmentReason']
-  currentRefundMethod: FormValues['refundMethod']
-  currentCreditUsableIn: FormValues['creditUsableIn']
+  currentAdjustmentReason: DocumentFormValues['adjustmentReason']
+  currentRefundMethod: DocumentFormValues['refundMethod']
+  currentCreditUsableIn: DocumentFormValues['creditUsableIn']
 }
 
 export function DocumentExtraFields({

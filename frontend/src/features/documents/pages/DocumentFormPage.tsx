@@ -4,11 +4,10 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { toast } from 'sonner'
 import { Loader2 } from 'lucide-react'
-
 import { cn } from '@/lib/utils'
 import { todayInBogota } from '@/lib/format'
 import { getFirstErrorMessage } from '@/lib/form-errors'
-import { formSchema, type FormValues } from '../document-form/document-form.schema'
+import { documentFormSchema, type DocumentFormValues } from '../document-form/document-form.schema'
 import { EAI_ADJUSTMENT_REASON_OPTIONS } from '../documents.constants'
 import { DocumentExtraFields } from '../document-form/components/DocumentExtraFields'
 import { DocumentFormHeader } from '../document-form/components/DocumentFormHeader'
@@ -26,7 +25,6 @@ import { useExistingDocument } from '../document-form/hooks/useExistingDocument'
 import { useOfficialPurchasePrefill } from '../document-form/hooks/useOfficialPurchasePrefill'
 import { useSaveDocument } from '../document-form/hooks/useSaveDocument'
 import { useTransferLocations } from '../document-form/hooks/useTransferLocations'
-
 import type { DocumentSourceRef } from '../types'
 
 export default function DocumentFormPage() {
@@ -42,9 +40,9 @@ export default function DocumentFormPage() {
   const [sourceRef, setSourceRef] = useState<DocumentSourceRef | null>(null)
 
   const { control, register, handleSubmit, watch, setValue, getValues, reset } =
-    useForm<FormValues>({
+    useForm<DocumentFormValues>({
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      resolver: zodResolver(formSchema) as any,
+      resolver: zodResolver(documentFormSchema) as any,
       defaultValues: {
         type: defaultType,
         date: todayInBogota(),

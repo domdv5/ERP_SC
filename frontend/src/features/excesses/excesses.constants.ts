@@ -10,7 +10,7 @@ export const VOID_REASON_LABELS: Record<ExcessVoidReason, string> = {
   otro: 'Otro',
 }
 
-export const STATUS_FILTER_OPTIONS: { value: StatusFilter; label: string }[] = [
+export const EXCESSES_STATUS_OPTIONS: { value: StatusFilter; label: string }[] = [
   { value: '', label: 'Todos los estados' },
   { value: 'available', label: 'Disponible' },
   { value: 'partial', label: 'Usado en parte' },
@@ -18,7 +18,7 @@ export const STATUS_FILTER_OPTIONS: { value: StatusFilter; label: string }[] = [
   { value: 'voided', label: 'Anulado' },
 ]
 
-export const COLUMN_HEADERS = [
+export const EXCESSES_TABLE_COLUMNS = [
   'Número',
   'Fecha',
   'Cliente',

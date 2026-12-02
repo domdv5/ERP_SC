@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useFieldArray, useForm } from 'react-hook-form'
-import type { FormValues } from '../../document-form/document-form.schema'
+import type { DocumentFormValues } from '../../document-form/document-form.schema'
 import type { ProductByCode } from '@/features/products'
 import { getProductByCode, getProducts } from '@/features/products'
 import { SaleCart } from './SaleCart'
@@ -23,7 +23,7 @@ const productDetail = {
   availableToSell: 7,
 } as unknown as ProductByCode
 
-type CartRow = Partial<FormValues['items'][number]>
+type CartRow = Partial<DocumentFormValues['items'][number]>
 
 const abcRow = (quantity: number): CartRow => ({
   productId: 'p1',
@@ -43,8 +43,8 @@ const emptyRow: CartRow = { productId: '', productCode: '', productDesc: '', qua
 
 // Arma el carrito con el mismo cableado de la página: detalle por código → SaleCart
 function Harness({ official, items }: { official: boolean; items: CartRow[] }) {
-  const form = useForm<FormValues>({
-    defaultValues: { items } as Partial<FormValues>,
+  const form = useForm<DocumentFormValues>({
+    defaultValues: { items } as Partial<DocumentFormValues>,
   })
   const { fields, append, remove } = useFieldArray({ control: form.control, name: 'items' })
   const cartItems = form.watch('items')
