@@ -21,6 +21,7 @@ import {
   TableSkeleton,
   TableToolbar,
   DEFAULT_PAGE_SIZE,
+  FilterRow,
 } from '@/components/shared'
 import { getApiErrorMessage } from '@/lib/api-error'
 import { cn } from '@/lib/utils'
@@ -148,7 +149,7 @@ export default function ExcessesPage() {
               total={total}
               onRefresh={refetch}
             />
-            <div className="px-5 pb-4 flex flex-wrap items-center gap-3">
+            <FilterRow>
               <SegmentedToggle
                 checked={!isCustomer}
                 onChange={(checked) => setPartyType(checked ? 'supplier' : 'customer')}
@@ -167,7 +168,7 @@ export default function ExcessesPage() {
                   </option>
                 ))}
               </select>
-            </div>
+            </FilterRow>
           </div>
 
           {isError && <ErrorState message="Error al cargar los excedentes" onRetry={refetch} />}

@@ -15,6 +15,8 @@ import {
   ErrorState,
   TablePagination,
   DEFAULT_PAGE_SIZE,
+  FilterRow,
+  DateRangeFilter,
 } from '@/components/shared'
 import type { ComboboxOption } from '@/components/shared'
 import { cn } from '@/lib/utils'
@@ -125,7 +127,7 @@ export default function SupplierPaymentsListPage() {
             total={total}
             onRefresh={refetch}
           />
-          <div className="px-5 pb-4 flex flex-wrap items-center gap-3">
+          <FilterRow>
             <div className="w-full sm:w-56">
               <Combobox
                 value={supplierId}
@@ -144,25 +146,13 @@ export default function SupplierPaymentsListPage() {
                 }}
               />
             </div>
-            <div className="flex items-center gap-2">
-              <label className="text-xs text-content-faint">Desde</label>
-              <input
-                type="date"
-                value={dateFrom}
-                onChange={(e) => setDateFrom(e.target.value)}
-                className="input-hard text-sm border-ui-border-medium px-3 py-1.5 text-content transition-all"
-              />
-            </div>
-            <div className="flex items-center gap-2">
-              <label className="text-xs text-content-faint">Hasta</label>
-              <input
-                type="date"
-                value={dateTo}
-                onChange={(e) => setDateTo(e.target.value)}
-                className="input-hard text-sm border-ui-border-medium px-3 py-1.5 text-content transition-all"
-              />
-            </div>
-          </div>
+            <DateRangeFilter
+              from={dateFrom}
+              to={dateTo}
+              onFromChange={setDateFrom}
+              onToChange={setDateTo}
+            />
+          </FilterRow>
         </div>
 
         {isError && <ErrorState message="Error al cargar los egresos" onRetry={refetch} />}

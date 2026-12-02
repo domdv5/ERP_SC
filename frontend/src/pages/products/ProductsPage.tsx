@@ -25,6 +25,7 @@ import {
   TablePagination,
   DEFAULT_PAGE_SIZE,
   SegmentedToggle,
+  FilterRow,
 } from '@/components/shared'
 import type { ProductListItem } from '@/types'
 import { formatCOP } from '@/lib/format'
@@ -192,7 +193,7 @@ export default function ProductsPage() {
             total={total}
             onRefresh={refetch}
           />
-          <div className="px-5 pb-4 flex flex-wrap gap-3">
+          <FilterRow>
             <select
               value={brandId}
               onChange={(e) => setBrandId(e.target.value)}
@@ -205,7 +206,7 @@ export default function ProductsPage() {
                 </option>
               ))}
             </select>
-          </div>
+          </FilterRow>
         </div>
 
         {isError && <ErrorState message="Error al cargar los productos" onRetry={refetch} />}

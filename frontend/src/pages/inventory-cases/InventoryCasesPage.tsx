@@ -12,6 +12,8 @@ import {
   ErrorState,
   TablePagination,
   DEFAULT_PAGE_SIZE,
+  FilterRow,
+  DateRangeFilter,
 } from '@/components/shared'
 import { formatBogotaDate } from '@/lib/format'
 import { invalidateInventoryCases } from '@/lib/invalidation'
@@ -171,7 +173,7 @@ export default function InventoryCasesPage() {
             total={total}
             onRefresh={() => invalidateInventoryCases(queryClient)}
           />
-          <div className="px-5 py-4 flex flex-wrap items-center gap-3">
+          <FilterRow className="pt-4">
             <div
               role="group"
               aria-label="Estado"
@@ -209,27 +211,13 @@ export default function InventoryCasesPage() {
               ))}
             </select>
 
-            <label className="flex items-center gap-1.5 text-xs text-content-muted">
-              Desde
-              <input
-                type="date"
-                value={dateFrom}
-                onChange={(e) => setDateFrom(e.target.value)}
-                max={dateTo || undefined}
-                className={FILTER_INPUT_CLASS}
-              />
-            </label>
-            <label className="flex items-center gap-1.5 text-xs text-content-muted">
-              Hasta
-              <input
-                type="date"
-                value={dateTo}
-                onChange={(e) => setDateTo(e.target.value)}
-                min={dateFrom || undefined}
-                className={FILTER_INPUT_CLASS}
-              />
-            </label>
-          </div>
+            <DateRangeFilter
+              from={dateFrom}
+              to={dateTo}
+              onFromChange={setDateFrom}
+              onToChange={setDateTo}
+            />
+          </FilterRow>
         </div>
 
         {hasInvalidDateRange && (

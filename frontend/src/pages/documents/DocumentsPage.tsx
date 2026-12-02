@@ -13,6 +13,7 @@ import {
   ErrorState,
   TablePagination,
   DEFAULT_PAGE_SIZE,
+  FilterRow,
 } from '@/components/shared'
 import { cn, daysSince, formatDaysSince } from '@/lib/utils'
 import { formatCOP, docNumber, formatDateOnly, formatDateTimeBogota } from '@/lib/format'
@@ -181,7 +182,7 @@ export default function DocumentsPage() {
             onRefresh={refetch}
           />
           {/* Extra filter row */}
-          <div className="px-5 pb-4 flex flex-wrap gap-3">
+          <FilterRow>
             <select
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value as DocumentType | '')}
@@ -204,7 +205,7 @@ export default function DocumentsPage() {
                 </option>
               ))}
             </select>
-          </div>
+          </FilterRow>
         </div>
 
         {isError && <ErrorState message="Error al cargar las operaciones" onRetry={refetch} />}

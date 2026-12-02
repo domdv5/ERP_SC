@@ -28,6 +28,7 @@ import {
   TablePagination,
   DEFAULT_PAGE_SIZE,
   SegmentedToggle,
+  FilterRow,
 } from '@/components/shared'
 import { cn } from '@/lib/utils'
 import { formatCOP } from '@/lib/format'
@@ -284,7 +285,7 @@ export default function ThirdPartiesPage() {
             total={total}
             onRefresh={refetch}
           />
-          <div className="px-5 pb-4 flex flex-wrap gap-3">
+          <FilterRow>
             <select
               value={roleFilter}
               onChange={(e) =>
@@ -300,7 +301,7 @@ export default function ThirdPartiesPage() {
               <option value="seller">Vendedores</option>
               <option value="receiver">Reciben mercancía</option>
             </select>
-          </div>
+          </FilterRow>
         </div>
 
         {isError && <ErrorState message="Error al cargar los terceros" onRetry={refetch} />}

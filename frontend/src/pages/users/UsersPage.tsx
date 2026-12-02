@@ -16,6 +16,7 @@ import {
   ErrorState,
   TablePagination,
   DEFAULT_PAGE_SIZE,
+  FilterRow,
 } from '@/components/shared'
 import { usePermission } from '@/hooks/usePermission'
 import { cn } from '@/lib/utils'
@@ -192,7 +193,7 @@ export default function UsersPage() {
             total={total}
             onRefresh={refetch}
           />
-          <div className="px-5 pb-4 flex flex-wrap gap-3">
+          <FilterRow>
             <select
               value={roleId}
               onChange={(e) => setRoleId(e.target.value)}
@@ -205,7 +206,7 @@ export default function UsersPage() {
                 </option>
               ))}
             </select>
-          </div>
+          </FilterRow>
         </div>
 
         {isError && <ErrorState message="Error al cargar los usuarios" onRetry={refetch} />}

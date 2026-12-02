@@ -13,6 +13,8 @@ import {
   ErrorState,
   TablePagination,
   DEFAULT_PAGE_SIZE,
+  FilterRow,
+  DateRangeFilter,
 } from '@/components/shared'
 import type { ComboboxOption } from '@/components/shared'
 import { formatCOP, docNumber, formatDateOnly } from '@/lib/format'
@@ -131,7 +133,7 @@ export default function OfficialPurchasesPendingPage() {
             total={total}
             onRefresh={refetch}
           />
-          <div className="px-5 py-4 flex flex-wrap items-center gap-3">
+          <FilterRow className="pt-4">
             <div className="w-full sm:w-64">
               <Combobox
                 value={supplierId}
@@ -150,27 +152,13 @@ export default function OfficialPurchasesPendingPage() {
                 }}
               />
             </div>
-            <label className="flex items-center gap-1.5 text-xs text-content-muted">
-              Desde
-              <input
-                type="date"
-                value={dateFrom}
-                onChange={(e) => setDateFrom(e.target.value)}
-                max={dateTo || undefined}
-                className="input-hard text-sm border-ui-border-medium px-3 py-1.5 text-content transition-all"
-              />
-            </label>
-            <label className="flex items-center gap-1.5 text-xs text-content-muted">
-              Hasta
-              <input
-                type="date"
-                value={dateTo}
-                onChange={(e) => setDateTo(e.target.value)}
-                min={dateFrom || undefined}
-                className="input-hard text-sm border-ui-border-medium px-3 py-1.5 text-content transition-all"
-              />
-            </label>
-          </div>
+            <DateRangeFilter
+              from={dateFrom}
+              to={dateTo}
+              onFromChange={setDateFrom}
+              onToChange={setDateTo}
+            />
+          </FilterRow>
         </div>
 
         {hasInvalidDateRange && (
