@@ -5,15 +5,7 @@ import type {
 } from '@contracts/credits'
 import { api } from '@/lib/api'
 import type { ApiResponse } from '@/lib/api'
-
-export type CreditsParty = 'customers' | 'suppliers'
-
-export interface GetCreditsParams {
-  search?: string
-  onlyAvailable?: boolean
-  page?: number
-  limit?: number
-}
+import type { CreditsParty, GetCreditsParams } from './types'
 
 export async function getCredits(
   party: CreditsParty,

@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils'
 import { todayInBogota } from '@/lib/format'
 import { getFirstErrorMessage } from '@/lib/form-errors'
 import { formSchema, type FormValues } from '../document-form/document-form.schema'
-import { EAI_ADJUSTMENT_REASON_OPTIONS } from '../document.constants'
+import { EAI_ADJUSTMENT_REASON_OPTIONS } from '../documents.constants'
 import { DocumentExtraFields } from '../document-form/components/DocumentExtraFields'
 import { DocumentFormHeader } from '../document-form/components/DocumentFormHeader'
 import { DocumentItemsEditor } from '../document-form/components/DocumentItemsEditor'
@@ -18,7 +18,7 @@ import { OfficialInvoiceFields } from '../document-form/components/OfficialInvoi
 import { PartyFields } from '../document-form/components/PartyFields'
 import { TransferFields } from '../document-form/components/TransferFields'
 import { getDocumentTypeFlags } from '../document-form/document-type-flags.rules'
-import { typeLabelFor } from '../document-form/document-type-labels.constants'
+import { typeLabelFor } from '../document-form/document-form.utils'
 import { useDocumentFormType } from '../document-form/hooks/useDocumentFormType'
 import { useDocumentItems } from '../document-form/hooks/useDocumentItems'
 import { useDocumentParties } from '../document-form/hooks/useDocumentParties'
@@ -105,8 +105,8 @@ export default function DocumentFormPage() {
           <div className="w-48 h-7 rounded-lg bg-surface-hover animate-pulse" />
         </div>
         <div className="bg-surface rounded-2xl border border-ui-border p-4 sm:p-6 space-y-4">
-          {[...Array(5)].map((_, i) => (
-            <div key={i} className="h-10 rounded-lg bg-surface-hover animate-pulse" />
+          {[...Array(5)].map((_, index) => (
+            <div key={index} className="h-10 rounded-lg bg-surface-hover animate-pulse" />
           ))}
         </div>
       </div>
@@ -129,7 +129,7 @@ export default function DocumentFormPage() {
         noValidate
         className="space-y-6"
       >
-        {/* ── Datos generales — borde de acento izquierdo según el tipo, ancla visual del form ── */}
+        {/* Datos generales — borde de acento izquierdo según el tipo, ancla visual del form */}
         <div className={cn('card-hard p-4 sm:p-6 space-y-5 border-l-[6px]', accent.border)}>
           <h2 className="text-base text-content border-b border-ui-divide pb-3">
             Información general
@@ -188,9 +188,9 @@ export default function DocumentFormPage() {
                   className="input-hard w-full px-3 py-2 text-sm text-content transition-all border-ui-border-medium"
                 >
                   <option value="">Selecciona un motivo</option>
-                  {EAI_ADJUSTMENT_REASON_OPTIONS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
+                  {EAI_ADJUSTMENT_REASON_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
                     </option>
                   ))}
                 </select>
@@ -215,7 +215,6 @@ export default function DocumentFormPage() {
           />
         </div>
 
-        {/* ── Editor de ítems ──────────────────────────────────────────── */}
         <DocumentItemsEditor
           docType={docType}
           typeFlags={typeFlags}
@@ -227,10 +226,9 @@ export default function DocumentFormPage() {
           watch={watch}
           getValues={getValues}
           selectedSupplierBrandIds={parties.selectedSupplierBrandIds}
-          tpSelectedName={parties.tpSelectedName}
+          thirdPartySelectedName={parties.thirdPartySelectedName}
         />
 
-        {/* ── Acciones ─────────────────────────────────────────────────── */}
         <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3">
           <button type="button" onClick={goBack} className="btn-secondary px-4 py-2 text-sm">
             Cancelar

@@ -16,8 +16,7 @@ import {
   DateRangeFilter,
 } from '@/components/shared'
 import { cn } from '@/lib/utils'
-
-const formatQty = (n: number) => n.toLocaleString('es-CO')
+import { formatQty } from '../official-ledger.utils'
 
 export default function OfficialLedgerPage() {
   const navigate = useNavigate()
@@ -160,12 +159,12 @@ export default function OfficialLedgerPage() {
               <thead>
                 <tr className="border-b border-ui-border">
                   {['Código', 'Producto', 'Saldo inicial', 'Compras', 'Ventas', 'Saldo'].map(
-                    (h) => (
+                    (label) => (
                       <th
-                        key={h}
+                        key={label}
                         className="text-left text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3"
                       >
-                        {h}
+                        {label}
                       </th>
                     ),
                   )}

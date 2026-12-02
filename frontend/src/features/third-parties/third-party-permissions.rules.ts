@@ -1,18 +1,5 @@
-export type ThirdPartyRole = 'customer' | 'supplier' | 'seller' | 'receiver'
-
-export interface ThirdPartyRoleFlags {
-  isCustomer?: boolean
-  isSupplier?: boolean
-  isSeller?: boolean
-  isReceiver?: boolean
-}
-
-const ROLE_FLAGS: ReadonlyArray<[ThirdPartyRole, keyof ThirdPartyRoleFlags]> = [
-  ['customer', 'isCustomer'],
-  ['supplier', 'isSupplier'],
-  ['seller', 'isSeller'],
-  ['receiver', 'isReceiver'],
-]
+import { ROLE_FLAGS } from './third-parties.constants'
+import type { ThirdPartyRole, ThirdPartyRoleFlags } from './types'
 
 export function canAssignThirdPartyRole(
   role: ThirdPartyRole,

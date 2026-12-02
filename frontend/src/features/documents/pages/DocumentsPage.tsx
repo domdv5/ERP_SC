@@ -16,61 +16,22 @@ import {
   FilterRow,
 } from '@/components/shared'
 import { cn, daysSince, formatDaysSince } from '@/lib/utils'
-import { formatCOP, docNumber, formatDateOnly, formatDateTimeBogota } from '@/lib/format'
+import { formatCOP, docNumber, formatDateOnly } from '@/lib/format'
 import { visibleDocumentTypes } from '@/lib/document-permissions'
 import {
-  DOC_TYPE_SELECT_OPTIONS,
-  operationFormTypes,
+  ALL_STATUSES,
+  ALL_TYPES,
+  DOCUMENTS_TABLE_COLUMNS,
   PV_CONVERSION_BADGE,
-} from '../document.constants'
+} from '../documents.constants'
+import { operationFormTypes } from '../documents.rules'
 import { DOC_TYPE_BADGE, DOC_STATUS_BADGE } from '@/lib/document-badges'
-import type { DocumentType, DocumentStatus, DocumentUser } from '../types'
-
-// ─── helpers ────────────────────────────────────────────────────────────────
-
-const HistoryLine = ({
-  label,
-  user,
-  at,
-  labelClassName,
-}: {
-  label: string
-  user?: DocumentUser | null
-  at?: string | null
-  labelClassName: string
-}) =>
-  user ? (
-    <div className="whitespace-nowrap">
-      <span className={cn('font-semibold', labelClassName)}>{label}: </span>
-      <span className="text-content-secondary">
-        {user.name}
-        {at ? ` · ${formatDateTimeBogota(at)}` : ''}
-      </span>
-    </div>
-  ) : null
-
-// ─── label maps ─────────────────────────────────────────────────────────────
-
-const TYPE_LABELS = DOC_TYPE_BADGE
-const STATUS_LABELS = DOC_STATUS_BADGE
-
-const ALL_TYPES: { value: string; label: string }[] = [
-  { value: '', label: 'Todos los tipos' },
-  ...DOC_TYPE_SELECT_OPTIONS,
-]
-
-const ALL_STATUSES: { value: string; label: string }[] = [
-  { value: '', label: 'Todos los estados' },
-  { value: 'draft', label: 'Borrador' },
-  { value: 'confirmed', label: 'Confirmado' },
-  { value: 'voided', label: 'Anulado' },
-]
-
-// ─── component ──────────────────────────────────────────────────────────────
+import { HistoryLine } from '../components/HistoryLine'
+import type { DocumentType, DocumentStatus } from '../types'
 
 export default function DocumentsPage() {
   const navigate = useNavigate()
-  const userPermissions = useAuthStore((s) => s.user?.permissions ?? [])
+  const userPermissions = useAuthStore((state) => state.user?.permissions ?? [])
   const canCreateOperation = operationFormTypes(userPermissions).length > 0
 
   // Tipos que este usuario puede crear o anular; se usan para acotar el listado.
@@ -79,7 +40,9 @@ export default function DocumentsPage() {
   // En el filtro de tipo solo se muestran los que el usuario puede crear o anular (más la opción "Todos").
   const visibleTypeOptions =
     allowedTypes.length > 0
-      ? ALL_TYPES.filter((t) => t.value === '' || allowedTypes.includes(t.value as DocumentType))
+      ? ALL_TYPES.filter(
+          (option) => option.value === '' || allowedTypes.includes(option.value as DocumentType),
+        )
       : ALL_TYPES
 
   const [search, setSearch] = useState('')
@@ -184,23 +147,23 @@ export default function DocumentsPage() {
           <FilterRow>
             <select
               value={typeFilter}
-              onChange={(e) => setTypeFilter(e.target.value as DocumentType | '')}
+              onChange={(event) => setTypeFilter(event.target.value as DocumentType | '')}
               className="input-hard max-w-full text-sm border-ui-border-medium px-3 py-1.5 text-content transition-all"
             >
-              {visibleTypeOptions.map((t) => (
-                <option key={t.value} value={t.value}>
-                  {t.label}
+              {visibleTypeOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
                 </option>
               ))}
             </select>
             <select
               value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value as DocumentStatus | '')}
+              onChange={(event) => setStatusFilter(event.target.value as DocumentStatus | '')}
               className="input-hard max-w-full text-sm border-ui-border-medium px-3 py-1.5 text-content transition-all"
             >
-              {ALL_STATUSES.map((s) => (
-                <option key={s.value} value={s.value}>
-                  {s.label}
+              {ALL_STATUSES.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
                 </option>
               ))}
             </select>
@@ -234,33 +197,24 @@ export default function DocumentsPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-ui-border">
-                  {[
-                    'Número',
-                    'Fecha',
-                    'Tipo',
-                    'Tercero',
-                    'Bodega',
-                    'Total',
-                    'Estado',
-                    'Historial',
-                  ].map((h) => (
+                  {DOCUMENTS_TABLE_COLUMNS.map((header) => (
                     <th
-                      key={h}
+                      key={header}
                       className="text-left text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3"
                     >
-                      {h}
+                      {header}
                     </th>
                   ))}
                 </tr>
               </thead>
               <tbody className="divide-y divide-ui-divide">
                 {items.map((doc) => {
-                  const typeInfo = TYPE_LABELS[doc.type]
-                  const statusInfo = STATUS_LABELS[doc.status]
+                  const typeInfo = DOC_TYPE_BADGE[doc.type]
+                  const statusInfo = DOC_STATUS_BADGE[doc.status]
                   // El bloque de conversión solo llega en preventas y remisiones, y puede venir vacío.
                   const isReservationType = doc.type === 'PV' || doc.type === 'REM'
                   const pvConversion = isReservationType ? doc.pv?.conversion : undefined
-                  const convChip =
+                  const conversionChip =
                     pvConversion && pvConversion.status !== 'none'
                       ? PV_CONVERSION_BADGE[pvConversion.status]
                       : null
@@ -328,9 +282,9 @@ export default function DocumentsPage() {
                           <span className={cn('pill-stamp', statusInfo.className)}>
                             {statusInfo.label}
                           </span>
-                          {convChip && (
-                            <span className={cn('pill-stamp', convChip.className)}>
-                              {convChip.label}
+                          {conversionChip && (
+                            <span className={cn('pill-stamp', conversionChip.className)}>
+                              {conversionChip.label}
                             </span>
                           )}
                           {ageLabel && (

@@ -10,28 +10,14 @@ import {
   customerPaymentFormSchema,
   type CustomerPaymentFormValues,
 } from './customer-payment-form.schema'
-import { calculateCreditPending } from './customer-payment-totals.rules'
+import { calculateCreditPending } from './customer-payment-form.rules'
+import { emptyDefaults } from './customer-payment-form.utils'
+import { NO_BRANCH } from '../customer-payments.constants'
 import { canUseCredit, findCreditOverflowIndex } from '@/lib/credit-application'
 import type { CreateCustomerPaymentPayload, CustomerPaymentBranch } from '../types'
-import { todayInBogota } from '@/lib/format'
 import { useCustomerBranches } from '@/hooks/useCustomerBranches'
 import { getApiErrorMessage } from '@/lib/api-error'
 import { invalidateThirdParties } from '@/lib/invalidation'
-
-export const NO_BRANCH = 'none'
-
-const emptyDefaults = (): CustomerPaymentFormValues => ({
-  clientId: '',
-  customerBranchId: '',
-  date: todayInBogota(),
-  notes: '',
-  receivables: [],
-  payments: [],
-  hasDiscount: false,
-  discountReason: '',
-  discountAmount: 0,
-  credits: [],
-})
 
 // Toda la lógica de negocio del form de Recibos de Caja (carga, cuadre, envío) — la página solo arma el layout
 export function useCustomerPaymentForm() {
@@ -79,7 +65,8 @@ export function useCustomerPaymentForm() {
   const branches: CustomerPaymentBranch[] = [...activeBranches]
   for (const receivable of allOpenItems?.receivables ?? []) {
     const branch = receivable.document.customerBranch
-    if (branch && !branches.some((b) => b.id === branch.id)) branches.push(branch)
+    if (branch && !branches.some((existingBranch) => existingBranch.id === branch.id))
+      branches.push(branch)
   }
   const hasBranches = branches.length > 0
   const awaitingBranch = hasBranches && !branchId
@@ -115,28 +102,32 @@ export function useCustomerPaymentForm() {
   useEffect(() => {
     if (!openItems) return
     // Un refresco del mismo cliente (ej. tras registrar un excedente) conserva lo ya marcado y escrito
-    const previousReceivables = new Map(watch('receivables').map((r) => [r.accountReceivableId, r]))
-    const previousCredits = new Map(watch('credits').map((e) => [e.customerCreditId, e]))
+    const previousReceivables = new Map(
+      watch('receivables').map((receivable) => [receivable.accountReceivableId, receivable]),
+    )
+    const previousCredits = new Map(
+      watch('credits').map((credit) => [credit.customerCreditId, credit]),
+    )
     // balance llega como string (Decimal de Prisma); sin Number() acá zod rechaza el default con "expected number"
     receivablesArray.replace(
-      openItems.receivables.map((r) => {
-        const previous = previousReceivables.get(r.id)
+      openItems.receivables.map((receivable) => {
+        const previous = previousReceivables.get(receivable.id)
         return {
-          accountReceivableId: r.id,
-          balance: Number(r.balance),
+          accountReceivableId: receivable.id,
+          balance: Number(receivable.balance),
           selected: previous?.selected ?? false,
-          amount: previous?.amount ?? Number(r.balance),
+          amount: previous?.amount ?? Number(receivable.balance),
         }
       }),
     )
     creditsArray.replace(
       (openItems.credits ?? [])
-        .filter((e) => e.usableIn === 'administracion')
-        .map((e) => ({
-          customerCreditId: e.id,
-          balance: Number(e.balance),
+        .filter((credit) => credit.usableIn === 'administracion')
+        .map((credit) => ({
+          customerCreditId: credit.id,
+          balance: Number(credit.balance),
           // Un saldo ya marcado sigue marcado, por su saldo nuevo completo
-          amount: (previousCredits.get(e.id)?.amount ?? 0) > 0 ? Number(e.balance) : 0,
+          amount: (previousCredits.get(credit.id)?.amount ?? 0) > 0 ? Number(credit.balance) : 0,
         })),
     )
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -149,17 +140,28 @@ export function useCustomerPaymentForm() {
   const watchedReceivables = watch('receivables')
   const watchedPayments = watch('payments')
 
-  const selectedReceivables = watchedReceivables.filter((r) => r.selected)
-  const totalAbonos = selectedReceivables.reduce((sum, r) => sum + (Number(r.amount) || 0), 0)
-  const totalPayments = watchedPayments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0)
+  const selectedReceivables = watchedReceivables.filter(
+    (watchedReceivable) => watchedReceivable.selected,
+  )
+  const totalAbonos = selectedReceivables.reduce(
+    (sum, selectedReceivable) => sum + (Number(selectedReceivable.amount) || 0),
+    0,
+  )
+  const totalPayments = watchedPayments.reduce(
+    (sum, watchedPayment) => sum + (Number(watchedPayment.amount) || 0),
+    0,
+  )
   const hasDiscount = watch('hasDiscount')
   const discount = hasDiscount ? Number(watch('discountAmount')) || 0 : 0
   const watchedCredits = watch('credits')
-  const totalCredits = watchedCredits.reduce((sum, e) => sum + (Number(e.amount) || 0), 0)
+  const totalCredits = watchedCredits.reduce(
+    (sum, watchedCredit) => sum + (Number(watchedCredit.amount) || 0),
+    0,
+  )
   const expectedPayments = totalAbonos - discount - totalCredits
   // Un saldo marcado nunca se suelta solo: si ya no cabe se bloquea el guardado y la fila muestra el error
   const creditOverflowIndex = findCreditOverflowIndex(
-    watchedCredits.map((e) => Number(e.amount) || 0),
+    watchedCredits.map((watchedCredit) => Number(watchedCredit.amount) || 0),
     totalAbonos - discount,
   )
   const cuadraOk =
@@ -167,7 +169,7 @@ export function useCustomerPaymentForm() {
 
   function setReceivableAmount(accountReceivableId: string, next: number) {
     const index = watch('receivables').findIndex(
-      (r) => r.accountReceivableId === accountReceivableId,
+      (receivable) => receivable.accountReceivableId === accountReceivableId,
     )
     if (index < 0) return
     const balance = watch(`receivables.${index}.balance`)
@@ -181,7 +183,7 @@ export function useCustomerPaymentForm() {
   }
 
   function canUseCreditAt(index: number): boolean {
-    const amounts = watchedCredits.map((e) => Number(e.amount) || 0)
+    const amounts = watchedCredits.map((watchedCredit) => Number(watchedCredit.amount) || 0)
     return canUseCredit(
       watchedCredits[index]?.balance ?? 0,
       calculateCreditPending(totalAbonos, discount, amounts, index),
@@ -190,7 +192,7 @@ export function useCustomerPaymentForm() {
 
   function toggleReceivable(accountReceivableId: string, selected: boolean) {
     const index = watch('receivables').findIndex(
-      (r) => r.accountReceivableId === accountReceivableId,
+      (receivable) => receivable.accountReceivableId === accountReceivableId,
     )
     if (index < 0) return
     setValue(`receivables.${index}.selected`, selected)
@@ -207,8 +209,8 @@ export function useCustomerPaymentForm() {
       setValue('discountAmount', 0)
       return
     }
-    watch('receivables').forEach((r, index) => {
-      if (r.selected) setValue(`receivables.${index}.amount`, r.balance)
+    watch('receivables').forEach((receivable, index) => {
+      if (receivable.selected) setValue(`receivables.${index}.amount`, receivable.balance)
     })
   }
 
@@ -227,23 +229,26 @@ export function useCustomerPaymentForm() {
       notes: values.notes || undefined,
       idempotencyKey: idempotencyKeyRef.current,
       receivables: values.receivables
-        .filter((r) => r.selected)
-        .map((r) => ({ accountReceivableId: r.accountReceivableId, amount: r.amount })),
+        .filter((receivable) => receivable.selected)
+        .map((receivable) => ({
+          accountReceivableId: receivable.accountReceivableId,
+          amount: receivable.amount,
+        })),
       payments: values.payments
-        .filter((p) => p.amount > 0)
-        .map((p) => ({
-          method: p.method,
-          amount: p.amount,
-          reference: p.reference || undefined,
-          bank: p.bank || undefined,
+        .filter((payment) => payment.amount > 0)
+        .map((payment) => ({
+          method: payment.method,
+          amount: payment.amount,
+          reference: payment.reference || undefined,
+          bank: payment.bank || undefined,
         })),
       discount:
         values.hasDiscount && values.discountReason !== ''
           ? { reason: values.discountReason, amount: values.discountAmount }
           : undefined,
       credits: values.credits
-        .filter((e) => e.amount > 0)
-        .map((e) => ({ customerCreditId: e.customerCreditId, amount: e.amount })),
+        .filter((credit) => credit.amount > 0)
+        .map((credit) => ({ customerCreditId: credit.customerCreditId, amount: credit.amount })),
     }
 
     try {
@@ -255,10 +260,10 @@ export function useCustomerPaymentForm() {
       queryClient.invalidateQueries({ queryKey: ['customer-payments-open-items', values.clientId] })
       toast.success(`Recibo de caja RC-${customerPayment.number} registrado correctamente`)
       navigate(`/customer-payments/${customerPayment.id}`)
-    } catch (err) {
-      toast.error(getApiErrorMessage(err, 'Error al registrar el recibo de caja'))
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, 'Error al registrar el recibo de caja'))
       // No invalidamos open-items acá: repoblaría receivables debajo del diálogo todavía abierto — el caller lo hace al cerrarlo
-      throw err
+      throw error
     }
   }
 

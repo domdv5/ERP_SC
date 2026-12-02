@@ -1,14 +1,23 @@
 import { useEffect } from 'react'
+import type { ScannedProductInfo } from '../types'
+
 import { useNavigate } from 'react-router-dom'
+
 import { useQuery } from '@tanstack/react-query'
+
 import { toast } from 'sonner'
+
 import type { UseFormReset } from 'react-hook-form'
+
 import { getDocument } from '../../api'
+
 import { todayInBogota } from '@/lib/format'
+
 import type { DocumentSourceRef } from '../../types'
+
 import type { FormValues } from '../document-form.schema'
+
 import type { DocumentParties } from './useDocumentParties'
-import type { ScannedProductInfo } from './useDocumentItems'
 
 interface UseExistingDocumentArgs {
   id: string | undefined
@@ -29,7 +38,7 @@ export function useExistingDocument({
 }: UseExistingDocumentArgs) {
   const navigate = useNavigate()
   const {
-    setTpSelectedName,
+    setThirdPartySelectedName,
     setSellerSelectedName,
     setReceiverSelectedName,
     setSelectedSupplierBrandIds,
@@ -60,10 +69,12 @@ export function useExistingDocument({
       navigate(`/documents/${existingDoc.id}`, { replace: true })
       return
     }
-    setTpSelectedName(existingDoc.thirdParty?.name ?? '')
+    setThirdPartySelectedName(existingDoc.thirdParty?.name ?? '')
     setSellerSelectedName(existingDoc.seller?.name ?? '')
     setReceiverSelectedName(existingDoc.receiver?.name ?? '')
-    setSelectedSupplierBrandIds(existingDoc.thirdParty?.supplier?.brands.map((b) => b.id) ?? [])
+    setSelectedSupplierBrandIds(
+      existingDoc.thirdParty?.supplier?.brands.map((brand) => brand.id) ?? [],
+    )
     setSelectedSupplierDiscountNotes(existingDoc.thirdParty?.supplier?.discountNotes ?? undefined)
     setSourceRef(existingDoc.type === 'CMO' ? existingDoc.sourceDocument : null)
     setScannedProductInfo(

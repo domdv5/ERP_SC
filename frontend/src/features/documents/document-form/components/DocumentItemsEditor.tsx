@@ -18,7 +18,7 @@ interface DocumentItemsEditorProps {
   watch: TableProps['watch']
   getValues: UseFormGetValues<FormValues>
   selectedSupplierBrandIds: string[]
-  tpSelectedName: string
+  thirdPartySelectedName: string
 }
 
 export function DocumentItemsEditor({
@@ -32,7 +32,7 @@ export function DocumentItemsEditor({
   watch,
   getValues,
   selectedSupplierBrandIds,
-  tpSelectedName,
+  thirdPartySelectedName,
 }: DocumentItemsEditorProps) {
   const {
     fields,
@@ -86,7 +86,7 @@ export function DocumentItemsEditor({
         onPendingChange={setIsScanPending}
         supplierBrandIds={typeFlags.needsSupplier ? selectedSupplierBrandIds : undefined}
         disabled={typeFlags.needsSupplier && !watch('thirdPartyId')}
-        supplierName={tpSelectedName}
+        supplierName={thirdPartySelectedName}
       />
 
       {fields.length === 0 ? (

@@ -15,20 +15,16 @@ import {
   isCreditOverLimit,
 } from '../pos-checkout/checkout.rules'
 import { MissingStockDialog } from '../components/MissingStockDialog'
-import {
-  CreditLimitPanel,
-  CreditLimitErrorPanel,
-} from '../pos-checkout/components/CreditLimitPanels'
+import { CreditLimitPanel } from '../pos-checkout/components/CreditLimitPanel'
+import { CreditLimitErrorPanel } from '../pos-checkout/components/CreditLimitErrorPanel'
 import { PaymentLinesField } from '../pos-checkout/components/PaymentLinesField'
 import { PendingConversionNotice } from '../pos-checkout/components/PendingConversionNotice'
 import { SaleCart } from '../pos-checkout/components/SaleCart'
 import { SaleHeader } from '../pos-checkout/components/SaleHeader'
 import { SaleSummary } from '../pos-checkout/components/SaleSummary'
 import { findMissingItems } from '../pos-checkout/find-missing-items.rules'
-import {
-  useAppliedCredits,
-  CREDITS_OVER_TOTAL_MESSAGE,
-} from '../pos-checkout/hooks/useAppliedCredits'
+import { CREDITS_OVER_TOTAL_MESSAGE } from '../pos-checkout/pos-checkout.constants'
+import { useAppliedCredits } from '../pos-checkout/hooks/useAppliedCredits'
 import { useCartProducts } from '../pos-checkout/hooks/useCartProducts'
 import { useConfirmSale } from '../pos-checkout/hooks/useConfirmSale'
 import { useCreditLimit } from '../pos-checkout/hooks/useCreditLimit'
@@ -185,7 +181,6 @@ export default function POSCheckoutPage() {
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-        {/* ── Columna principal ─────────────────────────────────────────── */}
         <div className="lg:col-span-2 space-y-6">
           {/* Datos de la venta */}
           <div className={cn('card-hard p-4 sm:p-6 space-y-5 border-l-[6px]', accent.border)}>
@@ -236,11 +231,11 @@ export default function POSCheckoutPage() {
                   onChange={(id, option) => {
                     void draft.handleCustomerSelected(id, option.label)
                   }}
-                  options={parties.tpDisplayOptions}
-                  isLoading={parties.isLoadingTp}
+                  options={parties.thirdPartyDisplayOptions}
+                  isLoading={parties.isLoadingThirdParties}
                   placeholder="Selecciona un cliente..."
-                  searchValue={parties.tpSearch}
-                  onSearchChange={parties.setTpSearch}
+                  searchValue={parties.thirdPartySearch}
+                  onSearchChange={parties.setThirdPartySearch}
                 />
                 {draft.checkingPreventa && (
                   <p className="text-xs text-content-faint font-accent">
@@ -324,11 +319,11 @@ export default function POSCheckoutPage() {
             {!official && (
               <CreditsPanel
                 title="Saldo a favor del cliente"
-                credits={credits.availableCredits.map((c) => ({
-                  id: c.id,
-                  balance: c.balance,
-                  label: c.sourceDocument
-                    ? docNumber(c.sourceDocument.type, c.sourceDocument.number)
+                credits={credits.availableCredits.map((credit) => ({
+                  id: credit.id,
+                  balance: credit.balance,
+                  label: credit.sourceDocument
+                    ? docNumber(credit.sourceDocument.type, credit.sourceDocument.number)
                     : 'Saldo a favor',
                 }))}
                 creditAmounts={credits.creditAmounts}

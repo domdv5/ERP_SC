@@ -14,10 +14,11 @@ import {
 import { SegmentedToggle } from '@/components/shared'
 import { formatCOP } from '@/lib/format'
 import type { WarehouseStockRow } from '../types'
-import { AXIS_TICK, CHART_COLORS, formatCompact, formatNumber, truncate } from '../reports.utils'
+import { AXIS_TICK, CHART_COLORS } from '../reports.constants'
+import { formatCompact, formatNumber, truncate } from '../reports.utils'
 import { useInventoryReport } from '../hooks/useReportQueries'
 import { ReportCard } from './ReportCard'
-import { ChartTooltip } from './HorizontalBarChart'
+import { ChartTooltip } from './ChartTooltip'
 
 interface InventorySectionProps {
   warehouseId: string | null
@@ -77,7 +78,7 @@ export function InventorySection({ warehouseId, onWarehouseSelect }: InventorySe
             <XAxis
               dataKey="name"
               tick={AXIS_TICK}
-              tickFormatter={(v: string) => truncate(v, 14)}
+              tickFormatter={(label: string) => truncate(label, 14)}
               axisLine={false}
               tickLine={false}
               interval={0}
@@ -101,11 +102,11 @@ export function InventorySection({ warehouseId, onWarehouseSelect }: InventorySe
                 onWarehouseSelect(clicked.warehouseId === warehouseId ? null : clicked.warehouseId)
               }}
             >
-              {warehouses.map((w) => (
+              {warehouses.map((warehouse) => (
                 <Cell
-                  key={w.warehouseId}
+                  key={warehouse.warehouseId}
                   fill={CHART_COLORS.primary}
-                  fillOpacity={warehouseId && warehouseId !== w.warehouseId ? 0.25 : 1}
+                  fillOpacity={warehouseId && warehouseId !== warehouse.warehouseId ? 0.25 : 1}
                 />
               ))}
             </Bar>

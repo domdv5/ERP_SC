@@ -1,18 +1,12 @@
 import { api } from '@/lib/api'
 import type { ApiResponse } from '@/lib/api'
 import type { ThirdPartyCreated, ThirdPartyDetail, ThirdPartyListResponse } from './types'
-import type { CreateThirdPartyPayload, UpdateThirdPartyPayload, CustomerBranchInput } from './types'
-
-export interface GetThirdPartiesParams {
-  page?: number
-  limit?: number
-  search?: string
-  isCustomer?: boolean
-  isSupplier?: boolean
-  isSeller?: boolean
-  isReceiver?: boolean
-  isActive?: boolean
-}
+import type {
+  CreateThirdPartyPayload,
+  CustomerBranchInput,
+  GetThirdPartiesParams,
+  UpdateThirdPartyPayload,
+} from './types'
 
 export async function getThirdParties(
   params?: GetThirdPartiesParams,

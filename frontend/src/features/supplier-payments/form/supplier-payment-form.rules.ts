@@ -7,7 +7,10 @@ export function calculateCreditPending(
   creditAmounts: number[],
   index: number,
 ): number {
-  const othersSum = creditAmounts.reduce((sum, amount, i) => (i === index ? sum : sum + amount), 0)
+  const othersSum = creditAmounts.reduce(
+    (sum, amount, creditIndex) => (creditIndex === index ? sum : sum + amount),
+    0,
+  )
   return Math.max(totalAbonos - othersSum, 0)
 }
 

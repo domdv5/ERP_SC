@@ -1,4 +1,4 @@
-import { DOC_TYPE_ACCENT } from '../document.constants'
+import { DOC_TYPE_ACCENT } from '../documents.constants'
 import type { FormValues } from './document-form.schema'
 import { FIXED_TYPE_LABEL } from './document-type-labels.constants'
 

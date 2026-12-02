@@ -13,17 +13,7 @@ export type {
   TreasuryPaymentMethod,
   SupplierPaymentVoidReason,
 } from '@contracts/supplier-payments'
-import type { TreasuryPaymentMethod, SupplierPaymentVoidReason } from '@contracts/supplier-payments'
-
-export const SUPPLIER_PAYMENT_VOID_REASON_LABELS: Record<SupplierPaymentVoidReason, string> = {
-  valor_equivocado: 'Valor equivocado',
-  proveedor_equivocado: 'Proveedor equivocado',
-  factura_equivocada: 'Factura equivocada',
-  forma_pago_equivocada: 'Forma de pago equivocada',
-  pago_duplicado: 'Pago duplicado',
-  pago_no_realizado: 'Pago no realizado',
-  otro: 'Otro',
-}
+import type { TreasuryPaymentMethod } from '@contracts/supplier-payments'
 
 export interface GetSupplierPaymentsParams {
   page?: number

@@ -1,103 +1,16 @@
 import { PackageSearch } from 'lucide-react'
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  Legend,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-  type TooltipContentProps,
-} from 'recharts'
-import { formatCOP } from '@/lib/format'
-import type { RotationRow } from '../types'
-import { AXIS_TICK, CHART_COLORS, formatCompact, formatNumber } from '../reports.utils'
 import type { DateRangeValue } from '@/lib/date-range'
+import { CHART_COLORS } from '../reports.constants'
+import { formatNumber } from '../reports.utils'
 import { useRotationReport } from '../hooks/useReportQueries'
 import { ReportCard } from './ReportCard'
-import { ChartTooltip, HorizontalBarChart } from './HorizontalBarChart'
+import { HorizontalBarChart } from './HorizontalBarChart'
+import { RotationTooltip } from './RotationTooltip'
+import { StockVsSalesChart } from './StockVsSalesChart'
 
 interface RotationSectionProps extends DateRangeValue {
   warehouseId: string | null
   warehouseName: string | null
-}
-
-function RotationTooltip({ row }: { row: RotationRow }) {
-  return (
-    <>
-      <p className="text-content font-semibold">
-        {row.code} · {row.description}
-      </p>
-      <p>Unidades vendidas netas: {formatNumber(row.unitsSold)}</p>
-      <p>Monto vendido: {formatCOP(row.salesAmount)}</p>
-      <p>Stock actual: {formatNumber(row.stock)}</p>
-      {row.unitsSold < 0 && (
-        <p className="text-amber-600 dark:text-amber-400">Más devoluciones que ventas</p>
-      )}
-    </>
-  )
-}
-
-function StockVsSalesChart({ rows }: { rows: RotationRow[] }) {
-  const renderContent = ({ active, payload }: TooltipContentProps) => {
-    if (!active || !payload?.length) return null
-    const row: RotationRow | undefined = payload[0]?.payload
-    return row ? (
-      <ChartTooltip>
-        <RotationTooltip row={row} />
-      </ChartTooltip>
-    ) : null
-  }
-
-  return (
-    <div
-      role="img"
-      aria-label="Gráfico de barras agrupadas: stock actual frente a unidades vendidas de los productos de menor rotación"
-      style={{ height: rows.length * 52 + 56 }}
-      className="w-full"
-    >
-      <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={rows} layout="vertical" margin={{ top: 0, right: 16, bottom: 0, left: 0 }}>
-          <CartesianGrid horizontal={false} stroke={CHART_COLORS.grid} strokeDasharray="3 3" />
-          <XAxis
-            type="number"
-            tick={AXIS_TICK}
-            tickFormatter={formatCompact}
-            axisLine={false}
-            tickLine={false}
-          />
-          <YAxis
-            type="category"
-            dataKey="code"
-            width={96}
-            tick={AXIS_TICK}
-            axisLine={false}
-            tickLine={false}
-            interval={0}
-          />
-          <Tooltip content={renderContent} cursor={{ fill: CHART_COLORS.cursor }} />
-          <Legend verticalAlign="bottom" iconType="circle" wrapperStyle={{ fontSize: 12 }} />
-          <Bar
-            dataKey="stock"
-            name="Stock actual"
-            fill={CHART_COLORS.neutral}
-            radius={[0, 6, 6, 0]}
-            maxBarSize={14}
-          />
-          <Bar dataKey="unitsSold" name="Unidades vendidas" radius={[0, 6, 6, 0]} maxBarSize={14}>
-            {rows.map((row) => (
-              <Cell
-                key={row.productId}
-                fill={row.unitsSold < 0 ? CHART_COLORS.warning : CHART_COLORS.primary}
-              />
-            ))}
-          </Bar>
-        </BarChart>
-      </ResponsiveContainer>
-    </div>
-  )
 }
 
 export function RotationSection({ from, to, warehouseId, warehouseName }: RotationSectionProps) {

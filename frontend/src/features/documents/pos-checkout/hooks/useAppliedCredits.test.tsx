@@ -52,7 +52,7 @@ describe('useAppliedCredits', () => {
     const { result } = renderCredits({ total: 40, grandTotal: 40 })
 
     await waitFor(() => expect(result.current.availableCredits).toHaveLength(2))
-    expect(result.current.availableCredits.map((c) => c.balance)).toEqual([30.5, 20])
+    expect(result.current.availableCredits.map((credit) => credit.balance)).toEqual([30.5, 20])
   })
 
   it('propone solo saldos completos que caben, sin concatenar strings (30.5 + 20)', async () => {

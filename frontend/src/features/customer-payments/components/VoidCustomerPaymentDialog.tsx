@@ -1,14 +1,7 @@
 import { useState } from 'react'
 import { AlertTriangle, Loader2 } from 'lucide-react'
-import { CUSTOMER_PAYMENT_VOID_REASON_LABELS } from '../types'
+import { MAX_VOID_REASON_LENGTH, VOID_REASON_OPTIONS } from '../customer-payments.constants'
 import type { CustomerPaymentVoidReason } from '../types'
-
-const MAX_REASON_LENGTH = 500
-
-const REASON_OPTIONS = Object.entries(CUSTOMER_PAYMENT_VOID_REASON_LABELS) as [
-  CustomerPaymentVoidReason,
-  string,
-][]
 
 interface VoidCustomerPaymentDialogProps {
   open: boolean
@@ -59,12 +52,12 @@ export function VoidCustomerPaymentDialog({
             <select
               id="void-customer-payment-reason"
               value={reason}
-              onChange={(e) => setReason(e.target.value as CustomerPaymentVoidReason | '')}
+              onChange={(event) => setReason(event.target.value as CustomerPaymentVoidReason | '')}
               disabled={isPending}
               className="input-hard w-full px-3 py-2 text-sm text-content border-ui-border-medium"
             >
               <option value="">Elige un motivo</option>
-              {REASON_OPTIONS.map(([value, label]) => (
+              {VOID_REASON_OPTIONS.map(([value, label]) => (
                 <option key={value} value={value}>
                   {label}
                 </option>
@@ -75,15 +68,15 @@ export function VoidCustomerPaymentDialog({
                 <textarea
                   aria-label="Escribe el motivo"
                   value={reasonOther}
-                  onChange={(e) => setReasonOther(e.target.value)}
-                  maxLength={MAX_REASON_LENGTH}
+                  onChange={(event) => setReasonOther(event.target.value)}
+                  maxLength={MAX_VOID_REASON_LENGTH}
                   rows={3}
                   disabled={isPending}
                   placeholder="Escribe el motivo"
                   className="input-hard w-full text-sm border-ui-border-medium px-3 py-2 text-content resize-none mt-3"
                 />
                 <p className="text-xs text-content-faint text-right mt-1">
-                  {reasonOther.length}/{MAX_REASON_LENGTH}
+                  {reasonOther.length}/{MAX_VOID_REASON_LENGTH}
                 </p>
               </>
             )}

@@ -10,7 +10,9 @@ import {
   YAxis,
   type TooltipContentProps,
 } from 'recharts'
-import { AXIS_TICK, CHART_COLORS, formatCompact, truncate } from '../reports.utils'
+import { AXIS_TICK, CHART_COLORS } from '../reports.constants'
+import { formatCompact, truncate } from '../reports.utils'
+import { ChartTooltip } from './ChartTooltip'
 
 const ROW_HEIGHT = 34
 const CHART_PADDING = 40
@@ -26,14 +28,6 @@ interface HorizontalBarChartProps<T extends object> {
   ariaLabel: string
   formatTick?: (value: number) => string
   labelWidth?: number
-}
-
-export function ChartTooltip({ children }: { children: ReactNode }) {
-  return (
-    <div className="rounded-xl border border-ui-border-medium bg-surface px-3 py-2 shadow-md text-xs text-content-secondary space-y-0.5 max-w-64">
-      {children}
-    </div>
-  )
 }
 
 export function HorizontalBarChart<T extends object>({
@@ -78,7 +72,7 @@ export function HorizontalBarChart<T extends object>({
             dataKey="label"
             width={labelWidth}
             tick={AXIS_TICK}
-            tickFormatter={(v: string) => truncate(v, Math.floor(labelWidth / 7))}
+            tickFormatter={(label: string) => truncate(label, Math.floor(labelWidth / 7))}
             axisLine={false}
             tickLine={false}
             interval={0}
@@ -94,8 +88,8 @@ export function HorizontalBarChart<T extends object>({
               if (entry) onBarClick?.(entry.row)
             }}
           >
-            {rows.map((r, index) => (
-              <Cell key={index} fill={getColor ? getColor(r.row) : CHART_COLORS.primary} />
+            {rows.map((entry, index) => (
+              <Cell key={index} fill={getColor ? getColor(entry.row) : CHART_COLORS.primary} />
             ))}
           </Bar>
         </BarChart>

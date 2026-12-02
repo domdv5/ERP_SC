@@ -10,10 +10,6 @@ import type {
   UpdateBinPayload,
 } from './types'
 
-export interface GetWarehousesParams {
-  active?: boolean
-}
-
 export async function getWarehouses(): Promise<WarehouseListItem[]> {
   const res = await api.get<ApiResponse<WarehouseListItem[]>>('/warehouses')
   return res.data.data

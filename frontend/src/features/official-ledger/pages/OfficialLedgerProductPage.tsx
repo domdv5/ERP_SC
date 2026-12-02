@@ -8,9 +8,7 @@ import { DateRangeFilter, EmptyState, ErrorState } from '@/components/shared'
 import { cn } from '@/lib/utils'
 import { docNumber, formatDateOnly } from '@/lib/format'
 import { DOC_TYPE_BADGE } from '@/lib/document-badges'
-
-const formatQty = (n: number) => n.toLocaleString('es-CO')
-const formatSigned = (n: number) => (n > 0 ? `+${formatQty(n)}` : formatQty(n))
+import { formatQty, formatSigned } from '../official-ledger.utils'
 
 export default function OfficialLedgerProductPage() {
   const { productId } = useParams<{ productId: string }>()
@@ -44,8 +42,8 @@ export default function OfficialLedgerProductPage() {
           <div className="h-4 w-40 rounded-lg bg-surface-hover" />
         </div>
         <div className="bg-surface rounded-2xl border border-ui-border p-4 sm:p-6 space-y-3">
-          {[...Array(5)].map((_, i) => (
-            <div key={i} className="h-10 rounded-lg bg-surface-hover animate-pulse" />
+          {[...Array(5)].map((_, index) => (
+            <div key={index} className="h-10 rounded-lg bg-surface-hover animate-pulse" />
           ))}
         </div>
       </div>
@@ -142,12 +140,12 @@ export default function OfficialLedgerProductPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-ui-border">
-                  {['Fecha', 'Documento', 'Tercero', 'Cantidad', 'Saldo acumulado'].map((h) => (
+                  {['Fecha', 'Documento', 'Tercero', 'Cantidad', 'Saldo acumulado'].map((label) => (
                     <th
-                      key={h}
+                      key={label}
                       className="text-left text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3"
                     >
-                      {h}
+                      {label}
                     </th>
                   ))}
                 </tr>
@@ -161,21 +159,21 @@ export default function OfficialLedgerProductPage() {
                     {formatQty(data?.openingBalance ?? 0)}
                   </td>
                 </tr>
-                {movements.map((m, i) => {
-                  const badge = DOC_TYPE_BADGE[m.type]
+                {movements.map((movement, index) => {
+                  const badge = DOC_TYPE_BADGE[movement.type]
                   return (
                     <tr
-                      key={`${m.documentId}-${i}`}
-                      onClick={() => navigate(`/documents/${m.documentId}`)}
+                      key={`${movement.documentId}-${index}`}
+                      onClick={() => navigate(`/documents/${movement.documentId}`)}
                       className="hover:bg-surface-raised transition-colors cursor-pointer"
                     >
                       <td className="px-5 py-3.5 text-content-muted text-xs whitespace-nowrap">
-                        {formatDateOnly(m.date)}
+                        {formatDateOnly(movement.date)}
                       </td>
                       <td className="px-5 py-3.5">
                         <div className="flex items-center gap-2">
                           <span className="font-mono text-xs font-medium text-content">
-                            {docNumber(m.type, m.number)}
+                            {docNumber(movement.type, movement.number)}
                           </span>
                           <span className={cn('pill-stamp whitespace-nowrap', badge.className)}>
                             {badge.label}
@@ -183,25 +181,27 @@ export default function OfficialLedgerProductPage() {
                         </div>
                       </td>
                       <td className="px-5 py-3.5 text-content-secondary text-xs max-w-[220px]">
-                        <span className="truncate block">{m.thirdPartyName ?? '—'}</span>
+                        <span className="truncate block">{movement.thirdPartyName ?? '—'}</span>
                       </td>
                       <td
                         className={cn(
                           'px-5 py-3.5 text-sm font-medium',
-                          m.quantity > 0
+                          movement.quantity > 0
                             ? 'text-emerald-600 dark:text-emerald-400'
                             : 'text-content-secondary',
                         )}
                       >
-                        {formatSigned(m.quantity)}
+                        {formatSigned(movement.quantity)}
                       </td>
                       <td
                         className={cn(
                           'px-5 py-3.5 text-sm font-medium',
-                          m.runningBalance < 0 ? 'text-red-600 dark:text-red-400' : 'text-content',
+                          movement.runningBalance < 0
+                            ? 'text-red-600 dark:text-red-400'
+                            : 'text-content',
                         )}
                       >
-                        {formatQty(m.runningBalance)}
+                        {formatQty(movement.runningBalance)}
                       </td>
                     </tr>
                   )

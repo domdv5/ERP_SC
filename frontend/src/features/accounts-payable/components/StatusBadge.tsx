@@ -1,6 +1,6 @@
 import { cn } from '@/lib/utils'
 import type { AccountsPayableStatus } from '../types'
-import { STATUS_LABELS } from '../accounts-payable.utils'
+import { STATUS_LABELS } from '../accounts-payable.constants'
 
 interface StatusBadgeProps {
   status: AccountsPayableStatus

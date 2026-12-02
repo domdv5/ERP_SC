@@ -27,27 +27,29 @@ export function LocationsTable({ locations }: LocationsTableProps) {
               { label: 'Zona', align: 'text-left' },
               { label: 'Bulto', align: 'text-left' },
               { label: 'Cantidad', align: 'text-right' },
-            ].map((h) => (
+            ].map((label) => (
               <th
-                key={h.label}
-                className={`${h.align} text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3`}
+                key={label.label}
+                className={`${label.align} text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3`}
               >
-                {h.label}
+                {label.label}
               </th>
             ))}
           </tr>
         </thead>
         <tbody className="divide-y divide-ui-divide">
-          {locations.map((loc) => (
+          {locations.map((location) => (
             <tr
-              key={`${loc.warehouseId}-${loc.zoneName}-${loc.binCode}`}
+              key={`${location.warehouseId}-${location.zoneName}-${location.binCode}`}
               className="hover:bg-surface-raised transition-colors"
             >
-              <td className="px-5 py-3.5 text-content">{loc.warehouseName}</td>
-              <td className="px-5 py-3.5 text-content-muted text-xs">{loc.zoneName}</td>
-              <td className="px-5 py-3.5 text-content-muted text-xs font-mono">#{loc.binCode}</td>
+              <td className="px-5 py-3.5 text-content">{location.warehouseName}</td>
+              <td className="px-5 py-3.5 text-content-muted text-xs">{location.zoneName}</td>
+              <td className="px-5 py-3.5 text-content-muted text-xs font-mono">
+                #{location.binCode}
+              </td>
               <td className="px-5 py-3.5 text-right text-content font-medium text-xs">
-                {loc.quantity.toLocaleString('es-CO')}
+                {location.quantity.toLocaleString('es-CO')}
               </td>
             </tr>
           ))}

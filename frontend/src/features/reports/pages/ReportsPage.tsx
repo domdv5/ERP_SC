@@ -7,17 +7,9 @@ import { InventorySection } from '../components/InventorySection'
 import { RotationSection } from '../components/RotationSection'
 import { AccountsSection } from '../components/AccountsSection'
 import { SalesSection } from '../components/SalesSection'
+import { SectionTitle } from '../components/SectionTitle'
 import { useInventoryReport } from '../hooks/useReportQueries'
 import { DEFAULT_RANGE, getRangeError, type DateRangeValue } from '@/lib/date-range'
-
-function SectionTitle({ title, subtitle }: { title: string; subtitle: string }) {
-  return (
-    <div className="pt-2">
-      <h2 className="text-content text-lg">{title}</h2>
-      <p className="text-content-muted text-sm font-accent">{subtitle}</p>
-    </div>
-  )
-}
 
 export default function ReportsPage() {
   const [draft, setDraft] = useState<RangeDraft>(DEFAULT_RANGE)
@@ -30,7 +22,8 @@ export default function ReportsPage() {
 
   const { data: inventory } = useInventoryReport()
   const warehouses = inventory?.warehouses ?? []
-  const warehouseName = warehouses.find((w) => w.warehouseId === warehouseId)?.name ?? null
+  const warehouseName =
+    warehouses.find((warehouse) => warehouse.warehouseId === warehouseId)?.name ?? null
 
   const queryClient = useQueryClient()
   const isRefreshing = useIsFetching({ queryKey: ['reports'] }) > 0

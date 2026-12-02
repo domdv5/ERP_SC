@@ -62,13 +62,15 @@ export function useTransferLocations(
   const sourceRequiresBin =
     docType === 'T' &&
     Boolean(warehouseId) &&
-    warehouses.find((w: WarehouseListItem) => w.id === warehouseId)?.type === 'warehouse'
+    warehouses.find((warehouse: WarehouseListItem) => warehouse.id === warehouseId)?.type ===
+      'warehouse'
 
   // Mismo criterio, aplicado a la bodega destino.
   const destRequiresBin =
     docType === 'T' &&
     Boolean(destWarehouseId) &&
-    warehouses.find((w: WarehouseListItem) => w.id === destWarehouseId)?.type === 'warehouse'
+    warehouses.find((warehouse: WarehouseListItem) => warehouse.id === destWarehouseId)?.type ===
+      'warehouse'
 
   const sourceZones = (sourceWarehouseDetail as WarehouseDetail | undefined)?.zones ?? []
   const destZones = (destWarehouseDetail as WarehouseDetail | undefined)?.zones ?? []
@@ -91,7 +93,7 @@ export function useTransferLocations(
   useEffect(() => {
     if (selectedSourceZoneId || !currentSourceBinId) return
     if (inferredSourceBinId.current === currentSourceBinId) return
-    const zone = sourceZones.find((z) => z.bins.some((b) => b.id === currentSourceBinId))
+    const zone = sourceZones.find((zone) => zone.bins.some((bin) => bin.id === currentSourceBinId))
     if (!zone) return
     inferredSourceBinId.current = currentSourceBinId
     setSelectedSourceZoneId(zone.id)
@@ -101,7 +103,7 @@ export function useTransferLocations(
   useEffect(() => {
     if (selectedZoneId || !currentDestBinId) return
     if (inferredDestBinId.current === currentDestBinId) return
-    const zone = destZones.find((z) => z.bins.some((b) => b.id === currentDestBinId))
+    const zone = destZones.find((zone) => zone.bins.some((bin) => bin.id === currentDestBinId))
     if (!zone) return
     inferredDestBinId.current = currentDestBinId
     setSelectedZoneId(zone.id)
@@ -116,16 +118,18 @@ export function useTransferLocations(
 
   const sourceBins = (() => {
     const baseBins = selectedSourceZoneId
-      ? (sourceZones.find((z) => z.id === selectedSourceZoneId)?.bins ?? [])
-      : sourceZones.flatMap((z) => z.bins)
+      ? (sourceZones.find((zone) => zone.id === selectedSourceZoneId)?.bins ?? [])
+      : sourceZones.flatMap((zone) => zone.bins)
 
     const available = baseBins.filter((bin) =>
-      bin.binStocks.some((bs) => bs.quantity > 0 && itemProductIds.has(bs.productId)),
+      bin.binStocks.some(
+        (binStock) => binStock.quantity > 0 && itemProductIds.has(binStock.productId),
+      ),
     )
 
     // El bulto ya elegido se reinserta aunque ya no pase el filtro, para no dejar el selector apuntando a una opción inexistente.
-    if (currentSourceBinId && !available.some((b) => b.id === currentSourceBinId)) {
-      const staleSelected = baseBins.find((b) => b.id === currentSourceBinId)
+    if (currentSourceBinId && !available.some((bin) => bin.id === currentSourceBinId)) {
+      const staleSelected = baseBins.find((bin) => bin.id === currentSourceBinId)
       if (staleSelected) return [...available, staleSelected]
     }
 
@@ -134,18 +138,19 @@ export function useTransferLocations(
 
   const destBins = (() => {
     const baseBins = selectedZoneId
-      ? (destZones.find((z) => z.id === selectedZoneId)?.bins ?? [])
-      : destZones.flatMap((z) => z.bins)
+      ? (destZones.find((zone) => zone.id === selectedZoneId)?.bins ?? [])
+      : destZones.flatMap((zone) => zone.bins)
 
     // "occupied" lo calcula el backend (stock > 0); un bulto ocupado se filtra salvo que solo tenga productos ya presentes en este documento (apilar, no mezclar). Filtro solo visual, el backend valida de verdad.
     const available = baseBins.filter(
-      (bin) => !bin.occupied || bin.binStocks.every((bs) => itemProductIds.has(bs.productId)),
+      (bin) =>
+        !bin.occupied || bin.binStocks.every((binStock) => itemProductIds.has(binStock.productId)),
     )
 
     // Mismo motivo que en los bultos de origen: mantener visible el bulto ya elegido aunque
     // ya no pase el filtro, para no dejar el selector apuntando a una opción inexistente.
-    if (currentDestBinId && !available.some((b) => b.id === currentDestBinId)) {
-      const staleSelected = baseBins.find((b) => b.id === currentDestBinId)
+    if (currentDestBinId && !available.some((bin) => bin.id === currentDestBinId)) {
+      const staleSelected = baseBins.find((bin) => bin.id === currentDestBinId)
       if (staleSelected) return [...available, staleSelected]
     }
 

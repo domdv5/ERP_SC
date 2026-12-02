@@ -30,7 +30,7 @@ describe('supplierPaymentFormSchema — saldo marcado que no cabe', () => {
     const result = supplierPaymentFormSchema.safeParse(data)
     const issue = result.success
       ? undefined
-      : result.error.issues.find((i) => i.message === overflowMessage)
+      : result.error.issues.find((zodIssue) => zodIssue.message === overflowMessage)
     expect(issue?.path).toEqual(['credits', 0, 'amount'])
 
     data.payables[0].amount = 100000

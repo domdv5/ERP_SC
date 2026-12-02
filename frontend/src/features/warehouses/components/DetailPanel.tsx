@@ -2,139 +2,11 @@ import { Warehouse, Store, Plus, Package, FolderOpen, ChevronRight, Boxes } from
 import { cn } from '@/lib/utils'
 import { EmptyState, ErrorState } from '@/components/shared'
 import { KebabMenu } from './KebabMenu'
-import type { WarehouseDetail, ZoneWithBins, BinWithStock } from '../types'
-import type { Selection } from '../warehouse-tree.types'
+import { DetailSkeleton } from './DetailSkeleton'
+import { ZoneSummaryCard } from './ZoneSummaryCard'
+import { BinCard } from './BinCard'
+import type { WarehouseDetail, ZoneWithBins, BinWithStock, Selection } from '../types'
 
-// ─── Skeleton ───────────────────────────────────────────────────────────────
-function DetailSkeleton() {
-  return (
-    <div className="space-y-6 animate-pulse">
-      <div className="flex items-start gap-4">
-        <div className="w-12 h-12 rounded-2xl bg-surface-hover shrink-0" />
-        <div className="flex-1 space-y-2 pt-1">
-          <div className="h-6 w-48 rounded bg-surface-hover" />
-          <div className="h-4 w-64 rounded bg-surface-hover" />
-        </div>
-      </div>
-      <div className="h-20 rounded-2xl bg-surface-hover" />
-      <div className="h-56 rounded-2xl bg-surface-hover" />
-    </div>
-  )
-}
-
-// ─── ZoneSummaryCard ────────────────────────────────────────────────────────
-function ZoneSummaryCard({
-  zone,
-  canManage,
-  binsEnabled,
-  onSelect,
-  onEdit,
-  onAddBin,
-}: {
-  zone: ZoneWithBins
-  canManage: boolean
-  binsEnabled: boolean
-  onSelect: () => void
-  onEdit: () => void
-  onAddBin: () => void
-}) {
-  // En una bodega `store` la zona nunca tiene bultos: la tarjeta deja de ser un drill-in
-  // y queda como fila estática (solo el kebab de editar/desactivar sigue activo).
-  const drillProps = binsEnabled ? { role: 'button' as const, onClick: onSelect } : {}
-
-  return (
-    <div
-      {...drillProps}
-      className={cn(
-        'w-full flex items-center gap-3 px-4 py-3.5 rounded-md border-2 border-ui-border-medium bg-surface-raised',
-        binsEnabled &&
-          'hover:bg-surface-hover hover:border-brand-secondary transition-all cursor-pointer group',
-      )}
-    >
-      <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 gradient-dark">
-        <FolderOpen className="w-4 h-4 text-white/70" />
-      </div>
-      <div className="flex-1 min-w-0 text-left">
-        <div className="flex items-center gap-2">
-          <p className="font-medium text-sm text-content truncate">{zone.name}</p>
-          {!zone.active && (
-            <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-surface-hover text-content-muted shrink-0">
-              Inactiva
-            </span>
-          )}
-        </div>
-        {binsEnabled && (
-          <p className="text-xs text-content-faint font-accent">
-            {zone.bins.length === 0
-              ? 'Sin bultos'
-              : `${zone.bins.length} ${zone.bins.length === 1 ? 'bulto' : 'bultos'}`}
-          </p>
-        )}
-      </div>
-      {binsEnabled && <ChevronRight className="w-4 h-4 text-content-faint shrink-0" />}
-      {canManage && (
-        <div className="flex items-center gap-0.5 shrink-0" onClick={(e) => e.stopPropagation()}>
-          {binsEnabled && (
-            <button
-              type="button"
-              onClick={onAddBin}
-              title="Agregar bulto"
-              className="p-1.5 rounded-lg text-content-faint hover:text-brand-secondary hover:bg-brand-secondary/10 transition-colors"
-            >
-              <Plus className="w-3.5 h-3.5" />
-            </button>
-          )}
-          <KebabMenu onEdit={onEdit} />
-        </div>
-      )}
-    </div>
-  )
-}
-
-// ─── BinCard ────────────────────────────────────────────────────────────────
-function BinCard({
-  bin,
-  canManage,
-  binsEnabled,
-  onSelect,
-  onEdit,
-}: {
-  bin: BinWithStock
-  canManage: boolean
-  binsEnabled: boolean
-  onSelect: () => void
-  onEdit: () => void
-}) {
-  return (
-    <div
-      role="button"
-      onClick={onSelect}
-      className="flex items-center gap-2.5 px-3 py-2.5 rounded-md border-2 border-ui-border-medium bg-surface-raised hover:bg-surface-hover hover:border-brand-secondary transition-all group cursor-pointer"
-    >
-      <div className="w-7 h-7 rounded-lg flex items-center justify-center bg-brand-secondary/10 shrink-0">
-        <Package className="w-3.5 h-3.5 text-brand-secondary" />
-      </div>
-      <div className="flex-1 min-w-0">
-        <p className="text-xs font-medium text-content truncate">Bulto {bin.code}</p>
-        <p
-          className={cn(
-            'text-[10px] font-accent',
-            bin.active ? 'text-brand-secondary' : 'text-content-muted',
-          )}
-        >
-          {bin.active ? 'Activo' : 'Inactivo'}
-        </p>
-      </div>
-      {canManage && binsEnabled && (
-        <div onClick={(e) => e.stopPropagation()}>
-          <KebabMenu onEdit={onEdit} />
-        </div>
-      )}
-    </div>
-  )
-}
-
-// ─── Props ──────────────────────────────────────────────────────────────────
 interface DetailPanelProps {
   selection: Selection | null
   warehouseDetail?: WarehouseDetail
@@ -152,7 +24,6 @@ interface DetailPanelProps {
   onEditBin: (bin: BinWithStock, zone: ZoneWithBins) => void
 }
 
-// ─── Component ──────────────────────────────────────────────────────────────
 export function DetailPanel({
   selection,
   warehouseDetail,
@@ -192,16 +63,16 @@ export function DetailPanel({
     return <DetailSkeleton />
   }
 
-  const wh = warehouseDetail
+  const warehouse = warehouseDetail
 
   if (selection.kind === 'warehouse') {
-    const TypeIcon = wh.type === 'store' ? Store : Warehouse
-    const totalBins = wh.zones.reduce((acc, z) => acc + z.bins.length, 0)
+    const TypeIcon = warehouse.type === 'store' ? Store : Warehouse
+    const totalBins = warehouse.zones.reduce((total, zone) => total + zone.bins.length, 0)
     const typeBadge =
-      wh.type === 'store'
+      warehouse.type === 'store'
         ? 'bg-green-100 text-green-700 dark:bg-green-500/20 dark:text-green-400'
         : 'bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-400'
-    const typeLabel = wh.type === 'store' ? 'Almacén' : 'Bodega'
+    const typeLabel = warehouse.type === 'store' ? 'Almacén' : 'Bodega'
 
     return (
       <div className="space-y-6">
@@ -212,17 +83,17 @@ export function DetailPanel({
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2.5 flex-wrap">
-              <h1 className="text-2xl text-content">{wh.name}</h1>
+              <h1 className="text-2xl text-content">{warehouse.name}</h1>
               <span className={cn('pill-stamp shrink-0', typeBadge)}>{typeLabel}</span>
               <span
                 className={cn(
                   'pill-stamp shrink-0',
-                  wh.active
+                  warehouse.active
                     ? 'bg-green-100 text-green-700 dark:bg-green-500/20 dark:text-green-400'
                     : 'bg-surface-hover text-content-muted',
                 )}
               >
-                {wh.active ? 'Activa' : 'Inactiva'}
+                {warehouse.active ? 'Activa' : 'Inactiva'}
               </span>
             </div>
             <p className="text-content-muted text-sm mt-0.5 font-accent">
@@ -236,14 +107,14 @@ export function DetailPanel({
         <div className="card-hard overflow-hidden">
           <div className="flex flex-col sm:flex-row divide-y sm:divide-y-0 sm:divide-x divide-ui-divide">
             {[
-              { label: 'Zonas', value: wh.zones.length, Icon: FolderOpen, isText: false },
+              { label: 'Zonas', value: warehouse.zones.length, Icon: FolderOpen, isText: false },
               // La stat "Bultos" no aplica a bodegas `store` (nunca tienen bultos).
               ...(binsEnabled
                 ? [{ label: 'Bultos', value: totalBins, Icon: Package, isText: false }]
                 : []),
               {
                 label: 'Estado',
-                value: wh.active ? 'Activa' : 'Inactiva',
+                value: warehouse.active ? 'Activa' : 'Inactiva',
                 Icon: TypeIcon,
                 isText: true,
               },
@@ -273,11 +144,11 @@ export function DetailPanel({
             <div>
               <p className="text-sm font-medium text-content">Zonas</p>
               <p className="text-xs text-content-faint font-accent mt-0.5">
-                {wh.zones.length === 0
+                {warehouse.zones.length === 0
                   ? 'Sin zonas registradas'
                   : binsEnabled
-                    ? `${wh.zones.length} zonas · ${totalBins} bultos en total`
-                    : `${wh.zones.length} ${wh.zones.length === 1 ? 'zona' : 'zonas'}`}
+                    ? `${warehouse.zones.length} zonas · ${totalBins} bultos en total`
+                    : `${warehouse.zones.length} ${warehouse.zones.length === 1 ? 'zona' : 'zonas'}`}
               </p>
             </div>
             {canManage && (
@@ -291,20 +162,22 @@ export function DetailPanel({
             )}
           </div>
           <div className="p-4 space-y-3">
-            {wh.zones.length === 0 ? (
+            {warehouse.zones.length === 0 ? (
               <EmptyState
                 icon={FolderOpen}
                 title="Sin zonas en esta bodega"
                 description="Crea la primera zona para empezar a organizar el almacenamiento"
               />
             ) : (
-              wh.zones.map((zone) => (
+              warehouse.zones.map((zone) => (
                 <ZoneSummaryCard
                   key={zone.id}
                   zone={zone}
                   canManage={canManage}
                   binsEnabled={binsEnabled}
-                  onSelect={() => onSelect({ kind: 'zone', warehouseId: wh.id, zoneId: zone.id })}
+                  onSelect={() =>
+                    onSelect({ kind: 'zone', warehouseId: warehouse.id, zoneId: zone.id })
+                  }
                   onEdit={() => onEditZone(zone)}
                   onAddBin={() => onAddBin(zone)}
                 />
@@ -317,7 +190,7 @@ export function DetailPanel({
   }
 
   if (selection.kind === 'zone') {
-    const zone = wh.zones.find((z) => z.id === selection.zoneId)
+    const zone = warehouse.zones.find((item) => item.id === selection.zoneId)
     if (!zone) {
       return (
         <EmptyState
@@ -333,10 +206,10 @@ export function DetailPanel({
         {/* Breadcrumb */}
         <div className="flex flex-wrap items-center gap-1.5 text-xs text-content-faint font-accent">
           <button
-            onClick={() => onSelect({ kind: 'warehouse', warehouseId: wh.id })}
+            onClick={() => onSelect({ kind: 'warehouse', warehouseId: warehouse.id })}
             className="hover:text-content-secondary transition-colors"
           >
-            {wh.name}
+            {warehouse.name}
           </button>
           <ChevronRight className="w-3 h-3" />
           <span className="text-content-secondary">{zone.name}</span>
@@ -394,7 +267,7 @@ export function DetailPanel({
                       onSelect={() =>
                         onSelect({
                           kind: 'bin',
-                          warehouseId: wh.id,
+                          warehouseId: warehouse.id,
                           zoneId: zone.id,
                           binId: bin.id,
                         })
@@ -412,8 +285,8 @@ export function DetailPanel({
   }
 
   if (selection.kind === 'bin') {
-    const zone = wh.zones.find((z) => z.id === selection.zoneId)
-    const bin = zone?.bins.find((b) => b.id === selection.binId)
+    const zone = warehouse.zones.find((item) => item.id === selection.zoneId)
+    const bin = zone?.bins.find((item) => item.id === selection.binId)
 
     if (!zone || !bin) {
       return (
@@ -430,14 +303,14 @@ export function DetailPanel({
         {/* Breadcrumb */}
         <div className="flex flex-wrap items-center gap-1.5 text-xs text-content-faint font-accent">
           <button
-            onClick={() => onSelect({ kind: 'warehouse', warehouseId: wh.id })}
+            onClick={() => onSelect({ kind: 'warehouse', warehouseId: warehouse.id })}
             className="hover:text-content-secondary transition-colors"
           >
-            {wh.name}
+            {warehouse.name}
           </button>
           <ChevronRight className="w-3 h-3" />
           <button
-            onClick={() => onSelect({ kind: 'zone', warehouseId: wh.id, zoneId: zone.id })}
+            onClick={() => onSelect({ kind: 'zone', warehouseId: warehouse.id, zoneId: zone.id })}
             className="hover:text-content-secondary transition-colors"
           >
             {zone.name}
@@ -469,7 +342,7 @@ export function DetailPanel({
             {[
               { label: 'Número', value: String(bin.code) },
               { label: 'Zona', value: zone.name },
-              { label: 'Bodega', value: wh.name },
+              { label: 'Bodega', value: warehouse.name },
               { label: 'Estado', value: bin.active ? 'Activo' : 'Inactivo' },
             ].map((row) => (
               <div key={row.label} className="flex items-center justify-between px-5 py-3.5">

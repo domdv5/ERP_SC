@@ -89,7 +89,7 @@ export default function SupplierPaymentsListPage() {
     supplierId && !debouncedSupplierSearch
       ? [
           { id: supplierId, label: supplierSelectedName },
-          ...supplierOptions.filter((o) => o.id !== supplierId),
+          ...supplierOptions.filter((supplierOption) => supplierOption.id !== supplierId),
         ]
       : supplierOptions
 
@@ -180,12 +180,12 @@ export default function SupplierPaymentsListPage() {
               <thead>
                 <tr className="border-b border-ui-border">
                   {['Número', 'Fecha', 'Proveedor', 'Dinero pagado', 'Saldo a favor', 'Estado'].map(
-                    (h) => (
+                    (label) => (
                       <th
-                        key={h}
+                        key={label}
                         className="text-left text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3"
                       >
-                        {h}
+                        {label}
                       </th>
                     ),
                   )}
@@ -210,8 +210,8 @@ export default function SupplierPaymentsListPage() {
                           {supplierPayment.supplier.thirdParty.name[0]?.toUpperCase() ?? '?'}
                         </div>
                         <button
-                          onClick={(e) => {
-                            e.stopPropagation()
+                          onClick={(event) => {
+                            event.stopPropagation()
                             navigate(`/accounts-payable/suppliers/${supplierPayment.supplier.id}`)
                           }}
                           className="font-medium link-plain text-left"

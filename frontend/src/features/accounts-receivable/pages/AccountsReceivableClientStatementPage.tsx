@@ -7,7 +7,8 @@ import { Wallet, CreditCard, FileText, PiggyBank } from 'lucide-react'
 import { getClientStatement } from '../api'
 import { formatCOP, docNumber } from '@/lib/format'
 import { StatusBadge } from '../components/StatusBadge'
-import { formatDate, DOCUMENT_TYPE_LABELS } from '../accounts-receivable.utils'
+import { formatDate } from '../accounts-receivable.utils'
+import { DOCUMENT_TYPE_LABELS } from '../accounts-receivable.constants'
 
 export default function AccountsReceivableClientStatementPage() {
   const { clientId } = useParams<{ clientId: string }>()
@@ -28,7 +29,6 @@ export default function AccountsReceivableClientStatementPage() {
     enabled: Boolean(clientId),
   })
 
-  // ── loading / error states ────────────────────────────────────────────────
   if (isLoading) {
     return (
       <div className="space-y-6">
@@ -37,17 +37,17 @@ export default function AccountsReceivableClientStatementPage() {
           <div className="w-48 h-7 rounded-lg bg-surface-hover animate-pulse" />
         </div>
         <div className="card-hard p-4 sm:p-6 space-y-4">
-          {[...Array(4)].map((_, i) => (
+          {[...Array(4)].map((_, index) => (
             <div
-              key={i}
+              key={index}
               className="h-6 rounded-lg bg-surface-hover animate-pulse"
-              style={{ width: `${60 + i * 10}%` }}
+              style={{ width: `${60 + index * 10}%` }}
             />
           ))}
         </div>
         <div className="card-hard p-4 sm:p-6 space-y-3">
-          {[...Array(4)].map((_, i) => (
-            <div key={i} className="h-10 rounded-lg bg-surface-hover animate-pulse" />
+          {[...Array(4)].map((_, index) => (
+            <div key={index} className="h-10 rounded-lg bg-surface-hover animate-pulse" />
           ))}
         </div>
       </div>
@@ -70,7 +70,7 @@ export default function AccountsReceivableClientStatementPage() {
   }
 
   const { client, totals, receivables, branchTotals } = statement
-  const hasBranches = branchTotals.some((b) => b.branchId !== null)
+  const hasBranches = branchTotals.some((branchTotal) => branchTotal.branchId !== null)
   const totalDebt = Number(totals.totalDebt)
   const totalPaid = Number(totals.totalPaid)
   const totalBalance = Number(totals.totalBalance)
@@ -140,12 +140,12 @@ export default function AccountsReceivableClientStatementPage() {
               <thead>
                 <tr className="border-b-2 border-ui-border-medium">
                   {['Sucursal', 'Deuda', 'Pagado', 'Saldo', 'Saldo a favor (administración)'].map(
-                    (h) => (
+                    (label) => (
                       <th
-                        key={h}
+                        key={label}
                         className="text-left text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3"
                       >
-                        {h}
+                        {label}
                       </th>
                     ),
                   )}
@@ -187,15 +187,15 @@ export default function AccountsReceivableClientStatementPage() {
           {hasBranches && (
             <select
               value={branchId}
-              onChange={(e) => setBranchId(e.target.value)}
+              onChange={(event) => setBranchId(event.target.value)}
               className="input-hard text-sm px-3 py-1.5"
             >
               <option value="">Todas las sucursales</option>
               {branchTotals
-                .filter((b) => b.branchId !== null)
-                .map((b) => (
-                  <option key={b.branchId} value={b.branchId!}>
-                    {b.name}
+                .filter((branchTotal) => branchTotal.branchId !== null)
+                .map((branchTotal) => (
+                  <option key={branchTotal.branchId} value={branchTotal.branchId!}>
+                    {branchTotal.name}
                   </option>
                 ))}
             </select>
@@ -222,12 +222,12 @@ export default function AccountsReceivableClientStatementPage() {
                     'Último cobro',
                     'Días',
                     'Estado',
-                  ].map((h) => (
+                  ].map((label) => (
                     <th
-                      key={h}
+                      key={label}
                       className="text-left text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3"
                     >
-                      {h}
+                      {label}
                     </th>
                   ))}
                 </tr>

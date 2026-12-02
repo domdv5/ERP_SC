@@ -6,7 +6,8 @@ import { Wallet, CreditCard, FileText, PiggyBank } from 'lucide-react'
 import { getSupplierStatement } from '../api'
 import { formatCOP, docNumber } from '@/lib/format'
 import { StatusBadge } from '../components/StatusBadge'
-import { formatDate, DOCUMENT_TYPE_LABELS } from '../accounts-payable.utils'
+import { formatDate } from '../accounts-payable.utils'
+import { DOCUMENT_TYPE_LABELS } from '../accounts-payable.constants'
 
 export default function AccountsPayableSupplierStatementPage() {
   const { supplierId } = useParams<{ supplierId: string }>()
@@ -25,7 +26,6 @@ export default function AccountsPayableSupplierStatementPage() {
     enabled: Boolean(supplierId),
   })
 
-  // ── loading / error states ────────────────────────────────────────────────
   if (isLoading) {
     return (
       <div className="space-y-6">
@@ -34,17 +34,17 @@ export default function AccountsPayableSupplierStatementPage() {
           <div className="w-48 h-7 rounded-lg bg-surface-hover animate-pulse" />
         </div>
         <div className="card-hard p-4 sm:p-6 space-y-4">
-          {[...Array(4)].map((_, i) => (
+          {[...Array(4)].map((_, index) => (
             <div
-              key={i}
+              key={index}
               className="h-6 rounded-lg bg-surface-hover animate-pulse"
-              style={{ width: `${60 + i * 10}%` }}
+              style={{ width: `${60 + index * 10}%` }}
             />
           ))}
         </div>
         <div className="card-hard p-4 sm:p-6 space-y-3">
-          {[...Array(4)].map((_, i) => (
-            <div key={i} className="h-10 rounded-lg bg-surface-hover animate-pulse" />
+          {[...Array(4)].map((_, index) => (
+            <div key={index} className="h-10 rounded-lg bg-surface-hover animate-pulse" />
           ))}
         </div>
       </div>
@@ -142,12 +142,12 @@ export default function AccountsPayableSupplierStatementPage() {
                     'Último pago',
                     'Días',
                     'Estado',
-                  ].map((h) => (
+                  ].map((label) => (
                     <th
-                      key={h}
+                      key={label}
                       className="text-left text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3"
                     >
-                      {h}
+                      {label}
                     </th>
                   ))}
                 </tr>

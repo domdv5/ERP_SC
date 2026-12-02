@@ -8,9 +8,9 @@ import type { ProductByCode, StockByWarehouse } from '@/features/products'
 import type { DocumentType } from '../types'
 import type { FormValues } from '../document-form/document-form.schema'
 import { suggestedUnitCost } from '../suggested-unit-cost.rules'
-import { createScanQueue, findRowIndexByCode } from './scan-queue.rules'
-import { findRowIndexToAdd, separatesRows } from './row-grouping.rules'
-import { prefillsSalePrice } from './sale-price.rules'
+import { createScanQueue, findRowIndexByCode } from '../scan-queue.rules'
+import { findRowIndexToAdd, separatesRows } from '../row-grouping.rules'
+import { prefillsSalePrice } from '../sale-price.rules'
 
 export interface BarcodeScanInputHandle {
   focus: () => void
@@ -147,11 +147,11 @@ export const BarcodeScanInput = forwardRef<BarcodeScanInputHandle, BarcodeScanIn
       (pending) => onPendingChangeRef.current?.(pending > 0),
     )
 
-    const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
       if (disabled) return
-      if (e.key !== 'Enter') return
-      e.preventDefault()
-      const input = e.currentTarget
+      if (event.key !== 'Enter') return
+      event.preventDefault()
+      const input = event.currentTarget
       const code = input.value.trim()
       // Se limpia ya, no al terminar: la siguiente lectura no se mezcla con esta
       input.value = ''

@@ -1,5 +1,5 @@
 import type { UseFormRegister } from 'react-hook-form'
-import { CREDIT_USABLE_IN_OPTIONS, DVV_REFUND_METHOD_OPTIONS } from '../../document.constants'
+import { CREDIT_USABLE_IN_OPTIONS, DVV_REFUND_METHOD_OPTIONS } from '../../documents.constants'
 import type { FormValues } from '../document-form.schema'
 
 interface DocumentExtraFieldsProps {
@@ -33,9 +33,9 @@ export function DocumentExtraFields({
             className="input-hard w-full sm:w-72 px-3 py-2 text-sm text-content transition-all border-ui-border-medium"
           >
             <option value="">Selecciona una modalidad</option>
-            {DVV_REFUND_METHOD_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
+            {DVV_REFUND_METHOD_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
               </option>
             ))}
           </select>
@@ -53,15 +53,18 @@ export function DocumentExtraFields({
             className="input-hard w-full sm:w-72 px-3 py-2 text-sm text-content transition-all border-ui-border-medium"
           >
             <option value="">Selecciona dónde se usa</option>
-            {CREDIT_USABLE_IN_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
+            {CREDIT_USABLE_IN_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
               </option>
             ))}
           </select>
           {currentCreditUsableIn && (
             <p className="text-xs text-content-muted font-accent">
-              {CREDIT_USABLE_IN_OPTIONS.find((o) => o.value === currentCreditUsableIn)?.helper}
+              {
+                CREDIT_USABLE_IN_OPTIONS.find((option) => option.value === currentCreditUsableIn)
+                  ?.helper
+              }
             </p>
           )}
         </div>

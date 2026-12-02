@@ -63,7 +63,7 @@ export function KpiStrip({ from, to }: DateRangeValue) {
     : null
   // Incluye ventas y devoluciones sin vendedora, igual que la tendencia diaria.
   const netSales = sales.data
-    ? sales.data.sellers.reduce((sum, s) => sum + s.netSales, 0) +
+    ? sales.data.sellers.reduce((sum, seller) => sum + seller.netSales, 0) +
       sales.data.unassignedSales -
       sales.data.unassignedReturns
     : null

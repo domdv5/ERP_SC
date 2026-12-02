@@ -9,7 +9,7 @@ export type {
   ZoneWithBins,
 } from '@contracts/warehouses'
 
-import type { WarehouseType } from '@contracts/warehouses'
+import type { Bin, WarehouseType, Zone } from '@contracts/warehouses'
 
 export interface CreateWarehousePayload {
   name: string
@@ -35,5 +35,23 @@ export interface CreateBinPayload {
 }
 export interface UpdateBinPayload {
   code?: number
+  active?: boolean
+}
+
+export type SelectionKind = 'warehouse' | 'zone' | 'bin'
+
+export interface Selection {
+  kind: SelectionKind
+  warehouseId: string
+  zoneId?: string
+  binId?: string
+}
+
+export type ZoneModalState =
+  { mode: 'create'; warehouseId: string } | { mode: 'edit'; warehouseId: string; zone: Zone }
+
+export type BinModalState = { mode: 'create'; zone: Zone } | { mode: 'edit'; zone: Zone; bin: Bin }
+
+export interface GetWarehousesParams {
   active?: boolean
 }

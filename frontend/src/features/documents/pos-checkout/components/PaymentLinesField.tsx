@@ -1,15 +1,17 @@
 import { Plus, Trash2, Wallet } from 'lucide-react'
+import type { PaymentLine } from '../types'
+
 import { ThousandsInput } from '@/components/shared'
+
 import { cn } from '@/lib/utils'
+
 import { formatCOP } from '@/lib/format'
-import { PAYMENT_METHOD_OPTIONS } from '../../document.constants'
-import {
-  CREDIT_FULL_SALE_MESSAGE,
-  canOfferCredit,
-  isCreditFullSale,
-  isCreditOverLimit,
-  type PaymentLine,
-} from '../checkout.rules'
+
+import { PAYMENT_METHOD_OPTIONS } from '../../documents.constants'
+
+import { CREDIT_FULL_SALE_MESSAGE } from '../pos-checkout.constants'
+
+import { canOfferCredit, isCreditFullSale, isCreditOverLimit } from '../checkout.rules'
 import type { PaymentMethod } from '../../types'
 
 interface PaymentLinesFieldProps {
@@ -45,7 +47,7 @@ export function PaymentLinesField({
 }: PaymentLinesFieldProps) {
   const creditOffered = canOfferCredit({ official, hasCustomer })
   const offeredOptions = PAYMENT_METHOD_OPTIONS.filter(
-    (opt) => opt.value !== 'credito' || creditOffered,
+    (option) => option.value !== 'credito' || creditOffered,
   )
 
   return (
@@ -66,25 +68,27 @@ export function PaymentLinesField({
             <div className="flex flex-wrap items-center gap-2">
               <select
                 value={line.method}
-                onChange={(e) => onMethodChange(index, e.target.value as PaymentMethod | '')}
+                onChange={(event) =>
+                  onMethodChange(index, event.target.value as PaymentMethod | '')
+                }
                 className="input-hard flex-1 min-w-[12rem] px-3 py-2 text-sm text-content transition-all border-ui-border-medium"
               >
                 <option value="">Selecciona una forma de pago</option>
                 {offeredOptions
                   .filter(
-                    (opt) =>
-                      opt.value === line.method ||
-                      !paymentLines.some((other) => other.method === opt.value),
+                    (option) =>
+                      option.value === line.method ||
+                      !paymentLines.some((other) => other.method === option.value),
                   )
-                  .map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
+                  .map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
                     </option>
                   ))}
               </select>
               <ThousandsInput
                 value={line.amount}
-                onChange={(v) => onAmountChange(index, v)}
+                onChange={(value) => onAmountChange(index, value)}
                 className={cn(
                   'min-w-[8rem] flex-1 sm:flex-none sm:w-36 py-2 text-right bg-surface-raised',
                   (isFullSale || isOverLimit) && 'border-red-500',

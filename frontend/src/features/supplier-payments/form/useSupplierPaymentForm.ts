@@ -15,19 +15,10 @@ import {
   calculateCreditPending,
   limitPayableAmount,
 } from './supplier-payment-form.rules'
+import { emptyDefaults } from './supplier-payment-form.utils'
 import type { CreateSupplierPaymentPayload } from '../types'
 import { canUseCredit, findCreditOverflowIndex } from '@/lib/credit-application'
-import { todayInBogota } from '@/lib/format'
 import { getApiErrorMessage } from '@/lib/api-error'
-
-const emptyDefaults = (): SupplierPaymentFormValues => ({
-  supplierId: '',
-  date: todayInBogota(),
-  notes: '',
-  payables: [],
-  credits: [],
-  payments: [],
-})
 
 // Toda la lógica de negocio del form de Egresos (carga, cuadre, envío) — la página solo arma el layout
 export function useSupplierPaymentForm() {
@@ -69,17 +60,17 @@ export function useSupplierPaymentForm() {
     if (!openItems) return
     // balance llega como string (Decimal de Prisma); sin Number() acá zod rechaza el default con "expected number"
     payablesArray.replace(
-      openItems.payables.map((p) => ({
-        accountPayableId: p.id,
-        balance: Number(p.balance),
+      openItems.payables.map((payable) => ({
+        accountPayableId: payable.id,
+        balance: Number(payable.balance),
         selected: false,
-        amount: Number(p.balance),
+        amount: Number(payable.balance),
       })),
     )
     creditsArray.replace(
-      openItems.credits.map((c) => ({
-        supplierCreditId: c.id,
-        balance: Number(c.balance),
+      openItems.credits.map((credit) => ({
+        supplierCreditId: credit.id,
+        balance: Number(credit.balance),
         amount: 0,
       })),
     )
@@ -94,8 +85,11 @@ export function useSupplierPaymentForm() {
   const watchedCredits = watch('credits')
   const watchedPayments = watch('payments')
 
-  const selectedPayables = watchedPayables.filter((p) => p.selected)
-  const totalAbonos = selectedPayables.reduce((sum, p) => sum + (Number(p.amount) || 0), 0)
+  const selectedPayables = watchedPayables.filter((watchedPayable) => watchedPayable.selected)
+  const totalAbonos = selectedPayables.reduce(
+    (sum, selectedPayable) => sum + (Number(selectedPayable.amount) || 0),
+    0,
+  )
 
   // Un saldo se aplica completo o no se aplica; arranca sin usar
   function toggleCredit(index: number, used: boolean) {
@@ -103,7 +97,7 @@ export function useSupplierPaymentForm() {
   }
 
   function canUseCreditAt(index: number): boolean {
-    const amounts = watchedCredits.map((c) => Number(c.amount) || 0)
+    const amounts = watchedCredits.map((watchedCredit) => Number(watchedCredit.amount) || 0)
     return canUseCredit(
       watchedCredits[index]?.balance ?? 0,
       calculateCreditPending(totalAbonos, amounts, index),
@@ -111,24 +105,34 @@ export function useSupplierPaymentForm() {
   }
 
   function setPayableAmount(accountPayableId: string, next: number) {
-    const index = watch('payables').findIndex((p) => p.accountPayableId === accountPayableId)
+    const index = watch('payables').findIndex(
+      (payable) => payable.accountPayableId === accountPayableId,
+    )
     if (index < 0) return
     const balance = watch(`payables.${index}.balance`)
     setValue(`payables.${index}.amount`, limitPayableAmount(next, balance))
   }
 
   function togglePayable(accountPayableId: string, selected: boolean) {
-    const index = watch('payables').findIndex((p) => p.accountPayableId === accountPayableId)
+    const index = watch('payables').findIndex(
+      (payable) => payable.accountPayableId === accountPayableId,
+    )
     if (index < 0) return
     setValue(`payables.${index}.selected`, selected)
   }
 
-  const totalCreditsApplied = watchedCredits.reduce((sum, c) => sum + (Number(c.amount) || 0), 0)
+  const totalCreditsApplied = watchedCredits.reduce(
+    (sum, watchedCredit) => sum + (Number(watchedCredit.amount) || 0),
+    0,
+  )
   const dineroAPagar = calculateAmountToPay(totalAbonos, totalCreditsApplied)
-  const totalPayments = watchedPayments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0)
+  const totalPayments = watchedPayments.reduce(
+    (sum, watchedPayment) => sum + (Number(watchedPayment.amount) || 0),
+    0,
+  )
   // Un saldo marcado nunca se suelta solo: si ya no cabe en los abonos se bloquea el guardado y la fila muestra el error
   const creditOverflowIndex = findCreditOverflowIndex(
-    watchedCredits.map((c) => Number(c.amount) || 0),
+    watchedCredits.map((watchedCredit) => Number(watchedCredit.amount) || 0),
     totalAbonos,
   )
   const cuadraOk =
@@ -147,16 +151,16 @@ export function useSupplierPaymentForm() {
       notes: values.notes || undefined,
       idempotencyKey: idempotencyKeyRef.current,
       payables: values.payables
-        .filter((p) => p.selected)
-        .map((p) => ({ accountPayableId: p.accountPayableId, amount: p.amount })),
+        .filter((payable) => payable.selected)
+        .map((payable) => ({ accountPayableId: payable.accountPayableId, amount: payable.amount })),
       credits: values.credits
-        .filter((c) => c.amount > 0)
-        .map((c) => ({ supplierCreditId: c.supplierCreditId, amount: c.amount })),
-      payments: values.payments.map((p) => ({
-        method: p.method,
-        amount: p.amount,
-        reference: p.reference || undefined,
-        bank: p.bank || undefined,
+        .filter((credit) => credit.amount > 0)
+        .map((credit) => ({ supplierCreditId: credit.supplierCreditId, amount: credit.amount })),
+      payments: values.payments.map((payment) => ({
+        method: payment.method,
+        amount: payment.amount,
+        reference: payment.reference || undefined,
+        bank: payment.bank || undefined,
       })),
     }
 
@@ -170,10 +174,10 @@ export function useSupplierPaymentForm() {
       })
       toast.success(`Egreso EG-${supplierPayment.number} registrado correctamente`)
       navigate(`/supplier-payments/${supplierPayment.id}`)
-    } catch (err) {
-      toast.error(getApiErrorMessage(err, 'Error al registrar el egreso'))
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, 'Error al registrar el egreso'))
       // No invalidamos open-items acá: repoblaría payables/credits debajo del diálogo todavía abierto — el caller lo hace al cerrarlo
-      throw err
+      throw error
     }
   }
 

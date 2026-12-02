@@ -1,15 +1,11 @@
 import { Package } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { ProductLocationsResult } from '@/features/products'
+import { UNIT_LABELS } from '../stock-lookup.constants'
 
 interface ProductSummaryCardProps {
   product: ProductLocationsResult['product']
   totalBinQuantity: number
-}
-
-const UNIT_LABELS: Record<ProductLocationsResult['product']['unitOfMeasure'], string> = {
-  unidad: 'Unidad',
-  docena: 'Docena',
 }
 
 export function ProductSummaryCard({ product, totalBinQuantity }: ProductSummaryCardProps) {

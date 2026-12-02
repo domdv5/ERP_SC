@@ -7,10 +7,7 @@ import { ErrorState } from '@/components/shared'
 import { cn } from '@/lib/utils'
 import { ProductSummaryCard } from '../components/ProductSummaryCard'
 import { LocationsTable } from '../components/LocationsTable'
-
-function getErrorStatus(error: unknown): number | undefined {
-  return (error as { response?: { status?: number } } | null)?.response?.status
-}
+import { getErrorStatus } from '../stock-lookup.utils'
 
 export default function StockLookupPage() {
   const inputRef = useRef<HTMLInputElement>(null)
@@ -41,9 +38,9 @@ export default function StockLookupPage() {
     inputRef.current?.focus()
   }, [is404])
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key !== 'Enter') return
-    e.preventDefault()
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.key !== 'Enter') return
+    event.preventDefault()
     const code = inputRef.current?.value.trim() ?? ''
     if (!code) return
     setSubmittedCode(code)
@@ -64,9 +61,9 @@ export default function StockLookupPage() {
           </div>
         </div>
         <div className="card-hard overflow-hidden">
-          {Array.from({ length: 3 }).map((_, i) => (
+          {Array.from({ length: 3 }).map((_, index) => (
             <div
-              key={i}
+              key={index}
               className="flex items-center gap-4 px-5 py-4 border-b border-ui-divide last:border-0"
             >
               <div className="h-3 w-24 bg-surface-hover rounded" />

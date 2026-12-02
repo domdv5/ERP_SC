@@ -14,6 +14,8 @@ export type {
 
 import type { InventoryCaseCause, InventoryCaseStatus } from '@contracts/inventory-cases'
 
+export type StatusFilter = InventoryCaseStatus | 'all'
+
 export interface GetInventoryCasesParams {
   page?: number
   limit?: number

@@ -4,18 +4,10 @@ import type {
   ExcessItem,
   ExcessListResponse,
   ExcessPartyType,
-  ExcessStatus,
   VoidExcessBody,
 } from '@contracts/excesses'
 import type { ApiResponse } from '@/lib/api'
-
-export interface GetExcessesParams {
-  partyType: ExcessPartyType
-  search?: string
-  status?: ExcessStatus
-  page?: number
-  limit?: number
-}
+import type { GetExcessesParams } from './types'
 
 export async function getExcesses(params: GetExcessesParams): Promise<ExcessListResponse> {
   const res = await api.get<ApiResponse<ExcessListResponse>>('/excesses', { params })

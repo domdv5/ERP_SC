@@ -7,44 +7,44 @@ import type { ComboboxOption } from '@/components/shared'
 import type { DocumentDetail } from '../../types'
 
 export function useSaleParties() {
-  // ── cliente ────────────────────────────────────────────────────────────────
   const [thirdPartyId, setThirdPartyId] = useState('')
-  const [tpSelectedName, setTpSelectedName] = useState('')
+  const [thirdPartySelectedName, setThirdPartySelectedName] = useState('')
   const [customerBranchId, setCustomerBranchId] = useState('')
-  const [tpSearch, setTpSearch] = useState('')
-  const [debouncedTpSearch] = useDebounce(tpSearch, 400)
-  const hasTpSearch = debouncedTpSearch.length >= 1
+  const [thirdPartySearch, setThirdPartySearch] = useState('')
+  const [debouncedThirdPartySearch] = useDebounce(thirdPartySearch, 400)
+  const hasThirdPartySearch = debouncedThirdPartySearch.length >= 1
 
-  const { data: tpData, isLoading: isLoadingTp } = useQuery({
-    queryKey: ['third-parties-search-pos-customer', debouncedTpSearch],
+  const { data: thirdPartyData, isLoading: isLoadingThirdParties } = useQuery({
+    queryKey: ['third-parties-search-pos-customer', debouncedThirdPartySearch],
     queryFn: () =>
       getThirdParties({
-        search: debouncedTpSearch || undefined,
+        search: debouncedThirdPartySearch || undefined,
         page: 1,
         limit: 30,
         isCustomer: true,
       }),
     staleTime: 2 * 60 * 1000,
-    enabled: hasTpSearch,
+    enabled: hasThirdPartySearch,
   })
 
-  const tpOptions: ComboboxOption[] = (tpData?.items ?? []).map((tp: ThirdPartyDetail) => ({
-    id: tp.id,
-    label: tp.name,
-  }))
-  const tpDisplayOptions: ComboboxOption[] =
-    thirdPartyId && !debouncedTpSearch
+  const thirdPartyOptions: ComboboxOption[] = (thirdPartyData?.items ?? []).map(
+    (thirdParty: ThirdPartyDetail) => ({
+      id: thirdParty.id,
+      label: thirdParty.name,
+    }),
+  )
+  const thirdPartyDisplayOptions: ComboboxOption[] =
+    thirdPartyId && !debouncedThirdPartySearch
       ? [
-          { id: thirdPartyId, label: tpSelectedName },
-          ...tpOptions.filter((o) => o.id !== thirdPartyId),
+          { id: thirdPartyId, label: thirdPartySelectedName },
+          ...thirdPartyOptions.filter((thirdPartyOption) => thirdPartyOption.id !== thirdPartyId),
         ]
-      : tpOptions
+      : thirdPartyOptions
 
   const { branches: customerBranches, isLoading: isLoadingBranches } =
     useCustomerBranches(thirdPartyId)
   const needsBranch = customerBranches.length > 0
 
-  // ── vendedor ───────────────────────────────────────────────────────────────
   const [sellerId, setSellerId] = useState('')
   const [sellerSelectedName, setSellerSelectedName] = useState('')
   const [sellerSearch, setSellerSearch] = useState('')
@@ -64,21 +64,23 @@ export function useSaleParties() {
     enabled: hasSellerSearch,
   })
 
-  const sellerOptions: ComboboxOption[] = (sellerData?.items ?? []).map((tp: ThirdPartyDetail) => ({
-    id: tp.id,
-    label: tp.name,
-  }))
+  const sellerOptions: ComboboxOption[] = (sellerData?.items ?? []).map(
+    (thirdParty: ThirdPartyDetail) => ({
+      id: thirdParty.id,
+      label: thirdParty.name,
+    }),
+  )
   const sellerDisplayOptions: ComboboxOption[] =
     sellerId && !debouncedSellerSearch
       ? [
           { id: sellerId, label: sellerSelectedName },
-          ...sellerOptions.filter((o) => o.id !== sellerId),
+          ...sellerOptions.filter((sellerOption) => sellerOption.id !== sellerId),
         ]
       : sellerOptions
 
   function selectCustomer(id: string, label: string) {
     setThirdPartyId(id)
-    setTpSelectedName(label)
+    setThirdPartySelectedName(label)
     setCustomerBranchId('')
   }
 
@@ -89,7 +91,7 @@ export function useSaleParties() {
 
   function loadFromDocument(doc: DocumentDetail) {
     setThirdPartyId(doc.thirdParty?.id ?? '')
-    setTpSelectedName(doc.thirdParty?.name ?? '')
+    setThirdPartySelectedName(doc.thirdParty?.name ?? '')
     setCustomerBranchId(doc.customerBranch?.id ?? '')
     setSellerId(doc.seller?.id ?? '')
     setSellerSelectedName(doc.seller?.name ?? '')
@@ -99,10 +101,10 @@ export function useSaleParties() {
     thirdPartyId,
     customerBranchId,
     setCustomerBranchId,
-    tpSearch,
-    setTpSearch,
-    tpDisplayOptions,
-    isLoadingTp,
+    thirdPartySearch,
+    setThirdPartySearch,
+    thirdPartyDisplayOptions,
+    isLoadingThirdParties,
     customerBranches,
     isLoadingBranches,
     needsBranch,

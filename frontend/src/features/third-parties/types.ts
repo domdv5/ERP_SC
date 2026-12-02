@@ -56,3 +56,23 @@ export interface CreateThirdPartyPayload {
 }
 
 export type UpdateThirdPartyPayload = Partial<CreateThirdPartyPayload>
+
+export interface GetThirdPartiesParams {
+  page?: number
+  limit?: number
+  search?: string
+  isCustomer?: boolean
+  isSupplier?: boolean
+  isSeller?: boolean
+  isReceiver?: boolean
+  isActive?: boolean
+}
+
+export type ThirdPartyRole = 'customer' | 'supplier' | 'seller' | 'receiver'
+
+export interface ThirdPartyRoleFlags {
+  isCustomer?: boolean
+  isSupplier?: boolean
+  isSeller?: boolean
+  isReceiver?: boolean
+}

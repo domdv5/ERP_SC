@@ -11,10 +11,9 @@ import {
   deleteProduct,
   reactivateProduct,
 } from '../api'
-import type { CreateProductPayload } from '../api'
 import { usePermission } from '@/hooks/usePermission'
-import { ProductForm } from '../components/ProductForm'
-import type { FormValues } from '../components/ProductForm'
+import { ProductForm } from '../form/ProductForm'
+import type { ProductFormValues } from '../form/product-form.schema'
 import { DeleteProductDialog } from '../components/DeleteProductDialog'
 import {
   StatsGrid,
@@ -27,13 +26,10 @@ import {
   SegmentedToggle,
   FilterRow,
 } from '@/components/shared'
-import type { ProductListItem } from '../types'
+import type { CreateProductPayload, ProductListItem } from '../types'
+import { getStockQuantity } from '../products.rules'
 import { formatCOP } from '@/lib/format'
 import { invalidateProducts } from '@/lib/invalidation'
-
-// Las dos únicas bodegas que crea el seed son "Almacén" (tienda) y "Bodega" (bodega física).
-const getStockQuantity = (product: ProductListItem, warehouseName: string) =>
-  product.stockByWarehouse.find((s) => s.warehouseName === warehouseName)?.quantity ?? 0
 
 export default function ProductsPage() {
   const queryClient = useQueryClient()
@@ -196,13 +192,13 @@ export default function ProductsPage() {
           <FilterRow>
             <select
               value={brandId}
-              onChange={(e) => setBrandId(e.target.value)}
+              onChange={(event) => setBrandId(event.target.value)}
               className="input-hard text-sm px-3 py-1.5 max-w-full"
             >
               <option value="">Todas las marcas</option>
-              {brands.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {b.name}
+              {brands.map((brand) => (
+                <option key={brand.id} value={brand.id}>
+                  {brand.name}
                 </option>
               ))}
             </select>
@@ -251,21 +247,21 @@ export default function ProductsPage() {
                     { label: 'Últ. Costo', align: 'text-right' },
                     { label: 'Costo Prom.', align: 'text-right' },
                     { label: 'Acciones', align: 'text-left' },
-                  ].map((h) => (
+                  ].map((column) => (
                     <th
-                      key={h.label}
-                      className={`${h.align} text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3`}
+                      key={column.label}
+                      className={`${column.align} text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3`}
                     >
-                      {h.label}
+                      {column.label}
                     </th>
                   ))}
                 </tr>
               </thead>
               <tbody className="divide-y divide-ui-divide">
-                {items.map((p: ProductListItem) => (
+                {items.map((product: ProductListItem) => (
                   <tr
-                    key={p.id}
-                    onClick={canUpdate ? () => setEditing(p) : undefined}
+                    key={product.id}
+                    onClick={canUpdate ? () => setEditing(product) : undefined}
                     className={`hover:bg-surface-raised transition-colors group${canUpdate ? ' cursor-pointer' : ''}`}
                   >
                     <td className="px-5 py-3.5">
@@ -274,54 +270,62 @@ export default function ProductsPage() {
                           <Package className="w-4 h-4" />
                         </div>
                         <div>
-                          <p className="font-mono text-xs font-medium text-content">{p.code}</p>
-                          {p.legacyCode && (
-                            <p className="text-xs text-content-faint">{p.legacyCode}</p>
+                          <p className="font-mono text-xs font-medium text-content">
+                            {product.code}
+                          </p>
+                          {product.legacyCode && (
+                            <p className="text-xs text-content-faint">{product.legacyCode}</p>
                           )}
                         </div>
                       </div>
                     </td>
                     <td className="px-5 py-3.5 max-w-[240px]">
-                      <p className="text-content truncate">{p.description}</p>
+                      <p className="text-content truncate">{product.description}</p>
                     </td>
-                    <td className="px-5 py-3.5 text-content-muted text-xs">{p.brand.name}</td>
-                    <td className="px-5 py-3.5 text-content-muted text-xs">{p.gender.name}</td>
-                    <td className="px-5 py-3.5 text-content-muted text-xs">{p.category.name}</td>
+                    <td className="px-5 py-3.5 text-content-muted text-xs">{product.brand.name}</td>
+                    <td className="px-5 py-3.5 text-content-muted text-xs">
+                      {product.gender.name}
+                    </td>
+                    <td className="px-5 py-3.5 text-content-muted text-xs">
+                      {product.category.name}
+                    </td>
                     <td className="px-5 py-3.5 text-right text-content-secondary font-medium text-xs">
-                      {formatCOP(p.salePrice)}
+                      {formatCOP(product.salePrice)}
                     </td>
                     <td className="px-5 py-3.5 text-right text-content-muted text-xs">
-                      {getStockQuantity(p, 'Almacén').toLocaleString('es-CO')}
+                      {getStockQuantity(product, 'Almacén').toLocaleString('es-CO')}
                     </td>
                     <td className="px-5 py-3.5 text-right text-content-muted text-xs">
-                      {getStockQuantity(p, 'Bodega').toLocaleString('es-CO')}
+                      {getStockQuantity(product, 'Bodega').toLocaleString('es-CO')}
                     </td>
                     <td className="px-5 py-3.5 text-right text-content-muted text-xs">
-                      {p.reservedQuantity.toLocaleString('es-CO')}
+                      {product.reservedQuantity.toLocaleString('es-CO')}
                     </td>
                     <td className="px-5 py-3.5 text-right text-content-muted text-xs">
-                      {p.remisionQuantity.toLocaleString('es-CO')}
+                      {product.remisionQuantity.toLocaleString('es-CO')}
                     </td>
                     <td className="px-5 py-3.5 text-right text-xs font-medium">
                       <span
-                        className={p.availableStock < 0 ? 'text-red-500' : 'text-content-muted'}
+                        className={
+                          product.availableStock < 0 ? 'text-red-500' : 'text-content-muted'
+                        }
                       >
-                        {p.availableStock.toLocaleString('es-CO')}
+                        {product.availableStock.toLocaleString('es-CO')}
                       </span>
                     </td>
                     <td className="px-5 py-3.5 text-right text-content-muted text-xs">
-                      {formatCOP(Number(p.lastCost))}
+                      {formatCOP(Number(product.lastCost))}
                     </td>
                     <td className="px-5 py-3.5 text-right text-content-muted text-xs">
-                      {formatCOP(Number(p.avgCost))}
+                      {formatCOP(Number(product.avgCost))}
                     </td>
                     <td className="px-5 py-3.5">
                       <div className="flex items-center gap-2 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity">
                         {canUpdate && (
                           <button
-                            onClick={(e) => {
-                              e.stopPropagation()
-                              setEditing(p)
+                            onClick={(event) => {
+                              event.stopPropagation()
+                              setEditing(product)
                             }}
                             className="p-1.5 rounded-lg text-content-faint hover:text-brand-secondary hover:bg-brand-secondary/10 transition-colors"
                           >
@@ -330,9 +334,9 @@ export default function ProductsPage() {
                         )}
                         {canDelete && !showInactive && (
                           <button
-                            onClick={(e) => {
-                              e.stopPropagation()
-                              setDeleting(p)
+                            onClick={(event) => {
+                              event.stopPropagation()
+                              setDeleting(product)
                             }}
                             className="p-1.5 rounded-lg text-content-faint hover:text-red-500 hover:bg-red-500/10 transition-colors"
                           >
@@ -341,9 +345,9 @@ export default function ProductsPage() {
                         )}
                         {canDelete && showInactive && (
                           <button
-                            onClick={(e) => {
-                              e.stopPropagation()
-                              reactivate(p.id)
+                            onClick={(event) => {
+                              event.stopPropagation()
+                              reactivate(product.id)
                             }}
                             disabled={isReactivating}
                             className="p-1.5 rounded-lg text-content-faint hover:text-brand-secondary hover:bg-brand-secondary/10 transition-colors disabled:opacity-50"
@@ -379,13 +383,13 @@ export default function ProductsPage() {
       <ProductForm
         open={formOpen}
         onClose={() => setFormOpen(false)}
-        onSubmit={(data: FormValues) => create(data as CreateProductPayload)}
+        onSubmit={(data: ProductFormValues) => create(data as CreateProductPayload)}
         isPending={isCreating}
       />
       <ProductForm
         open={!!editing}
         onClose={() => setEditing(null)}
-        onSubmit={(data: FormValues) =>
+        onSubmit={(data: ProductFormValues) =>
           update({ id: editing!.id, payload: data as Partial<CreateProductPayload> })
         }
         isPending={isUpdating}

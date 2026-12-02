@@ -1,13 +1,5 @@
-import type { AvailableCustomerCredit, CreditLimitExceededDetail, PaymentMethod } from '../types'
-
-// ─── piso de precio (2%) ───────────────────────────────────────────────────────
-
-// Mismo criterio que el backend, replicado para bloquear en el frontend antes de confirmar
-export interface PriceFloorViolation {
-  code: string
-  unitPrice: number
-  minSalePrice: number
-}
+import type { AvailableCustomerCredit, CreditLimitExceededDetail } from '../types'
+import type { PaymentLine, PriceFloorViolation } from './types'
 
 export function findPriceFloorViolations(
   lines: { productId: string; code: string; unitPrice: number }[],
@@ -22,47 +14,30 @@ export function findPriceFloorViolations(
     }))
 }
 
-// ─── saldos a favor del cliente aplicados a una venta ────────────────────────
-
 // El saldo llega como string (Decimal); se pasa a número una sola vez aquí para que todo el reparto sume números.
 export function toNumericCredits(credits: AvailableCustomerCredit[]) {
-  return credits.map((c) => ({
-    id: c.id,
-    balance: Number(c.balance),
-    sourceDocument: c.sourceDocument,
+  return credits.map((credit) => ({
+    id: credit.id,
+    balance: Number(credit.balance),
+    sourceDocument: credit.sourceDocument,
   }))
 }
 
-// El cálculo genérico vive en @/lib/credit-application (compartido con Egresos); acá solo el nombre de campo
-export interface SelectedCredit {
-  customerCreditId: string
-  amount: number
-}
-
-// ─── 400 de cupo de crédito excedido (crear/confirmar/convertir COT) ──────────
-
 // Igual que missingStock: el backend responde { message, credit }, credit al lado de message
-export function parseCreditLimitError(err: unknown): CreditLimitExceededDetail | null {
-  const data = (err as { response?: { data?: unknown } })?.response?.data
+export function parseCreditLimitError(error: unknown): CreditLimitExceededDetail | null {
+  const data = (error as { response?: { data?: unknown } })?.response?.data
   if (typeof data !== 'object' || data === null) return null
   const credit = (data as { credit?: unknown }).credit
   if (typeof credit !== 'object' || credit === null) return null
-  const c = credit as Record<string, unknown>
+  const creditRecord = credit as Record<string, unknown>
   if (
-    typeof c.creditLimit !== 'number' ||
-    typeof c.usedCredit !== 'number' ||
-    typeof c.availableCredit !== 'number'
+    typeof creditRecord.creditLimit !== 'number' ||
+    typeof creditRecord.usedCredit !== 'number' ||
+    typeof creditRecord.availableCredit !== 'number'
   ) {
     return null
   }
   return credit as CreditLimitExceededDetail
-}
-
-// ─── formas de pago (solo contado) ───────────────────────────────────────────
-
-export interface PaymentLine {
-  method: PaymentMethod | ''
-  amount: number | undefined
 }
 
 // Lo que falta por cubrir (negativo = sobra); en centavos enteros para no arrastrar error de punto flotante.
@@ -82,11 +57,6 @@ export function arePaymentsValid(lines: PaymentLine[], totalToPay: number): bool
     calculatePaymentDifference(lines, totalToPay) === 0
   )
 }
-
-// ─── parte a crédito del POS ─────────────────────────────────────────────────
-
-export const CREDIT_FULL_SALE_MESSAGE =
-  'El crédito no puede cubrir toda la venta. Si todo queda a crédito, haz una venta a crédito (COT).'
 
 // El crédito solo existe en POS normal (M1) y con cliente elegido.
 export function canOfferCredit(input: { official: boolean; hasCustomer: boolean }): boolean {

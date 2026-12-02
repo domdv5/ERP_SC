@@ -1,13 +1,8 @@
 import { useState } from 'react'
 import { AlertTriangle, Loader2 } from 'lucide-react'
-import { DOCUMENT_VOID_REASON_LABELS } from '../types'
-import type { DocumentType, DocumentVoidReason } from '../types'
-import type { VoidDocumentPayload } from '../api'
-import {
-  MAX_VOID_REASON_LENGTH,
-  buildVoidPayload,
-  getVoidReasonsForType,
-} from './void-document.rules'
+import { DOCUMENT_VOID_REASON_LABELS, MAX_VOID_REASON_LENGTH } from '../documents.constants'
+import type { DocumentType, DocumentVoidReason, VoidDocumentPayload } from '../types'
+import { buildVoidPayload, getVoidReasonsForType } from '../void-document.rules'
 
 interface VoidDocumentDialogProps {
   open: boolean
@@ -59,7 +54,7 @@ function VoidDocumentDialogContent({
                 <select
                   id="void-document-reason"
                   value={reason}
-                  onChange={(e) => setReason(e.target.value as DocumentVoidReason | '')}
+                  onChange={(event) => setReason(event.target.value as DocumentVoidReason | '')}
                   disabled={isPending}
                   className="input-hard w-full px-3 py-2 text-sm text-content border-ui-border-medium"
                 >
@@ -75,7 +70,7 @@ function VoidDocumentDialogContent({
                     <textarea
                       aria-label="Escribe el motivo"
                       value={reasonOther}
-                      onChange={(e) => setReasonOther(e.target.value)}
+                      onChange={(event) => setReasonOther(event.target.value)}
                       maxLength={MAX_VOID_REASON_LENGTH}
                       rows={3}
                       disabled={isPending}

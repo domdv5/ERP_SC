@@ -2,15 +2,15 @@ import { useEffect } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth.store'
-import { operationFormTypes } from '../../document.constants'
+import { operationFormTypes } from '../../documents.rules'
 import type { FormValues } from '../document-form.schema'
 
 export function useDocumentFormType(isEditing: boolean) {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
 
-  const userPermissions = useAuthStore((s) => s.user?.permissions ?? [])
-  const canCreateType = (t: string) => userPermissions.includes(`document.create.${t}`)
+  const userPermissions = useAuthStore((state) => state.user?.permissions ?? [])
+  const canCreateType = (type: string) => userPermissions.includes(`document.create.${type}`)
 
   const availableTypes = operationFormTypes(userPermissions)
 
@@ -21,7 +21,7 @@ export function useDocumentFormType(isEditing: boolean) {
     requestedType != null &&
     canCreateType(requestedType) &&
     (DEEP_LINK_TYPES.includes(requestedType) ||
-      availableTypes.some((opt) => opt.value === requestedType))
+      availableTypes.some((option) => option.value === requestedType))
   const defaultType = (
     requestedTypeAllowed ? requestedType : (availableTypes[0]?.value ?? 'CM')
   ) as FormValues['type']

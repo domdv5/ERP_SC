@@ -18,82 +18,17 @@ import type { ComboboxOption } from '@/components/shared'
 import { formatCOP, docNumber, formatDateOnly } from '@/lib/format'
 import { getFirstErrorMessage } from '@/lib/form-errors'
 import { cn } from '@/lib/utils'
-import { useCustomerPaymentForm, NO_BRANCH } from '../form/useCustomerPaymentForm'
+import { useCustomerPaymentForm } from '../form/useCustomerPaymentForm'
 import {
   CREDITS_OVERFLOW_MESSAGE,
   CUSTOMER_PAYMENT_METHODS,
   CUSTOMER_PAYMENT_DISCOUNT_REASONS,
   CUSTOMER_PAYMENT_DISCOUNT_REASON_LABELS,
-} from '../form/customer-payment-form.schema'
+  NO_BRANCH,
+} from '../customer-payments.constants'
 import { TREASURY_PAYMENT_METHOD_LABELS } from '@/lib/treasury'
-import type { CustomerPaymentOpenCredit } from '../types'
-
-// ─── confirm dialog ───────────────────────────────────────────────────────────
-// Mismo patrón que SupplierPaymentNewPage.tsx: overlay + card, sin librería de modales.
-
-interface ConfirmDialogProps {
-  open: boolean
-  title: string
-  description: string
-  confirmLabel: string
-  isPending: boolean
-  onConfirm: () => void
-  onCancel: () => void
-}
-
-function creditOriginLabel(credit: CustomerPaymentOpenCredit) {
-  if (credit.kind === 'excedente' || !credit.sourceDocument) return 'Excedente'
-  return `Devolución ${docNumber(credit.sourceDocument.type, credit.sourceDocument.number)}`
-}
-
-function ConfirmDialog({
-  open,
-  title,
-  description,
-  confirmLabel,
-  isPending,
-  onConfirm,
-  onCancel,
-}: ConfirmDialogProps) {
-  if (!open) return null
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
-      <div className="absolute inset-0 bg-black/60" onClick={onCancel} />
-      <div className="relative z-10 bg-surface rounded-2xl border-2 border-ui-border-medium shadow-2xl p-4 sm:p-6 w-full max-w-md mx-4 max-h-[90vh] overflow-y-auto">
-        <div className="flex items-start gap-4">
-          <div className="w-10 h-10 rounded-xl flex items-center justify-center selected-ink shrink-0 mt-0.5">
-            <Wallet className="w-5 h-5" />
-          </div>
-          <div>
-            <h3 className="text-base text-content mb-2">{title}</h3>
-            <p className="text-sm text-content-secondary leading-relaxed">{description}</p>
-          </div>
-        </div>
-        <div className="flex justify-end gap-3 mt-6">
-          <button
-            type="button"
-            onClick={onCancel}
-            disabled={isPending}
-            className="btn-secondary px-4 py-2 text-sm disabled:opacity-60"
-          >
-            Cancelar
-          </button>
-          <button
-            type="button"
-            onClick={onConfirm}
-            disabled={isPending}
-            className="btn-primary flex items-center gap-2 px-4 py-2 text-sm disabled:opacity-60"
-          >
-            {isPending && <Loader2 className="w-4 h-4 animate-spin" />}
-            {confirmLabel}
-          </button>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-// ─── main page ─────────────────────────────────────────────────────────────────
+import { ConfirmDialog } from '../components/ConfirmDialog'
+import { creditOriginLabel } from '../customer-payments.utils'
 
 export default function CustomerPaymentNewPage() {
   const navigate = useNavigate()
@@ -167,16 +102,20 @@ export default function CustomerPaymentNewPage() {
     clientId && !debouncedClientSearch
       ? [
           { id: clientId, label: clientSelectedName },
-          ...clientOptions.filter((o) => o.id !== clientId),
+          ...clientOptions.filter((clientOption) => clientOption.id !== clientId),
         ]
       : clientOptions
 
-  const receivableById = new Map((openItems?.receivables ?? []).map((r) => [r.id, r]))
+  const receivableById = new Map(
+    (openItems?.receivables ?? []).map((receivable) => [receivable.id, receivable]),
+  )
 
   const watchedReceivables = watch('receivables')
   const watchedCredits = watch('credits')
-  const creditById = new Map((openItems?.credits ?? []).map((e) => [e.id, e]))
-  const hasSelectedReceivable = watchedReceivables.some((r) => r.selected)
+  const creditById = new Map((openItems?.credits ?? []).map((credit) => [credit.id, credit]))
+  const hasSelectedReceivable = watchedReceivables.some(
+    (watchedReceivable) => watchedReceivable.selected,
+  )
 
   const openConfirm = handleSubmit(
     () => setConfirmOpen(true),
@@ -220,7 +159,6 @@ export default function CustomerPaymentNewPage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-        {/* ── Columna principal ─────────────────────────────────────────── */}
         <div className="lg:col-span-2 space-y-6">
           {/* Cliente + fecha */}
           <div className="card-hard p-4 sm:p-6 space-y-4">
@@ -309,8 +247,8 @@ export default function CustomerPaymentNewPage() {
 
           {hasClient && isLoadingOpenItems && (
             <div className="card-hard p-4 sm:p-6 space-y-3">
-              {[...Array(3)].map((_, i) => (
-                <div key={i} className="h-12 rounded-lg bg-surface-hover animate-pulse" />
+              {[...Array(3)].map((_, index) => (
+                <div key={index} className="h-12 rounded-lg bg-surface-hover animate-pulse" />
               ))}
             </div>
           )}
@@ -339,12 +277,12 @@ export default function CustomerPaymentNewPage() {
                     <table className="w-full text-sm">
                       <thead>
                         <tr className="border-b border-ui-border">
-                          {['', 'Documento', 'Fecha', 'Saldo', 'Abono'].map((h) => (
+                          {['', 'Documento', 'Fecha', 'Saldo', 'Abono'].map((label) => (
                             <th
-                              key={h}
+                              key={label}
                               className="text-left text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3"
                             >
-                              {h}
+                              {label}
                             </th>
                           ))}
                         </tr>
@@ -362,8 +300,11 @@ export default function CustomerPaymentNewPage() {
                                 <input
                                   type="checkbox"
                                   checked={row?.selected ?? false}
-                                  onChange={(e) =>
-                                    toggleReceivable(field.accountReceivableId, e.target.checked)
+                                  onChange={(event) =>
+                                    toggleReceivable(
+                                      field.accountReceivableId,
+                                      event.target.checked,
+                                    )
                                   }
                                   className="w-4 h-4 rounded border-ui-border-medium text-brand-secondary focus:ring-brand-secondary/30"
                                 />
@@ -391,8 +332,8 @@ export default function CustomerPaymentNewPage() {
                               <td className="px-5 py-3">
                                 <ThousandsInput
                                   value={row?.amount}
-                                  onChange={(v) =>
-                                    setReceivableAmount(field.accountReceivableId, v ?? 0)
+                                  onChange={(value) =>
+                                    setReceivableAmount(field.accountReceivableId, value ?? 0)
                                   }
                                   disabled={!row?.selected}
                                   className="w-32 py-1.5"
@@ -421,12 +362,12 @@ export default function CustomerPaymentNewPage() {
                     <table className="w-full text-sm">
                       <thead>
                         <tr className="border-b border-ui-border">
-                          {['Fecha', 'Origen', 'Saldo', 'Usar en este recibo'].map((h) => (
+                          {['Fecha', 'Origen', 'Saldo', 'Usar en este recibo'].map((label) => (
                             <th
-                              key={h}
+                              key={label}
                               className="text-left text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3"
                             >
-                              {h}
+                              {label}
                             </th>
                           ))}
                         </tr>
@@ -605,7 +546,6 @@ export default function CustomerPaymentNewPage() {
           )}
         </div>
 
-        {/* ── Resumen (sticky) ──────────────────────────────────────────── */}
         <div className="lg:sticky lg:top-6 space-y-4">
           <div className="card-hard p-4 sm:p-6 space-y-4">
             <div>
@@ -623,7 +563,7 @@ export default function CustomerPaymentNewPage() {
                   <input
                     type="checkbox"
                     checked={hasDiscount}
-                    onChange={(e) => toggleDiscount(e.target.checked)}
+                    onChange={(event) => toggleDiscount(event.target.checked)}
                     className="w-4 h-4 rounded border-ui-border-medium text-brand-secondary focus:ring-brand-secondary/30"
                   />
                   Descuento

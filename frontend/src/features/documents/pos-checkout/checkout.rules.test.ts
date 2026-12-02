@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
+import type { PaymentLine } from './types'
+
 import { suggestCreditAmounts } from '@/lib/credit-application'
+
 import type { AvailableCustomerCredit } from '../types'
+
 import {
   arePaymentsValid,
   canOfferCredit,
@@ -13,7 +17,6 @@ import {
   findPriceFloorViolations,
   parseCreditLimitError,
   toNumericCredits,
-  type PaymentLine,
 } from './checkout.rules'
 
 const apiError = (data: unknown) => ({ response: { data } })
@@ -220,13 +223,13 @@ describe('toNumericCredits', () => {
 
   it('convierte el saldo Decimal (string) a número y el reparto suma bien', () => {
     const credits = toNumericCredits([credit('a', '1500.00'), credit('b', '2000.50')])
-    expect(credits.map((c) => c.balance)).toEqual([1500, 2000.5])
+    expect(credits.map((credit) => credit.balance)).toEqual([1500, 2000.5])
     const applied = suggestCreditAmounts(credits, 4000)
     expect(applied).toEqual([
       { id: 'a', amount: 1500 },
       { id: 'b', amount: 2000.5 },
     ])
-    expect(applied.reduce((sum, c) => sum + c.amount, 0)).toBe(3500.5)
+    expect(applied.reduce((sum, credit) => sum + credit.amount, 0)).toBe(3500.5)
   })
 })
 

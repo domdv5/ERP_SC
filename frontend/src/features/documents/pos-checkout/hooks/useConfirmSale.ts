@@ -1,13 +1,22 @@
 import { useRef, useState } from 'react'
+import type { PaymentLine, SelectedCredit } from '../types'
+
 import { useNavigate } from 'react-router-dom'
+
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+
 import { toast } from 'sonner'
+
 import { createDocument, updateDocument, confirmDocument } from '../../api'
+
 import { docNumber, todayInBogota } from '@/lib/format'
+
 import { invalidateAfterDocumentChange } from '@/lib/invalidation'
+
 import type { FormValues } from '../../document-form/document-form.schema'
+
 import { parseMissingStockError } from '../../pending-items.rules'
-import type { PaymentLine, SelectedCredit } from '../checkout.rules'
+
 import type {
   DocumentDetail,
   DocumentType,
@@ -15,6 +24,7 @@ import type {
   PaymentMethod,
   UpdateDocumentPayload,
 } from '../../types'
+
 import { findApiErrorMessage } from '@/lib/api-error'
 
 interface UseConfirmSaleArgs {
@@ -34,7 +44,7 @@ interface UseConfirmSaleArgs {
   cartItems: FormValues['items']
   selectedCredits: SelectedCredit[]
   clearCreditError: () => void
-  handleCreditError: (err: unknown) => boolean
+  handleCreditError: (error: unknown) => boolean
 }
 
 // Guarda el borrador (create o update) y lo confirma; maneja stock insuficiente y cupo de crédito.
@@ -84,14 +94,14 @@ export function useConfirmSale({
     if (!canConfirm || isSubmitting) return
     clearCreditError()
 
-    const items = cartItems.map((i) => ({
-      productId: i.productId,
-      quantity: Number(i.quantity),
+    const items = cartItems.map((item) => ({
+      productId: item.productId,
+      quantity: Number(item.quantity),
       unitPrice:
-        i.unitPrice !== undefined && !Number.isNaN(Number(i.unitPrice))
-          ? Number(i.unitPrice)
+        item.unitPrice !== undefined && !Number.isNaN(Number(item.unitPrice))
+          ? Number(item.unitPrice)
           : undefined,
-      addedAt: i.addedAt,
+      addedAt: item.addedAt,
     }))
     const payload: UpdateDocumentPayload = {
       date: todayInBogota(),
@@ -101,9 +111,9 @@ export function useConfirmSale({
       sellerId,
       // Sin cobro (crédito o cubierta con saldo a favor) manda lista vacía para soltar líneas viejas del borrador.
       payments: needsPayments
-        ? paymentLines.map((l) => ({
-            method: l.method as PaymentMethod,
-            amount: Number(l.amount),
+        ? paymentLines.map((line) => ({
+            method: line.method as PaymentMethod,
+            amount: Number(line.amount),
           }))
         : [],
       items,
@@ -124,9 +134,9 @@ export function useConfirmSale({
         setDraftId(doc.id)
         setDraftNumber(doc.number)
       }
-    } catch (err) {
-      if (handleCreditError(err)) return
-      toast.error(findApiErrorMessage(err) ?? 'Error al guardar la venta')
+    } catch (error) {
+      if (handleCreditError(error)) return
+      toast.error(findApiErrorMessage(error) ?? 'Error al guardar la venta')
       return
     }
 
@@ -139,16 +149,16 @@ export function useConfirmSale({
           : `Venta ${docNumber(confirmed.type, confirmed.number)} confirmada. El inventario fue actualizado.`,
       )
       navigate(`/documents/${confirmed.id}`)
-    } catch (err) {
+    } catch (error) {
       // El borrador ya quedó guardado aunque la confirmación falle: el listado tiene que mostrarlo
       invalidateAfterDocumentChange(queryClient, [doc.id])
-      const parsedMissingStock = parseMissingStockError(err)
+      const parsedMissingStock = parseMissingStockError(error)
       if (parsedMissingStock) {
         setMissingStock(parsedMissingStock)
         return
       }
-      if (handleCreditError(err)) return
-      toast.error(findApiErrorMessage(err) ?? 'Error al confirmar la venta')
+      if (handleCreditError(error)) return
+      toast.error(findApiErrorMessage(error) ?? 'Error al confirmar la venta')
     }
   }
 

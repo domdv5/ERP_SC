@@ -18,35 +18,13 @@ import {
 import { formatBogotaDate } from '@/lib/format'
 import { invalidateInventoryCases } from '@/lib/invalidation'
 import { cn } from '@/lib/utils'
-import type { InventoryCaseStatus } from '../types'
+import type { StatusFilter } from '../types'
 import { CaseStatusPill } from '../components/CaseStatusPill'
 import { DocumentLink } from '../components/DocumentLink'
 import { InventoryCasesTabs } from '../components/InventoryCasesTabs'
-import { OVERDUE_DAYS, formatSignedQuantity } from '../inventory-cases.constants'
+import { COLUMNS, OVERDUE_DAYS, STATUS_OPTIONS } from '../inventory-cases.constants'
+import { formatSignedQuantity } from '../inventory-cases.utils'
 import { useCaseWarehouses } from '../hooks/useCaseWarehouses'
-
-type StatusFilter = InventoryCaseStatus | 'all'
-
-const STATUS_OPTIONS: { value: StatusFilter; label: string }[] = [
-  { value: 'open', label: 'Abiertos' },
-  { value: 'closed', label: 'Cerrados' },
-  { value: 'all', label: 'Todos' },
-]
-
-const COLUMNS = [
-  'N° caso',
-  'Fecha ajuste',
-  'Código',
-  'Producto',
-  'Marca',
-  'Bodega',
-  'Stock sistema',
-  'Documento',
-  'Ajustó',
-  'Fecha cierre',
-  'Días abierto',
-  'Estado',
-]
 
 const FILTER_INPUT_CLASS =
   'input-hard text-sm border-ui-border-medium px-3 py-1.5 text-content max-w-full'
@@ -199,14 +177,14 @@ export default function InventoryCasesPage() {
 
             <select
               value={warehouseId}
-              onChange={(e) => setWarehouseId(e.target.value)}
+              onChange={(event) => setWarehouseId(event.target.value)}
               aria-label="Bodega"
               className={FILTER_INPUT_CLASS}
             >
               <option value="">Todas las bodegas</option>
-              {warehouses.map((w) => (
-                <option key={w.id} value={w.id}>
-                  {w.name}
+              {warehouses.map((warehouse) => (
+                <option key={warehouse.id} value={warehouse.id}>
+                  {warehouse.name}
                 </option>
               ))}
             </select>
@@ -253,12 +231,12 @@ export default function InventoryCasesPage() {
             <table className="w-full text-sm whitespace-nowrap">
               <thead>
                 <tr className="border-b border-ui-border">
-                  {COLUMNS.map((h) => (
+                  {COLUMNS.map((header) => (
                     <th
-                      key={h}
+                      key={header}
                       className="text-left text-xs font-semibold text-content-faint uppercase tracking-wider px-4 py-3"
                     >
-                      {h}
+                      {header}
                     </th>
                   ))}
                 </tr>

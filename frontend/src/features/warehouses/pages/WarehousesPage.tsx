@@ -14,21 +14,15 @@ import {
   updateBin,
 } from '../api'
 import { usePermission } from '@/hooks/usePermission'
-import { WarehouseForm } from '../components/WarehouseForm'
-import type { WarehouseFormValues } from '../components/WarehouseForm'
+import { WarehouseForm } from '../form/WarehouseForm'
+import type { WarehouseFormValues } from '../form/warehouse-form.schema'
 import { DetailPanel } from '../components/DetailPanel'
-import { ZoneForm } from '../components/ZoneForm'
-import type { ZoneFormValues } from '../components/ZoneForm'
-import { BinForm } from '../components/BinForm'
-import type { BinFormValues } from '../components/BinForm'
-import type { WarehouseListItem, Zone, Bin } from '../types'
-import type { Selection } from '../warehouse-tree.types'
+import { ZoneForm } from '../form/ZoneForm'
+import type { ZoneFormValues } from '../form/zone-form.schema'
+import { BinForm } from '../form/BinForm'
+import type { BinFormValues } from '../form/bin-form.schema'
+import type { WarehouseListItem, Selection, ZoneModalState, BinModalState } from '../types'
 import { getApiErrorMessage } from '@/lib/api-error'
-
-type ZoneModalState =
-  { mode: 'create'; warehouseId: string } | { mode: 'edit'; warehouseId: string; zone: Zone }
-
-type BinModalState = { mode: 'create'; zone: Zone } | { mode: 'edit'; zone: Zone; bin: Bin }
 
 export default function WarehousesPage() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -88,7 +82,6 @@ export default function WarehousesPage() {
   // Los bultos solo existen en bodegas físicas; en un almacén de venta no se ofrece ninguna acción de bulto.
   const binsEnabled = warehouseDetail?.type === 'warehouse'
 
-  // ── Navigation ────────────────────────────────────────────────────────────
   const handleSelect = useCallback(
     (next: Selection | null) => {
       setSearchParams((prev) => {
@@ -110,7 +103,6 @@ export default function WarehousesPage() {
     [setSearchParams],
   )
 
-  // ── Warehouse mutations ──────────────────────────────────────────────────
   const { mutate: create, isPending: isCreating } = useMutation({
     mutationFn: (payload: WarehouseFormValues) =>
       createWarehouse({ name: payload.name, type: payload.type }),
@@ -134,7 +126,6 @@ export default function WarehousesPage() {
     onError: () => toast.error('Error al actualizar la bodega'),
   })
 
-  // ── Zone mutations ───────────────────────────────────────────────────────
   const { mutate: createZoneMutate, isPending: isCreatingZone } = useMutation({
     mutationFn: ({ warehouseId, payload }: { warehouseId: string; payload: ZoneFormValues }) =>
       createZone(warehouseId, { name: payload.name }),
@@ -143,7 +134,7 @@ export default function WarehousesPage() {
       setZoneModal(null)
       toast.success('Zona creada en todas las bodegas')
     },
-    onError: (err) => toast.error(getApiErrorMessage(err, 'Error al crear la zona')),
+    onError: (error) => toast.error(getApiErrorMessage(error, 'Error al crear la zona')),
   })
 
   const { mutate: updateZoneMutate, isPending: isUpdatingZone } = useMutation({
@@ -161,10 +152,9 @@ export default function WarehousesPage() {
       setZoneModal(null)
       toast.success('Zona actualizada correctamente')
     },
-    onError: (err) => toast.error(getApiErrorMessage(err, 'Error al actualizar la zona')),
+    onError: (error) => toast.error(getApiErrorMessage(error, 'Error al actualizar la zona')),
   })
 
-  // ── Bin mutations ────────────────────────────────────────────────────────
   const { mutate: createBinMutate, isPending: isCreatingBin } = useMutation({
     mutationFn: ({
       warehouseId,
@@ -180,7 +170,7 @@ export default function WarehousesPage() {
       setBinModal(null)
       toast.success('Bulto creado correctamente')
     },
-    onError: (err) => toast.error(getApiErrorMessage(err, 'Error al crear el bulto')),
+    onError: (error) => toast.error(getApiErrorMessage(error, 'Error al crear el bulto')),
   })
 
   const { mutate: updateBinMutate, isPending: isUpdatingBin } = useMutation({
@@ -200,7 +190,7 @@ export default function WarehousesPage() {
       setBinModal(null)
       toast.success('Bulto actualizado correctamente')
     },
-    onError: (err) => toast.error(getApiErrorMessage(err, 'Error al actualizar el bulto')),
+    onError: (error) => toast.error(getApiErrorMessage(error, 'Error al actualizar el bulto')),
   })
 
   return (
@@ -236,7 +226,9 @@ export default function WarehousesPage() {
         canManage={canManage}
         binsEnabled={binsEnabled}
         onSelect={handleSelect}
-        onEditWarehouse={() => setEditing(items.find((w) => w.id === warehouseId) ?? null)}
+        onEditWarehouse={() =>
+          setEditing(items.find((warehouse) => warehouse.id === warehouseId) ?? null)
+        }
         onAddZone={() => warehouseId && setZoneModal({ mode: 'create', warehouseId })}
         onEditZone={(zone) => setZoneModal({ mode: 'edit', warehouseId: zone.warehouseId, zone })}
         onAddBin={(zone) => {

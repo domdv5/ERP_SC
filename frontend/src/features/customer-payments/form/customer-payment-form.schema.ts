@@ -1,11 +1,17 @@
 import { z } from 'zod'
 import { formatCOP } from '@/lib/format'
 import { findCreditOverflowIndex } from '@/lib/credit-application'
+import {
+  CREDITS_OVERFLOW_MESSAGE,
+  CUSTOMER_PAYMENT_DISCOUNT_REASONS,
+  CUSTOMER_PAYMENT_METHODS,
+  FULL_COVER_DISCOUNT_REASONS,
+} from '../customer-payments.constants'
 
 // El input con separador de miles (ThousandsInput) devuelve vacío como `undefined`; se trata
 // como 0 para que la validación siempre sume números.
 const moneyAmount = z.preprocess(
-  (v) => (v == null ? 0 : v),
+  (value) => (value == null ? 0 : value),
   z.number().min(0, 'El monto no puede ser negativo'),
 )
 
@@ -18,45 +24,12 @@ const receivableRowSchema = z.object({
   amount: moneyAmount,
 })
 
-export const CUSTOMER_PAYMENT_METHODS = ['efectivo_oficina', 'consignacion_oficina'] as const
-
 const paymentLineSchema = z.object({
   method: z.enum(CUSTOMER_PAYMENT_METHODS, { error: 'Selecciona una forma de pago' }),
   amount: moneyAmount,
   reference: z.string().optional(),
   bank: z.string().optional(),
 })
-
-export const CUSTOMER_PAYMENT_DISCOUNT_REASONS = [
-  'descuento_comercial',
-  'oferta',
-  'donacion',
-  'fidelizacion',
-  'mercancia_extraviada',
-  'castigo_cartera',
-  'promocion',
-] as const
-
-export type CustomerPaymentDiscountReason = (typeof CUSTOMER_PAYMENT_DISCOUNT_REASONS)[number]
-
-export const CUSTOMER_PAYMENT_DISCOUNT_REASON_LABELS: Record<
-  CustomerPaymentDiscountReason,
-  string
-> = {
-  descuento_comercial: 'Descuento Comercial',
-  oferta: 'Oferta',
-  donacion: 'Donación',
-  fidelizacion: 'Fidelización',
-  mercancia_extraviada: 'Mercancía Extraviada',
-  castigo_cartera: 'Castigo de Cartera',
-  promocion: 'Promoción',
-}
-
-// Únicos motivos que pueden saldar toda la deuda sin que entre dinero (mismo criterio que el backend).
-export const FULL_COVER_DISCOUNT_REASONS: readonly CustomerPaymentDiscountReason[] = [
-  'castigo_cartera',
-  'mercancia_extraviada',
-]
 
 // Saldo a favor disponible de la sucursal; amount 0 = no se usa en este recibo.
 const creditRowSchema = z.object({
@@ -82,13 +55,10 @@ const baseSchema = z.object({
 
 export type CustomerPaymentFormValues = z.infer<typeof baseSchema>
 
-export const CREDITS_OVERFLOW_MESSAGE =
-  'El saldo a favor es mayor que lo pendiente: aumenta el abono o desmárcalo'
-
 // Cuadre exacto (sin saldo a favor): se valida junto, igual que hace el backend en una sola
 // transacción — si algo no cuadra acá, tampoco va a cuadrar allá.
 export const customerPaymentFormSchema = baseSchema.superRefine((data, ctx) => {
-  const selectedReceivables = data.receivables.filter((r) => r.selected)
+  const selectedReceivables = data.receivables.filter((receivable) => receivable.selected)
 
   if (selectedReceivables.length === 0) {
     ctx.addIssue({
@@ -98,46 +68,52 @@ export const customerPaymentFormSchema = baseSchema.superRefine((data, ctx) => {
     })
   }
 
-  data.receivables.forEach((r, index) => {
-    if (!r.selected) return
-    if (r.amount <= 0) {
+  data.receivables.forEach((receivable, index) => {
+    if (!receivable.selected) return
+    if (receivable.amount <= 0) {
       ctx.addIssue({
         code: 'custom',
         message: 'El abono debe ser mayor que 0',
         path: ['receivables', index, 'amount'],
       })
-    } else if (r.amount > r.balance) {
+    } else if (receivable.amount > receivable.balance) {
       ctx.addIssue({
         code: 'custom',
-        message: `No puede superar el saldo (${formatCOP(r.balance)})`,
+        message: `No puede superar el saldo (${formatCOP(receivable.balance)})`,
         path: ['receivables', index, 'amount'],
       })
-    } else if (data.hasDiscount && Math.round(r.amount) !== Math.round(r.balance)) {
+    } else if (
+      data.hasDiscount &&
+      Math.round(receivable.amount) !== Math.round(receivable.balance)
+    ) {
       // El descuento solo se da sobre el total: no existe descuento en abonos parciales.
       ctx.addIssue({
         code: 'custom',
-        message: `El descuento solo aplica si se paga la factura completa. Abono requerido: ${formatCOP(r.balance)}`,
+        message: `El descuento solo aplica si se paga la factura completa. Abono requerido: ${formatCOP(receivable.balance)}`,
         path: ['receivables', index, 'amount'],
       })
     }
   })
 
-  const totalAbonos = selectedReceivables.reduce((sum, r) => sum + r.amount, 0)
-  const totalPayments = data.payments.reduce((sum, p) => sum + p.amount, 0)
+  const totalAbonos = selectedReceivables.reduce(
+    (sum, selectedReceivable) => sum + selectedReceivable.amount,
+    0,
+  )
+  const totalPayments = data.payments.reduce((sum, payment) => sum + payment.amount, 0)
   const discount = data.hasDiscount ? data.discountAmount : 0
 
-  data.credits.forEach((e, index) => {
-    if (e.amount > 0 && Math.round(e.amount * 100) !== Math.round(e.balance * 100)) {
+  data.credits.forEach((credit, index) => {
+    if (credit.amount > 0 && Math.round(credit.amount * 100) !== Math.round(credit.balance * 100)) {
       ctx.addIssue({
         code: 'custom',
-        message: `El saldo a favor se usa completo o no se usa. Saldo disponible: ${formatCOP(e.balance)}`,
+        message: `El saldo a favor se usa completo o no se usa. Saldo disponible: ${formatCOP(credit.balance)}`,
         path: ['credits', index, 'amount'],
       })
     }
   })
-  const totalCredits = data.credits.reduce((sum, e) => sum + e.amount, 0)
+  const totalCredits = data.credits.reduce((sum, credit) => sum + credit.amount, 0)
   const overflowIndex = findCreditOverflowIndex(
-    data.credits.map((e) => e.amount),
+    data.credits.map((credit) => credit.amount),
     totalAbonos - discount,
   )
   if (overflowIndex >= 0) {

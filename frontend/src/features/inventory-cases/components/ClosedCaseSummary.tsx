@@ -6,7 +6,7 @@ import { invalidateInventoryCases } from '@/lib/invalidation'
 import { formatBogotaDate } from '@/lib/format'
 import { usePermission } from '@/hooks/usePermission'
 import type { InventoryCaseDetail } from '../types'
-import { getCauseLabel } from '../inventory-cases.constants'
+import { getCauseLabel } from '../inventory-cases.utils'
 import { CaseStatusPill } from './CaseStatusPill'
 import { DocumentLink } from './DocumentLink'
 import { getApiErrorMessage } from '@/lib/api-error'
@@ -21,8 +21,8 @@ export function ClosedCaseSummary({ inventoryCase }: { inventoryCase: InventoryC
       invalidateInventoryCases(queryClient)
       toast.success('Caso reabierto')
     },
-    onError: (err: unknown) => {
-      toast.error(getApiErrorMessage(err, 'Error al reabrir el caso'))
+    onError: (error: unknown) => {
+      toast.error(getApiErrorMessage(error, 'Error al reabrir el caso'))
     },
   })
 

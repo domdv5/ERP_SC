@@ -67,7 +67,9 @@ export function ReportFilters({
               type="date"
               value={range.from}
               max={range.to || undefined}
-              onChange={(e) => onRangeChange({ ...range, preset: 'custom', from: e.target.value })}
+              onChange={(event) =>
+                onRangeChange({ ...range, preset: 'custom', from: event.target.value })
+              }
               className={DATE_INPUT_CLASS}
             />
           </label>
@@ -77,7 +79,9 @@ export function ReportFilters({
               type="date"
               value={range.to}
               min={range.from || undefined}
-              onChange={(e) => onRangeChange({ ...range, preset: 'custom', to: e.target.value })}
+              onChange={(event) =>
+                onRangeChange({ ...range, preset: 'custom', to: event.target.value })
+              }
               className={DATE_INPUT_CLASS}
             />
           </label>
@@ -89,13 +93,13 @@ export function ReportFilters({
             Bodega (rotación)
             <select
               value={warehouseId ?? ''}
-              onChange={(e) => onWarehouseChange(e.target.value || null)}
+              onChange={(event) => onWarehouseChange(event.target.value || null)}
               className={DATE_INPUT_CLASS}
             >
               <option value="">Todas las bodegas</option>
-              {warehouses.map((w) => (
-                <option key={w.warehouseId} value={w.warehouseId}>
-                  {w.name}
+              {warehouses.map((warehouse) => (
+                <option key={warehouse.warehouseId} value={warehouse.warehouseId}>
+                  {warehouse.name}
                 </option>
               ))}
             </select>

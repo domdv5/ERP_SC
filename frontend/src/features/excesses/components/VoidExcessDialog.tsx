@@ -1,9 +1,8 @@
 import { useState } from 'react'
 import { AlertTriangle, Loader2 } from 'lucide-react'
 import type { ExcessVoidReason, VoidExcessBody } from '@contracts/excesses'
-import { canConfirmVoid, MAX_VOID_REASON_LENGTH, VOID_REASON_LABELS } from '../excess.rules'
-
-const REASON_OPTIONS = Object.entries(VOID_REASON_LABELS) as [ExcessVoidReason, string][]
+import { canConfirmVoid } from '../excesses.rules'
+import { MAX_VOID_REASON_LENGTH, VOID_REASON_OPTIONS } from '../excesses.constants'
 
 interface VoidExcessDialogProps {
   excessLabel: string
@@ -47,12 +46,12 @@ export function VoidExcessDialog({
             <select
               id="void-excess-reason"
               value={reason}
-              onChange={(e) => setReason(e.target.value as ExcessVoidReason | '')}
+              onChange={(event) => setReason(event.target.value as ExcessVoidReason | '')}
               disabled={isPending}
               className="input-hard w-full px-3 py-2 text-sm text-content border-ui-border-medium"
             >
               <option value="">Elige un motivo</option>
-              {REASON_OPTIONS.map(([value, label]) => (
+              {VOID_REASON_OPTIONS.map(([value, label]) => (
                 <option key={value} value={value}>
                   {label}
                 </option>
@@ -63,7 +62,7 @@ export function VoidExcessDialog({
                 <textarea
                   aria-label="Escribe el motivo"
                   value={reasonOther}
-                  onChange={(e) => setReasonOther(e.target.value)}
+                  onChange={(event) => setReasonOther(event.target.value)}
                   maxLength={MAX_VOID_REASON_LENGTH}
                   rows={3}
                   disabled={isPending}

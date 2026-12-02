@@ -9,8 +9,8 @@ import type {
 import { toast } from 'sonner'
 import type { FormValues } from '../../document-form/document-form.schema'
 import { BarcodeScanInput } from '../../components/BarcodeScanInput'
-import { POSCartLine } from '../../components/POSCartLine'
-import { findRowIndexToPick } from '../../components/row-grouping.rules'
+import { POSCartLine } from './POSCartLine'
+import { findRowIndexToPick } from '../../row-grouping.rules'
 import type { DocumentType } from '../../types'
 import type { ProductListItem } from '@/features/products'
 
@@ -42,7 +42,6 @@ export function SaleCart({
   const queryClient = useQueryClient()
   const { control, register, watch, setValue, getValues } = form
 
-  // ── producto elegido a mano en una fila vacía (alternativa al escaneo) ────
   function handleRowProductSelect(index: number, product: ProductListItem) {
     // Deja el producto ya conocido en la caché de búsqueda por código, para no volver a pedir
     // al servidor el precio mínimo y el disponible de esta misma fila.

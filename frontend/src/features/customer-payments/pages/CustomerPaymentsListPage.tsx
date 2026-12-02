@@ -115,7 +115,7 @@ export default function CustomerPaymentsListPage() {
     clientId && !debouncedClientSearch
       ? [
           { id: clientId, label: clientSelectedName },
-          ...clientOptions.filter((o) => o.id !== clientId),
+          ...clientOptions.filter((clientOption) => clientOption.id !== clientId),
         ]
       : clientOptions
 
@@ -183,7 +183,7 @@ export default function CustomerPaymentsListPage() {
             {clientId && (clientBranches.length > 0 || branchId) && (
               <select
                 value={branchId}
-                onChange={(e) => setBranchId(e.target.value)}
+                onChange={(event) => setBranchId(event.target.value)}
                 className="input-hard text-sm px-3 py-1.5 w-full sm:w-auto"
               >
                 <option value="">Todas las sucursales</option>
@@ -237,12 +237,12 @@ export default function CustomerPaymentsListPage() {
                     'Saldo a favor',
                     'Descuento',
                     'Estado',
-                  ].map((h) => (
+                  ].map((label) => (
                     <th
-                      key={h}
+                      key={label}
                       className="text-left text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3"
                     >
-                      {h}
+                      {label}
                     </th>
                   ))}
                 </tr>

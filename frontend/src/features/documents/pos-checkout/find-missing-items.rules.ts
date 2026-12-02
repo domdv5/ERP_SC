@@ -1,5 +1,8 @@
-import { CREDITS_OVER_TOTAL_MESSAGE } from './hooks/useAppliedCredits'
-import { arePaymentsValid, CREDIT_FULL_SALE_MESSAGE, type PaymentLine } from './checkout.rules'
+import { CREDITS_OVER_TOTAL_MESSAGE } from './pos-checkout.constants'
+import type { PaymentLine } from './types'
+
+import { arePaymentsValid } from './checkout.rules'
+import { CREDIT_FULL_SALE_MESSAGE } from './pos-checkout.constants'
 
 interface FindMissingItemsInput {
   thirdPartyId: string

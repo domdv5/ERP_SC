@@ -1,7 +1,7 @@
 import { ArrowRightLeft, Loader2 } from 'lucide-react'
 import { docNumber } from '@/lib/format'
 import type { DocumentDetail } from '../../types'
-import { sourceTypeLabel } from '../hooks/useSaleDraft'
+import { sourceTypeLabel } from '../pos-checkout.utils'
 
 interface PendingConversionNoticeProps {
   document: DocumentDetail

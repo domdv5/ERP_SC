@@ -1,7 +1,7 @@
-import type { InventoryCaseCause, InventoryCaseMovement } from './types'
+import type { InventoryCaseCause, InventoryCaseStatus, StatusFilter } from './types'
 
 // Record exige listar todas las causas del contrato: si el backend agrega una, no compila hasta sumarla aquí.
-const CAUSE_LABELS: Record<InventoryCaseCause, string> = {
+export const CAUSE_LABELS: Record<InventoryCaseCause, string> = {
   venta_otro_producto: 'Venta facturada con otro producto',
   traslado_mal_registrado: 'Traslado no registrado o mal registrado',
   compra_mal_digitada: 'Compra mal digitada',
@@ -28,12 +28,10 @@ export const CLOSABLE_CAUSE_OPTIONS = CLOSABLE_CAUSES.map((value) => ({
   label: CAUSE_LABELS[value],
 }))
 
-export const getCauseLabel = (cause: InventoryCaseCause) => CAUSE_LABELS[cause]
-
 export const JUSTIFICATION_MAX_LENGTH = 1000
 export const OVERDUE_DAYS = 7
 
-const MOVEMENT_LABELS: Record<string, string> = {
+export const MOVEMENT_LABELS: Record<string, string> = {
   purchase: 'Compra',
   sale: 'Venta',
   return: 'Devolución',
@@ -43,18 +41,34 @@ const MOVEMENT_LABELS: Record<string, string> = {
   production: 'Producción',
 }
 
-// El traslado se parte en entrada/salida según el signo de la cantidad.
-export function getMovementLabel(
-  movement: Pick<InventoryCaseMovement, 'movementType' | 'quantity'>,
-) {
-  if (movement.movementType === 'transfer') {
-    return movement.quantity >= 0 ? 'Traslado entrada' : 'Traslado salida'
-  }
-  return MOVEMENT_LABELS[movement.movementType] ?? movement.movementType
+export const STATUS_PILL: Record<InventoryCaseStatus, { label: string; className: string }> = {
+  open: {
+    label: 'Abierto',
+    className: 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400',
+  },
+  closed: {
+    label: 'Cerrado',
+    className: 'bg-green-100 text-green-700 dark:bg-green-500/20 dark:text-green-400',
+  },
 }
 
-export function formatSignedQuantity(quantity: number) {
-  if (quantity > 0) return `+${quantity}`
-  if (quantity < 0) return `−${Math.abs(quantity)}`
-  return '0'
-}
+export const STATUS_OPTIONS: { value: StatusFilter; label: string }[] = [
+  { value: 'open', label: 'Abiertos' },
+  { value: 'closed', label: 'Cerrados' },
+  { value: 'all', label: 'Todos' },
+]
+
+export const COLUMNS = [
+  'N° caso',
+  'Fecha ajuste',
+  'Código',
+  'Producto',
+  'Marca',
+  'Bodega',
+  'Stock sistema',
+  'Documento',
+  'Ajustó',
+  'Fecha cierre',
+  'Días abierto',
+  'Estado',
+]

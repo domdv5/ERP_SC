@@ -3,31 +3,14 @@ import { BackLink } from '@/components/shared'
 import { useMatch, useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { ChevronRight, PiggyBank } from 'lucide-react'
-import type {
-  CreditDetailItem,
-  CreditThirdPartyHeader,
-  CustomerCreditDetailItem,
-} from '@contracts/credits'
-
 import { getCustomerCredits, getSupplierCredits } from '../api'
 import { ErrorState } from '@/components/shared'
 import { cn } from '@/lib/utils'
 import { formatCOP, docNumber, formatDateOnly, formatBogotaDate } from '@/lib/format'
 import { CREDIT_STATUS_BADGE } from '@/lib/credit-status'
 import { USABLE_IN_LABEL } from '../credits.constants'
-
-type CreditRow = CreditDetailItem &
-  Partial<Pick<CustomerCreditDetailItem, 'usableIn' | 'branchName'>>
-
-interface CreditsDetailData {
-  header: CreditThirdPartyHeader
-  credits: CreditRow[]
-}
-
-const originLabel = ({ origin }: CreditRow) =>
-  origin.kind === 'excedente' || !origin.documentType || !origin.documentNumber
-    ? 'Excedente'
-    : docNumber(origin.documentType, origin.documentNumber)
+import { originLabel } from '../credits.utils'
+import type { CreditsDetailData } from '../types'
 
 export default function CreditsDetailPage() {
   const { id } = useParams<{ id: string }>()
@@ -64,8 +47,8 @@ export default function CreditsDetailPage() {
         <div className="w-48 h-5 rounded-lg bg-surface-hover animate-pulse" />
         <div className="card-hard p-4 sm:p-6 h-24 animate-pulse" />
         <div className="card-hard p-4 sm:p-6 space-y-3">
-          {[...Array(4)].map((_, i) => (
-            <div key={i} className="h-10 rounded-lg bg-surface-hover animate-pulse" />
+          {[...Array(4)].map((_, index) => (
+            <div key={index} className="h-10 rounded-lg bg-surface-hover animate-pulse" />
           ))}
         </div>
       </div>
@@ -84,7 +67,7 @@ export default function CreditsDetailPage() {
   }
 
   const { header } = data
-  const credits = [...data.credits].sort((a, b) => b.date.localeCompare(a.date))
+  const credits = [...data.credits].sort((first, second) => second.date.localeCompare(first.date))
   const columns = [
     'Origen',
     'Fecha',
@@ -135,12 +118,12 @@ export default function CreditsDetailPage() {
               <thead>
                 <tr className="border-b border-ui-border">
                   <th className="w-10" />
-                  {columns.map((h) => (
+                  {columns.map((column) => (
                     <th
-                      key={h}
+                      key={column}
                       className="text-left text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3"
                     >
-                      {h}
+                      {column}
                     </th>
                   ))}
                 </tr>
@@ -161,8 +144,8 @@ export default function CreditsDetailPage() {
                         <td className="pl-5 py-3.5">
                           <button
                             type="button"
-                            onClick={(e) => {
-                              e.stopPropagation()
+                            onClick={(event) => {
+                              event.stopPropagation()
                               toggle(credit.id)
                             }}
                             aria-expanded={isOpen}
@@ -213,21 +196,24 @@ export default function CreditsDetailPage() {
                               <p className="text-sm text-content-muted">Sin usos</p>
                             ) : (
                               <ul className="space-y-1.5">
-                                {credit.applications.map((app) => (
+                                {credit.applications.map((application) => (
                                   <li
-                                    key={app.id}
+                                    key={application.id}
                                     className="flex flex-wrap items-center gap-x-6 gap-y-1 text-sm"
                                   >
                                     <span className="font-mono text-xs font-medium text-content min-w-28">
-                                      {app.documentType && app.documentNumber
-                                        ? docNumber(app.documentType, app.documentNumber)
+                                      {application.documentType && application.documentNumber
+                                        ? docNumber(
+                                            application.documentType,
+                                            application.documentNumber,
+                                          )
                                         : 'Pago anterior'}
                                     </span>
                                     <span className="text-content-secondary tabular-nums">
-                                      {formatCOP(Number(app.amount))}
+                                      {formatCOP(Number(application.amount))}
                                     </span>
                                     <span className="text-content-muted text-xs">
-                                      {formatBogotaDate(app.date)}
+                                      {formatBogotaDate(application.date)}
                                     </span>
                                   </li>
                                 ))}

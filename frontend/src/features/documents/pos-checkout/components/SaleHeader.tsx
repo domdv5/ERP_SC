@@ -1,7 +1,7 @@
 import { ArrowLeft, ArrowRightLeft } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { docNumber } from '@/lib/format'
-import { DOC_TYPE_ACCENT } from '../../document.constants'
+import { DOC_TYPE_ACCENT } from '../../documents.constants'
 import type { DocumentSourceRef, DocumentType } from '../../types'
 
 interface SaleHeaderProps {

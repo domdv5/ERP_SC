@@ -21,11 +21,13 @@ import { getApiErrorMessage } from '@/lib/api-error'
 import { invalidateAfterCustomerPaymentVoid } from '@/lib/invalidation'
 import { formatCOP, docNumber, formatDateOnly, formatDateTimeBogota } from '@/lib/format'
 import { TREASURY_PAYMENT_METHOD_LABELS } from '@/lib/treasury'
-import { CUSTOMER_PAYMENT_VOID_REASON_LABELS } from '../types'
+import {
+  CUSTOMER_PAYMENT_VOID_REASON_LABELS,
+  CUSTOMER_PAYMENT_DISCOUNT_REASON_LABELS,
+} from '../customer-payments.constants'
 import type { CustomerPaymentVoidReason } from '../types'
 import { VoidCustomerPaymentDialog } from '../components/VoidCustomerPaymentDialog'
-import { CUSTOMER_PAYMENT_DISCOUNT_REASON_LABELS } from '../form/customer-payment-form.schema'
-import { calculateAllocationCash, sumAmounts } from '../form/customer-payment-totals.rules'
+import { calculateAllocationCash, sumAmounts } from '../form/customer-payment-form.rules'
 
 export default function CustomerPaymentDetailPage() {
   const { id } = useParams<{ id: string }>()
@@ -54,9 +56,9 @@ export default function CustomerPaymentDetailPage() {
       setVoidOpen(false)
       toast.success('Recibo de caja anulado')
     },
-    onError: (err: unknown) => {
+    onError: (error: unknown) => {
       queryClient.invalidateQueries({ queryKey: ['customer-payments'] })
-      toast.error(getApiErrorMessage(err, 'Error al anular el recibo de caja'))
+      toast.error(getApiErrorMessage(error, 'Error al anular el recibo de caja'))
     },
   })
 
@@ -67,7 +69,6 @@ export default function CustomerPaymentDetailPage() {
         CUSTOMER_PAYMENT_VOID_REASON_LABELS[customerPayment.voidReason]
     : null
 
-  // ── loading / error states ────────────────────────────────────────────────
   if (isLoading) {
     return (
       <div className="space-y-6">
@@ -76,17 +77,17 @@ export default function CustomerPaymentDetailPage() {
           <div className="w-48 h-7 rounded-lg bg-surface-hover animate-pulse" />
         </div>
         <div className="bg-surface rounded-2xl border border-ui-border p-4 sm:p-6 space-y-4">
-          {[...Array(4)].map((_, i) => (
+          {[...Array(4)].map((_, index) => (
             <div
-              key={i}
+              key={index}
               className="h-6 rounded-lg bg-surface-hover animate-pulse"
-              style={{ width: `${60 + i * 10}%` }}
+              style={{ width: `${60 + index * 10}%` }}
             />
           ))}
         </div>
         <div className="bg-surface rounded-2xl border border-ui-border p-4 sm:p-6 space-y-3">
-          {[...Array(4)].map((_, i) => (
-            <div key={i} className="h-10 rounded-lg bg-surface-hover animate-pulse" />
+          {[...Array(4)].map((_, index) => (
+            <div key={index} className="h-10 rounded-lg bg-surface-hover animate-pulse" />
           ))}
         </div>
       </div>
@@ -226,12 +227,12 @@ export default function CustomerPaymentDetailPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-ui-border">
-                  {['Método', 'Monto', 'Referencia', 'Banco'].map((h) => (
+                  {['Método', 'Monto', 'Referencia', 'Banco'].map((label) => (
                     <th
-                      key={h}
+                      key={label}
                       className="text-left text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3"
                     >
-                      {h}
+                      {label}
                     </th>
                   ))}
                 </tr>
@@ -289,12 +290,12 @@ export default function CustomerPaymentDetailPage() {
                   'Dinero recibido',
                   'Saldo a favor',
                   ...(hasDiscount ? ['Descuento'] : []),
-                ].map((h) => (
+                ].map((label) => (
                   <th
-                    key={h}
+                    key={label}
                     className="text-left text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3"
                   >
-                    {h}
+                    {label}
                   </th>
                 ))}
               </tr>
@@ -354,12 +355,12 @@ export default function CustomerPaymentDetailPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-ui-border">
-                  {['Origen', 'Aplicado a', 'Monto aplicado'].map((h) => (
+                  {['Origen', 'Aplicado a', 'Monto aplicado'].map((label) => (
                     <th
-                      key={h}
+                      key={label}
                       className="text-left text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3"
                     >
-                      {h}
+                      {label}
                     </th>
                   ))}
                 </tr>

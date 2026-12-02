@@ -1,5 +1,5 @@
-// Tarifa de IVA de la facturación oficial (CMO/POSO); el backend aplica el mismo 19%.
-export const OFFICIAL_TAX_PERCENT = 19
+import { OFFICIAL_TAX_PERCENT } from './documents.constants'
+import type { OfficialLine, OfficialTotals } from './types'
 
 // IVA de una línea: round(subtotal × 19%) a 2 decimales, mismo redondeo que el backend.
 export const computeOfficialLineTax = (subtotal: number) =>
@@ -18,17 +18,6 @@ export function splitOfficialPrice(quantity: number, unitPriceWithTax: number) {
     taxAmount: (lineTotalCents - subtotalCents) / 100,
     total: lineTotalCents / 100,
   }
-}
-
-export interface OfficialLine {
-  quantity: number
-  unitValue: number
-}
-
-export interface OfficialTotals {
-  subtotal: number
-  taxTotal: number
-  total: number
 }
 
 // Totales de documento: el IVA se redondea por línea y luego se suma, nunca sobre el subtotal global.

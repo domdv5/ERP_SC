@@ -1,5 +1,7 @@
 import { useState } from 'react'
-import { calculatePaymentDifference, type PaymentLine } from '../checkout.rules'
+import type { PaymentLine } from '../types'
+
+import { calculatePaymentDifference } from '../checkout.rules'
 
 export function usePaymentLines(totalToPay: number) {
   const [paymentRows, setPaymentRows] = useState<PaymentLine[]>([{ method: '', amount: undefined }])
@@ -13,7 +15,9 @@ export function usePaymentLines(totalToPay: number) {
   const paymentDifference = calculatePaymentDifference(paymentLines, totalToPay)
 
   function updatePaymentRow(index: number, patch: Partial<PaymentLine>) {
-    setPaymentRows(paymentLines.map((row, i) => (i === index ? { ...row, ...patch } : row)))
+    setPaymentRows(
+      paymentLines.map((row, rowIndex) => (rowIndex === index ? { ...row, ...patch } : row)),
+    )
   }
 
   function changePaymentAmount(index: number, amount: number | undefined) {
@@ -30,7 +34,7 @@ export function usePaymentLines(totalToPay: number) {
 
   function removePaymentRow(index: number) {
     setIsAmountEdited(true)
-    setPaymentRows(paymentLines.filter((_, i) => i !== index))
+    setPaymentRows(paymentLines.filter((_, rowIndex) => rowIndex !== index))
   }
 
   // Quita las líneas de crédito (cambió a M2 o se quitó el cliente).

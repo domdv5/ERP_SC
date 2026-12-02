@@ -1,29 +1,23 @@
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { z } from 'zod'
 import { useMutation } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Eye, EyeOff } from 'lucide-react'
 import { login } from '../api'
+import { loginFormSchema } from '../form/login-form.schema'
+import type { LoginFormValues } from '../form/login-form.schema'
 import { useAuthStore } from '@/stores/auth.store'
 import { useThemeStore } from '@/stores/theme.store'
 import { findApiErrorMessage } from '@/lib/api-error'
 import { findHomePath } from '@/config/navigation'
 
-const schema = z.object({
-  username: z.string().min(1, 'El usuario es requerido'),
-  password: z.string().min(1, 'La contraseña es requerida'),
-})
-
-type LoginForm = z.infer<typeof schema>
-
 export default function LoginPage() {
   const navigate = useNavigate()
-  const setAuth = useAuthStore((s) => s.setAuth)
+  const setAuth = useAuthStore((state) => state.setAuth)
   const [showPassword, setShowPassword] = useState(false)
-  const theme = useThemeStore((s) => s.theme)
+  const theme = useThemeStore((state) => state.theme)
 
   // El login vive fuera de AppLayout, que es quien aplica el tema al resto de la app
   useEffect(() => {
@@ -34,28 +28,28 @@ export default function LoginPage() {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<LoginForm>({
-    resolver: zodResolver(schema),
+  } = useForm<LoginFormValues>({
+    resolver: zodResolver(loginFormSchema),
   })
 
   const { mutate, isPending } = useMutation({
-    mutationFn: (data: LoginForm) => login(data.username, data.password),
+    mutationFn: (data: LoginFormValues) => login(data.username, data.password),
     onSuccess: ({ user, token }) => {
       setAuth(user, token)
       toast.success(`Bienvenido, ${user.name}`)
       navigate(findHomePath(user.permissions))
     },
-    onError: (err: unknown) => {
-      const status = (err as { response?: { status?: number } })?.response?.status
-      const msg = findApiErrorMessage(err)
+    onError: (error: unknown) => {
+      const status = (error as { response?: { status?: number } })?.response?.status
+      const message = findApiErrorMessage(error)
       // 429: demasiados intentos (no es contraseña mala). Un 401 con otro texto es el usuario desactivado.
       const isBlocked = status === 429
-      const isDeactivated = status === 401 && msg && msg !== 'Credenciales inválidas'
+      const isDeactivated = status === 401 && message && message !== 'Credenciales inválidas'
       toast.error(
         isBlocked
-          ? (msg ?? 'Demasiados intentos. Espera un momento e intenta de nuevo.')
+          ? (message ?? 'Demasiados intentos. Espera un momento e intenta de nuevo.')
           : isDeactivated
-            ? msg
+            ? message
             : 'Usuario o contraseña incorrectos',
       )
     },
@@ -104,7 +98,7 @@ export default function LoginPage() {
               </p>
             </div>
 
-            <form onSubmit={handleSubmit((d) => mutate(d))} className="space-y-5">
+            <form onSubmit={handleSubmit((data) => mutate(data))} className="space-y-5">
               <div>
                 <label className="block text-content-secondary text-sm font-medium mb-1.5">
                   Usuario
@@ -133,7 +127,7 @@ export default function LoginPage() {
                   />
                   <button
                     type="button"
-                    onClick={() => setShowPassword((v) => !v)}
+                    onClick={() => setShowPassword((visible) => !visible)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-content-faint hover:text-content transition-colors"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}

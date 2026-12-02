@@ -4,13 +4,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { useDebounce } from 'use-debounce'
 import { toast } from 'sonner'
 import { Coins } from 'lucide-react'
-import type {
-  ExcessItem,
-  ExcessPartyType,
-  ExcessStatus,
-  ExcessUsage,
-  VoidExcessBody,
-} from '@contracts/excesses'
+import type { ExcessItem, ExcessPartyType, VoidExcessBody } from '@contracts/excesses'
 
 import { getExcesses, voidExcess } from '../api'
 import {
@@ -28,41 +22,11 @@ import { cn } from '@/lib/utils'
 import { invalidateAfterExcessChange } from '@/lib/invalidation'
 import { docNumber, formatCOP, formatDateOnly } from '@/lib/format'
 import { CREDIT_STATUS_BADGE } from '@/lib/credit-status'
-import { RegisterExcessPanel } from '../components/RegisterExcessPanel'
+import { RegisterExcessPanel } from '../form/RegisterExcessPanel'
 import { VoidExcessDialog } from '../components/VoidExcessDialog'
-import { VOID_REASON_LABELS } from '../excess.rules'
-
-type StatusFilter = ExcessStatus | ''
-
-const STATUS_FILTER_OPTIONS: { value: StatusFilter; label: string }[] = [
-  { value: '', label: 'Todos los estados' },
-  { value: 'available', label: 'Disponible' },
-  { value: 'partial', label: 'Usado en parte' },
-  { value: 'used', label: 'Usado' },
-  { value: 'voided', label: 'Anulado' },
-]
-
-const COLUMN_HEADERS = [
-  'Número',
-  'Fecha',
-  'Cliente',
-  'Sucursal',
-  'Valor',
-  'Estado',
-  'Usado en / motivo',
-]
-
-function getUsageLink(usage: ExcessUsage) {
-  return usage.documentType === 'RC'
-    ? `/customer-payments/${usage.id}`
-    : `/supplier-payments/${usage.id}`
-}
-
-function getVoidLabel(excess: ExcessItem) {
-  if (!excess.voidReason) return '—'
-  if (excess.voidReason === 'otro') return excess.voidReasonOther ?? VOID_REASON_LABELS.otro
-  return VOID_REASON_LABELS[excess.voidReason]
-}
+import { COLUMN_HEADERS, STATUS_FILTER_OPTIONS } from '../excesses.constants'
+import { getUsageLink, getVoidLabel } from '../excesses.utils'
+import type { StatusFilter } from '../types'
 
 export default function ExcessesPage() {
   const queryClient = useQueryClient()
@@ -113,8 +77,8 @@ export default function ExcessesPage() {
       invalidateAfterExcessChange(queryClient)
       toast.success('Excedente anulado correctamente')
       setVoiding(null)
-    } catch (err) {
-      toast.error(getApiErrorMessage(err, 'Error al anular el excedente'))
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, 'Error al anular el excedente'))
     }
   }
 
@@ -159,7 +123,7 @@ export default function ExcessesPage() {
               <select
                 aria-label="Estado"
                 value={status}
-                onChange={(e) => setStatus(e.target.value as StatusFilter)}
+                onChange={(event) => setStatus(event.target.value as StatusFilter)}
                 className="input-hard text-sm px-3 py-1.5 w-full sm:w-auto"
               >
                 {STATUS_FILTER_OPTIONS.map((option) => (

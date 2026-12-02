@@ -37,12 +37,12 @@ export function PartyFields({
   setSourceRef,
 }: PartyFieldsProps) {
   const {
-    tpSearch,
-    setTpSearch,
-    setTpSelectedName,
-    isLoadingTp,
-    tpDisplayOptions,
-    currentTpId,
+    thirdPartySearch,
+    setThirdPartySearch,
+    setThirdPartySelectedName,
+    isLoadingThirdParties,
+    thirdPartyDisplayOptions,
+    currentThirdPartyId,
     findThirdParty,
     customerBranches,
     isLoadingBranches,
@@ -77,12 +77,14 @@ export function PartyFields({
                 value={field.value ?? ''}
                 onChange={(selectedId, option) => {
                   field.onChange(selectedId)
-                  setTpSelectedName(option.label)
+                  setThirdPartySelectedName(option.label)
                   setValue('customerBranchId', undefined)
 
-                  const tp = findThirdParty(selectedId)
-                  setSelectedSupplierBrandIds(tp?.supplier?.brands.map((b) => b.id) ?? [])
-                  setSelectedSupplierDiscountNotes(tp?.supplier?.discountNotes ?? undefined)
+                  const thirdParty = findThirdParty(selectedId)
+                  setSelectedSupplierBrandIds(
+                    thirdParty?.supplier?.brands.map((brand) => brand.id) ?? [],
+                  )
+                  setSelectedSupplierDiscountNotes(thirdParty?.supplier?.discountNotes ?? undefined)
 
                   // El backend exige mismo proveedor entre la CMO y su CM origen: cambiar de proveedor suelta el vínculo.
                   if (docType === 'CMO' && getValues('sourceDocumentId')) {
@@ -95,13 +97,13 @@ export function PartyFields({
                     replace([])
                   }
                 }}
-                options={tpDisplayOptions}
-                isLoading={isLoadingTp}
+                options={thirdPartyDisplayOptions}
+                isLoading={isLoadingThirdParties}
                 placeholder={
                   needsCustomer ? 'Selecciona un cliente...' : 'Selecciona un proveedor...'
                 }
-                searchValue={tpSearch}
-                onSearchChange={setTpSearch}
+                searchValue={thirdPartySearch}
+                onSearchChange={setThirdPartySearch}
               />
             )}
           />
@@ -119,7 +121,7 @@ export function PartyFields({
         </div>
       )}
 
-      {needsCustomer && currentTpId && (
+      {needsCustomer && currentThirdPartyId && (
         <Controller
           name="customerBranchId"
           control={control}

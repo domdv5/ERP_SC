@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
-import { getAvailableCustomerCredits } from '../../api'
-import { canUseCredit, suggestCreditAmounts } from '@/lib/credit-application'
-import { toNumericCredits, type SelectedCredit } from '../checkout.rules'
+import type { SelectedCredit } from '../types'
 
-export const CREDITS_OVER_TOTAL_MESSAGE =
-  'El saldo a favor es mayor que lo pendiente: aumenta el abono o desmárcalo'
+import { useQuery } from '@tanstack/react-query'
+
+import { getAvailableCustomerCredits } from '../../api'
+
+import { canUseCredit, suggestCreditAmounts } from '@/lib/credit-application'
+
+import { toNumericCredits } from '../checkout.rules'
 
 interface UseAppliedCreditsArgs {
   thirdPartyId: string
@@ -47,23 +49,23 @@ export function useAppliedCredits({
     setCreditAmounts((prev) => {
       const touched = creditsTouchedRef.current
       const manual = availableCredits
-        .filter((c) => touched.has(c.id) && (prev[c.id] ?? 0) > 0)
-        .map((c) => ({ id: c.id, amount: c.balance }))
-      const manualSum = manual.reduce((sum, c) => sum + c.amount, 0)
+        .filter((credit) => touched.has(credit.id) && (prev[credit.id] ?? 0) > 0)
+        .map((credit) => ({ id: credit.id, amount: credit.balance }))
+      const manualSum = manual.reduce((sum, credit) => sum + credit.amount, 0)
       const proposal = suggestCreditAmounts(
-        availableCredits.filter((c) => !touched.has(c.id)),
+        availableCredits.filter((credit) => !touched.has(credit.id)),
         Math.max(total - manualSum, 0),
       )
 
       const next: Record<string, number> = {}
-      availableCredits.forEach((c) => {
-        next[c.id] = 0
+      availableCredits.forEach((credit) => {
+        next[credit.id] = 0
       })
-      manual.forEach((m) => {
-        next[m.id] = m.amount
+      manual.forEach((manualCredit) => {
+        next[manualCredit.id] = manualCredit.amount
       })
-      proposal.forEach((p) => {
-        next[p.id] = p.amount
+      proposal.forEach((proposedCredit) => {
+        next[proposedCredit.id] = proposedCredit.amount
       })
       return next
     })
@@ -72,17 +74,17 @@ export function useAppliedCredits({
 
   // Cada saldo marcado va completo; si no caben todos, creditsOverTotal bloquea la venta (nunca se envía Σ > total).
   const selectedCredits: SelectedCredit[] = availableCredits
-    .filter((c) => (creditAmounts[c.id] ?? 0) > 0)
-    .map((c) => ({ customerCreditId: c.id, amount: c.balance }))
-  const creditsApplied = selectedCredits.reduce((sum, c) => sum + c.amount, 0)
+    .filter((credit) => (creditAmounts[credit.id] ?? 0) > 0)
+    .map((credit) => ({ customerCreditId: credit.id, amount: credit.balance }))
+  const creditsApplied = selectedCredits.reduce((sum, credit) => sum + credit.amount, 0)
   const creditsOverTotal = Math.round(creditsApplied * 100) > Math.round(total * 100)
   const totalToPay = Math.max(grandTotal - creditsApplied, 0)
   const appliedAmounts = Object.fromEntries(
-    selectedCredits.map((c) => [c.customerCreditId, c.amount]),
+    selectedCredits.map((credit) => [credit.customerCreditId, credit.amount]),
   )
 
   function setCreditUsed(creditId: string, used: boolean) {
-    const balance = availableCredits.find((c) => c.id === creditId)?.balance ?? 0
+    const balance = availableCredits.find((credit) => credit.id === creditId)?.balance ?? 0
     creditsTouchedRef.current.add(creditId)
     setCreditAmounts((prev) => ({ ...prev, [creditId]: used ? balance : 0 }))
   }
@@ -90,7 +92,7 @@ export function useAppliedCredits({
   // Un saldo marcado siempre se puede soltar; uno sin marcar solo entra si cabe completo en lo que falta.
   function canUseCreditById(creditId: string): boolean {
     if (creditId in appliedAmounts) return true
-    const balance = availableCredits.find((c) => c.id === creditId)?.balance ?? 0
+    const balance = availableCredits.find((credit) => credit.id === creditId)?.balance ?? 0
     return canUseCredit(balance, total - creditsApplied)
   }
 

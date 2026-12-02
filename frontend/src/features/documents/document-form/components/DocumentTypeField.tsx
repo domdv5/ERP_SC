@@ -5,7 +5,7 @@ import {
   type UseFormSetValue,
 } from 'react-hook-form'
 import { cn } from '@/lib/utils'
-import type { operationFormTypes } from '../../document.constants'
+import type { operationFormTypes } from '../../documents.rules'
 import type { FormValues } from '../document-form.schema'
 import type { DocumentTypeFlags } from '../document-type-flags.rules'
 
@@ -54,8 +54,8 @@ export function DocumentTypeField({
             <select
               {...field}
               disabled={isEditing}
-              onChange={(e) => {
-                field.onChange(e)
+              onChange={(event) => {
+                field.onChange(event)
                 setValue('thirdPartyId', undefined)
                 setValue('sellerId', undefined)
                 setValue('receiverId', undefined)
@@ -76,9 +76,9 @@ export function DocumentTypeField({
                 isEditing ? 'opacity-60 cursor-not-allowed' : 'border-ui-border-medium',
               )}
             >
-              {availableTypes.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
+              {availableTypes.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
                 </option>
               ))}
             </select>

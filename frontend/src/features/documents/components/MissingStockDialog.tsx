@@ -59,15 +59,17 @@ export function MissingStockDialog({
                 </tr>
               </thead>
               <tbody className="divide-y divide-ui-divide">
-                {missingStock.map((s) => (
-                  <tr key={s.productId}>
-                    <td className="px-4 py-2.5 font-mono text-xs text-content">{s.code}</td>
-                    <td className="px-4 py-2.5 text-right text-content-secondary">{s.available}</td>
+                {missingStock.map((item) => (
+                  <tr key={item.productId}>
+                    <td className="px-4 py-2.5 font-mono text-xs text-content">{item.code}</td>
+                    <td className="px-4 py-2.5 text-right text-content-secondary">
+                      {item.available}
+                    </td>
                     <td className="px-4 py-2.5 text-right text-red-500 font-medium">
-                      {s.requested}
+                      {item.requested}
                     </td>
                     <td className="px-4 py-2.5 text-right text-red-500 font-semibold">
-                      {s.requested - s.available}
+                      {item.requested - item.available}
                     </td>
                   </tr>
                 ))}

@@ -12,7 +12,7 @@ interface DocumentLinkProps {
 
 // inventory_case.read ya ve todos los tipos, pero el chequeo se deja por si el rol cambia.
 export function DocumentLink({ document, stopPropagation = false }: DocumentLinkProps) {
-  const userPermissions = useAuthStore((s) => s.user?.permissions)
+  const userPermissions = useAuthStore((state) => state.user?.permissions)
   const label = docNumber(document.type, document.number)
   if (!canViewDocument(document.type, userPermissions ?? [])) {
     return <span className="font-mono text-xs">{label}</span>
@@ -20,7 +20,7 @@ export function DocumentLink({ document, stopPropagation = false }: DocumentLink
   return (
     <Link
       to={`/documents/${document.id}`}
-      onClick={stopPropagation ? (e) => e.stopPropagation() : undefined}
+      onClick={stopPropagation ? (event) => event.stopPropagation() : undefined}
       className="link-plain font-mono text-xs"
     >
       {label}

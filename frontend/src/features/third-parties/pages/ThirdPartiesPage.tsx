@@ -17,7 +17,9 @@ import { usePermission } from '@/hooks/usePermission'
 import { useAuthStore } from '@/stores/auth.store'
 import { canEditThirdParty } from '../third-party-permissions.rules'
 import { invalidateThirdParties } from '@/lib/invalidation'
-import { ThirdPartyForm } from '../components/ThirdPartyForm'
+import { ThirdPartyForm } from '../form/ThirdPartyForm'
+import { CreditCells } from '../components/CreditCells'
+import { ROLE_BADGES } from '../third-parties.constants'
 import { DeleteConfirmDialog } from '../components/DeleteConfirmDialog'
 import {
   StatsGrid,
@@ -31,60 +33,7 @@ import {
   FilterRow,
 } from '@/components/shared'
 import { cn } from '@/lib/utils'
-import { formatCOP } from '@/lib/format'
 import type { ThirdPartyDetail } from '../types'
-import type { CustomerCreditSummary } from '@contracts/third-parties'
-
-const ROLE_BADGES = [
-  {
-    key: 'isCustomer',
-    label: 'Cliente',
-    color: 'bg-green-100 text-green-700 dark:bg-green-500/20 dark:text-green-400',
-  },
-  {
-    key: 'isSupplier',
-    label: 'Proveedor',
-    color: 'bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-400',
-  },
-  {
-    key: 'isSeller',
-    label: 'Vendedor',
-    color: 'bg-purple-100 text-purple-700 dark:bg-purple-500/20 dark:text-purple-400',
-  },
-  {
-    key: 'isReceiver',
-    label: 'Recibe mercancía',
-    color: 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400',
-  },
-]
-
-function CreditCells({ credit }: { credit?: CustomerCreditSummary }) {
-  if (!credit) {
-    return (
-      <>
-        <td className="px-5 py-3.5" />
-        <td className="px-5 py-3.5" />
-        <td className="px-5 py-3.5" />
-      </>
-    )
-  }
-  return (
-    <>
-      <td className="px-5 py-3.5 text-sm text-content">
-        {credit.creditLimit > 0 ? formatCOP(credit.creditLimit) : '—'}
-      </td>
-      <td className="px-5 py-3.5 text-sm text-content">{formatCOP(credit.usedCredit)}</td>
-      <td
-        className={cn(
-          'px-5 py-3.5 text-sm font-bold',
-          credit.availableCredit > 0 ? 'text-brand-secondary' : 'text-red-600 dark:text-red-400',
-        )}
-      >
-        {formatCOP(credit.availableCredit)}
-      </td>
-    </>
-  )
-}
 
 export default function ThirdPartiesPage() {
   const queryClient = useQueryClient()
@@ -94,7 +43,7 @@ export default function ThirdPartiesPage() {
   const canDelete = usePermission('thirdparty.delete')
   const canSeeCredit =
     usePermission('document.create.COT') || usePermission('customer.credit.update')
-  const permissions = useAuthStore((s) => s.user?.permissions ?? [])
+  const permissions = useAuthStore((state) => state.user?.permissions ?? [])
 
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
@@ -136,7 +85,7 @@ export default function ThirdPartiesPage() {
   const total = data?.meta.total ?? 0
   const customerCount = data?.meta.customerCount ?? 0
   const supplierCount = data?.meta.supplierCount ?? 0
-  const showCredit = canSeeCredit && items.some((t) => t.credit)
+  const showCredit = canSeeCredit && items.some((thirdParty) => thirdParty.credit)
   const headers = [
     'Nombre',
     'Tipo',
@@ -288,9 +237,9 @@ export default function ThirdPartiesPage() {
           <FilterRow>
             <select
               value={roleFilter}
-              onChange={(e) =>
+              onChange={(event) =>
                 setRoleFilter(
-                  e.target.value as 'all' | 'customer' | 'supplier' | 'seller' | 'receiver',
+                  event.target.value as 'all' | 'customer' | 'supplier' | 'seller' | 'receiver',
                 )
               }
               className="input-hard text-sm px-3 py-1.5 max-w-full"
@@ -331,23 +280,23 @@ export default function ThirdPartiesPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b-2 border-ui-border-medium">
-                  {headers.map((h) => (
+                  {headers.map((header) => (
                     <th
-                      key={h}
+                      key={header}
                       className="text-left text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3"
                     >
-                      {h}
+                      {header}
                     </th>
                   ))}
                 </tr>
               </thead>
               <tbody className="divide-y divide-ui-divide">
-                {items.map((t) => {
-                  const canEditRow = canUpdate && canEditThirdParty(t, permissions)
+                {items.map((thirdParty) => {
+                  const canEditRow = canUpdate && canEditThirdParty(thirdParty, permissions)
                   return (
                     <tr
-                      key={t.id}
-                      onClick={canEditRow ? () => setEditing(t) : undefined}
+                      key={thirdParty.id}
+                      onClick={canEditRow ? () => setEditing(thirdParty) : undefined}
                       className={cn(
                         'hover:bg-surface-raised transition-colors group',
                         canEditRow && 'cursor-pointer',
@@ -356,11 +305,13 @@ export default function ThirdPartiesPage() {
                       <td className="px-5 py-3.5">
                         <div className="flex items-center gap-3">
                           <div className="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 avatar-outline">
-                            {t.name[0].toUpperCase()}
+                            {thirdParty.name[0].toUpperCase()}
                           </div>
                           <div>
-                            <p className="font-medium text-content">{t.name}</p>
-                            {t.email && <p className="text-xs text-content-faint">{t.email}</p>}
+                            <p className="font-medium text-content">{thirdParty.name}</p>
+                            {thirdParty.email && (
+                              <p className="text-xs text-content-faint">{thirdParty.email}</p>
+                            )}
                           </div>
                         </div>
                       </td>
@@ -368,39 +319,41 @@ export default function ThirdPartiesPage() {
                         <span
                           className={cn(
                             'pill-stamp',
-                            t.personType === 'natural'
+                            thirdParty.personType === 'natural'
                               ? 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400'
                               : 'bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-400',
                           )}
                         >
-                          {t.personType === 'natural' ? 'Natural' : 'Jurídica'}
+                          {thirdParty.personType === 'natural' ? 'Natural' : 'Jurídica'}
                         </span>
                       </td>
                       <td className="px-5 py-3.5">
                         <span className="font-mono text-xs font-medium text-content-muted">
-                          {t.documentType}
+                          {thirdParty.documentType}
                         </span>
                       </td>
-                      <td className="px-5 py-3.5 text-content-muted text-xs">{t.documentNumber}</td>
+                      <td className="px-5 py-3.5 text-content-muted text-xs">
+                        {thirdParty.documentNumber}
+                      </td>
                       <td className="px-5 py-3.5">
                         <div className="flex gap-1 flex-wrap">
-                          {ROLE_BADGES.filter(({ key }) => t[key as keyof ThirdPartyDetail]).map(
-                            ({ key, label, color }) => (
-                              <span key={key} className={cn('pill-stamp', color)}>
-                                {label}
-                              </span>
-                            ),
-                          )}
+                          {ROLE_BADGES.filter(
+                            ({ key }) => thirdParty[key as keyof ThirdPartyDetail],
+                          ).map(({ key, label, color }) => (
+                            <span key={key} className={cn('pill-stamp', color)}>
+                              {label}
+                            </span>
+                          ))}
                         </div>
                       </td>
-                      {showCredit && <CreditCells credit={t.credit} />}
+                      {showCredit && <CreditCells credit={thirdParty.credit} />}
                       <td className="px-5 py-3.5">
                         <div className="flex items-center gap-2 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity">
                           {canEditRow && (
                             <button
-                              onClick={(e) => {
-                                e.stopPropagation()
-                                setEditing(t)
+                              onClick={(event) => {
+                                event.stopPropagation()
+                                setEditing(thirdParty)
                               }}
                               className="p-1.5 rounded-lg text-content-faint hover:text-brand-secondary hover:bg-brand-secondary/10 transition-colors"
                             >
@@ -409,9 +362,9 @@ export default function ThirdPartiesPage() {
                           )}
                           {canDelete && !showInactive && (
                             <button
-                              onClick={(e) => {
-                                e.stopPropagation()
-                                setDeleting(t)
+                              onClick={(event) => {
+                                event.stopPropagation()
+                                setDeleting(thirdParty)
                               }}
                               className="p-1.5 rounded-lg text-content-faint hover:text-red-500 hover:bg-red-500/10 transition-colors"
                             >
@@ -420,9 +373,9 @@ export default function ThirdPartiesPage() {
                           )}
                           {canDelete && showInactive && (
                             <button
-                              onClick={(e) => {
-                                e.stopPropagation()
-                                reactivate(t.id)
+                              onClick={(event) => {
+                                event.stopPropagation()
+                                reactivate(thirdParty.id)
                               }}
                               disabled={isReactivating}
                               className="p-1.5 rounded-lg text-content-faint hover:text-brand-secondary hover:bg-brand-secondary/10 transition-colors disabled:opacity-50"

@@ -9,19 +9,14 @@ import { getSupplierPayment, voidSupplierPayment } from '../api'
 import { usePermission } from '@/hooks/usePermission'
 import { getApiErrorMessage } from '@/lib/api-error'
 import { formatCOP, docNumber, formatDateOnly, formatDateTimeBogota } from '@/lib/format'
-import { SUPPLIER_PAYMENT_VOID_REASON_LABELS } from '../types'
+import {
+  SUPPLIER_PAYMENT_VOID_REASON_LABELS,
+  VOID_INVALIDATE_KEYS,
+} from '../supplier-payments.constants'
 import { TREASURY_PAYMENT_METHOD_LABELS } from '@/lib/treasury'
 import type { SupplierPaymentVoidReason } from '../types'
 import { VoidSupplierPaymentDialog } from '../components/VoidSupplierPaymentDialog'
 import { getExcessCreditLabel } from '../form/supplier-payment-form.rules'
-
-const VOID_INVALIDATE_KEYS = [
-  'supplier-payments',
-  'supplier-payments-open-items',
-  'accounts-payable',
-  'documents',
-  'excesses',
-]
 
 export default function SupplierPaymentDetailPage() {
   const { id } = useParams<{ id: string }>()
@@ -50,9 +45,9 @@ export default function SupplierPaymentDetailPage() {
       setVoidOpen(false)
       toast.success('Egreso anulado')
     },
-    onError: (err: unknown) => {
+    onError: (error: unknown) => {
       queryClient.invalidateQueries({ queryKey: ['supplier-payments'] })
-      toast.error(getApiErrorMessage(err, 'Error al anular el egreso'))
+      toast.error(getApiErrorMessage(error, 'Error al anular el egreso'))
     },
   })
 
@@ -63,7 +58,6 @@ export default function SupplierPaymentDetailPage() {
         SUPPLIER_PAYMENT_VOID_REASON_LABELS[supplierPayment.voidReason]
     : null
 
-  // ── loading / error states ────────────────────────────────────────────────
   if (isLoading) {
     return (
       <div className="space-y-6">
@@ -72,17 +66,17 @@ export default function SupplierPaymentDetailPage() {
           <div className="w-48 h-7 rounded-lg bg-surface-hover animate-pulse" />
         </div>
         <div className="bg-surface rounded-2xl border border-ui-border p-4 sm:p-6 space-y-4">
-          {[...Array(4)].map((_, i) => (
+          {[...Array(4)].map((_, index) => (
             <div
-              key={i}
+              key={index}
               className="h-6 rounded-lg bg-surface-hover animate-pulse"
-              style={{ width: `${60 + i * 10}%` }}
+              style={{ width: `${60 + index * 10}%` }}
             />
           ))}
         </div>
         <div className="bg-surface rounded-2xl border border-ui-border p-4 sm:p-6 space-y-3">
-          {[...Array(4)].map((_, i) => (
-            <div key={i} className="h-10 rounded-lg bg-surface-hover animate-pulse" />
+          {[...Array(4)].map((_, index) => (
+            <div key={index} className="h-10 rounded-lg bg-surface-hover animate-pulse" />
           ))}
         </div>
       </div>
@@ -197,12 +191,12 @@ export default function SupplierPaymentDetailPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-ui-border">
-                  {['Método', 'Monto', 'Referencia', 'Banco'].map((h) => (
+                  {['Método', 'Monto', 'Referencia', 'Banco'].map((label) => (
                     <th
-                      key={h}
+                      key={label}
                       className="text-left text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3"
                     >
-                      {h}
+                      {label}
                     </th>
                   ))}
                 </tr>
@@ -254,12 +248,12 @@ export default function SupplierPaymentDetailPage() {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-ui-border">
-                {['Documento', 'Abonado', 'Dinero pagado', 'Saldo a favor'].map((h) => (
+                {['Documento', 'Abonado', 'Dinero pagado', 'Saldo a favor'].map((label) => (
                   <th
-                    key={h}
+                    key={label}
                     className="text-left text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3"
                   >
-                    {h}
+                    {label}
                   </th>
                 ))}
               </tr>
@@ -314,12 +308,12 @@ export default function SupplierPaymentDetailPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-ui-border">
-                  {['Origen', 'Aplicado a', 'Monto aplicado'].map((h) => (
+                  {['Origen', 'Aplicado a', 'Monto aplicado'].map((label) => (
                     <th
-                      key={h}
+                      key={label}
                       className="text-left text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3"
                     >
-                      {h}
+                      {label}
                     </th>
                   ))}
                 </tr>

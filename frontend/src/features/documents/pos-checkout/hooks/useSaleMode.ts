@@ -1,11 +1,8 @@
 import { useState } from 'react'
 import { usePermission } from '@/hooks/usePermission'
-import { DOC_TYPE_ACCENT } from '../../document.constants'
+import { DOC_TYPE_ACCENT } from '../../documents.constants'
 import type { DocumentType } from '../../types'
-
-// Modo del checkout: venta de contado (POS) o venta a crédito (COT). COT no lleva forma de
-// pago, valida el cupo de crédito del cliente y genera una cuenta por cobrar al confirmar.
-export type SaleMode = Extract<DocumentType, 'POS' | 'COT'>
+import type { SaleMode } from '../types'
 
 export function useSaleMode() {
   // Solo visible con permiso COT; se bloquea con borrador en curso (el tipo de un documento creado no cambia).

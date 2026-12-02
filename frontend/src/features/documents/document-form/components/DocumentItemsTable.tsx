@@ -6,13 +6,19 @@ import type {
   UseFormSetValue,
   UseFormWatch,
 } from 'react-hook-form'
+import type { ScannedProductInfo } from '../types'
+
 import { cn } from '@/lib/utils'
+
 import { formatCOP } from '@/lib/format'
+
 import { computeOfficialTotals } from '../../tax.rules'
-import { ProductRow } from '../../components/ProductRow'
+
+import { ProductRow } from './ProductRow'
+
 import type { FormValues } from '../document-form.schema'
+
 import type { DocumentTypeFlags } from '../document-type-flags.rules'
-import type { ScannedProductInfo } from '../hooks/useDocumentItems'
 
 interface DocumentItemsTableProps {
   fields: FieldArrayWithId<FormValues, 'items'>[]
@@ -171,12 +177,12 @@ export function DocumentItemsTable({
               </td>
               <td className="px-3 py-3 text-right text-sm font-medium text-content-secondary">
                 {formatCOP(
-                  fields.reduce((sum, _, i) => {
-                    const qty = Number(watch(`items.${i}.quantity`) ?? 0)
+                  fields.reduce((sum, _, index) => {
+                    const quantity = Number(watch(`items.${index}.quantity`) ?? 0)
                     const price = showPriceColumn
-                      ? Number(watch(`items.${i}.unitPrice`) ?? 0)
-                      : Number(watch(`items.${i}.unitCost`) ?? 0)
-                    return sum + qty * price
+                      ? Number(watch(`items.${index}.unitPrice`) ?? 0)
+                      : Number(watch(`items.${index}.unitCost`) ?? 0)
+                    return sum + quantity * price
                   }, 0),
                 )}
               </td>

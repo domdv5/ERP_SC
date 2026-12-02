@@ -74,10 +74,10 @@ export function SaleSummary({
 
         {missingItems.length > 0 && (
           <ul className="space-y-1.5 text-xs text-amber-600 dark:text-amber-400 border-t border-ui-divide pt-4">
-            {missingItems.map((m) => (
-              <li key={m} className="flex items-start gap-1.5">
+            {missingItems.map((item) => (
+              <li key={item} className="flex items-start gap-1.5">
                 <span className="mt-0.5">•</span>
-                {m}
+                {item}
               </li>
             ))}
           </ul>

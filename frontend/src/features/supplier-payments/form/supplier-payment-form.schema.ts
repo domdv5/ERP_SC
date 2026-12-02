@@ -1,11 +1,12 @@
 import { z } from 'zod'
 import { formatCOP } from '@/lib/format'
 import { findCreditOverflowIndex } from '@/lib/credit-application'
+import { CREDITS_OVERFLOW_MESSAGE, SUPPLIER_PAYMENT_METHODS } from '../supplier-payments.constants'
 
 // El input con separador de miles (ThousandsInput) devuelve vacío como `undefined`; se trata
 // como 0 para que la validación siempre sume números.
 const moneyAmount = z.preprocess(
-  (v) => (v == null ? 0 : v),
+  (value) => (value == null ? 0 : value),
   z.number().min(0, 'El monto no puede ser negativo'),
 )
 
@@ -23,8 +24,6 @@ const creditRowSchema = z.object({
   balance: z.coerce.number(),
   amount: moneyAmount,
 })
-
-export const SUPPLIER_PAYMENT_METHODS = ['efectivo_oficina', 'consignacion_oficina'] as const
 
 const paymentLineSchema = z.object({
   method: z.enum(SUPPLIER_PAYMENT_METHODS, { error: 'Selecciona una forma de pago' }),
@@ -44,13 +43,10 @@ const baseSchema = z.object({
 
 export type SupplierPaymentFormValues = z.infer<typeof baseSchema>
 
-export const CREDITS_OVERFLOW_MESSAGE =
-  'El saldo a favor es mayor que lo pendiente: aumenta el abono o desmárcalo'
-
 // Todo el cuadre (abonos, saldo a favor, formas de pago) se valida junto, igual que hace el
 // backend en una sola transacción: si algo no cuadra acá, tampoco va a cuadrar allá.
 export const supplierPaymentFormSchema = baseSchema.superRefine((data, ctx) => {
-  const selectedPayables = data.payables.filter((p) => p.selected)
+  const selectedPayables = data.payables.filter((payable) => payable.selected)
 
   if (selectedPayables.length === 0) {
     ctx.addIssue({
@@ -60,36 +56,39 @@ export const supplierPaymentFormSchema = baseSchema.superRefine((data, ctx) => {
     })
   }
 
-  data.payables.forEach((p, index) => {
-    if (!p.selected) return
-    if (p.amount <= 0) {
+  data.payables.forEach((payable, index) => {
+    if (!payable.selected) return
+    if (payable.amount <= 0) {
       ctx.addIssue({
         code: 'custom',
         message: 'El abono debe ser mayor que 0',
         path: ['payables', index, 'amount'],
       })
-    } else if (p.amount > p.balance) {
+    } else if (payable.amount > payable.balance) {
       ctx.addIssue({
         code: 'custom',
-        message: `No puede superar el saldo (${formatCOP(p.balance)})`,
+        message: `No puede superar el saldo (${formatCOP(payable.balance)})`,
         path: ['payables', index, 'amount'],
       })
     }
   })
 
-  data.credits.forEach((c, index) => {
-    if (c.amount > 0 && Math.round(c.amount * 100) !== Math.round(c.balance * 100)) {
+  data.credits.forEach((credit, index) => {
+    if (credit.amount > 0 && Math.round(credit.amount * 100) !== Math.round(credit.balance * 100)) {
       ctx.addIssue({
         code: 'custom',
-        message: `El saldo a favor se usa completo o no se usa. Saldo disponible: ${formatCOP(c.balance)}`,
+        message: `El saldo a favor se usa completo o no se usa. Saldo disponible: ${formatCOP(credit.balance)}`,
         path: ['credits', index, 'amount'],
       })
     }
   })
 
-  const totalAbonos = selectedPayables.reduce((sum, p) => sum + p.amount, 0)
+  const totalAbonos = selectedPayables.reduce(
+    (sum, selectedPayable) => sum + selectedPayable.amount,
+    0,
+  )
   const overflowIndex = findCreditOverflowIndex(
-    data.credits.map((c) => c.amount),
+    data.credits.map((credit) => credit.amount),
     totalAbonos,
   )
   if (overflowIndex >= 0) {
@@ -99,8 +98,8 @@ export const supplierPaymentFormSchema = baseSchema.superRefine((data, ctx) => {
       path: ['credits', overflowIndex, 'amount'],
     })
   }
-  const totalCredits = data.credits.reduce((sum, c) => sum + c.amount, 0)
-  const totalPayments = data.payments.reduce((sum, p) => sum + p.amount, 0)
+  const totalCredits = data.credits.reduce((sum, credit) => sum + credit.amount, 0)
+  const totalPayments = data.payments.reduce((sum, payment) => sum + payment.amount, 0)
   const dineroAPagar = Math.max(totalAbonos - totalCredits, 0)
 
   if (totalCredits > totalAbonos) {

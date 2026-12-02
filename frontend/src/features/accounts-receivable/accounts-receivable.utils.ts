@@ -1,28 +1,5 @@
-import type { AccountsReceivableStatus } from './types'
-import type { DocumentType } from '@/features/documents'
 import { formatDateOnly, formatPaymentDays } from '@/lib/format'
 
 export const formatDate = formatDateOnly
-
-export const STATUS_LABELS: Record<AccountsReceivableStatus, { label: string; className: string }> =
-  {
-    pending: {
-      label: 'Pendiente',
-      className: 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400',
-    },
-    partial: {
-      label: 'Parcial',
-      className: 'bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-400',
-    },
-    paid: {
-      label: 'Pagado',
-      className: 'bg-green-100 text-green-700 dark:bg-green-500/20 dark:text-green-400',
-    },
-  }
-
-/** Mapa local de etiquetas: hoy solo COT (venta a crédito) origina una cuenta por cobrar. */
-export const DOCUMENT_TYPE_LABELS: Partial<Record<DocumentType, string>> = {
-  COT: 'Venta a crédito',
-}
 
 export { formatPaymentDays }

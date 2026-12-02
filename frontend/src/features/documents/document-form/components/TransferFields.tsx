@@ -41,13 +41,13 @@ export function TransferFields({ control, setValue, transfer }: TransferFieldsPr
           render={({ field }) => (
             <select
               value={field.value ?? ''}
-              onChange={(e) => field.onChange(e.target.value)}
+              onChange={(event) => field.onChange(event.target.value)}
               className="input-hard w-full px-3 py-2 text-sm text-content transition-all border-ui-border-medium"
             >
               <option value="">Selecciona bodega origen</option>
-              {warehouses.map((w: WarehouseListItem) => (
-                <option key={w.id} value={w.id}>
-                  {w.name}
+              {warehouses.map((warehouse: WarehouseListItem) => (
+                <option key={warehouse.id} value={warehouse.id}>
+                  {warehouse.name}
                 </option>
               ))}
             </select>
@@ -67,16 +67,16 @@ export function TransferFields({ control, setValue, transfer }: TransferFieldsPr
             ) : (
               <select
                 value={selectedSourceZoneId}
-                onChange={(e) => {
-                  setSelectedSourceZoneId(e.target.value)
+                onChange={(event) => {
+                  setSelectedSourceZoneId(event.target.value)
                   setValue('sourceBinId', undefined)
                 }}
                 className="input-hard w-full px-3 py-2 text-sm border-ui-border-medium text-content transition-all"
               >
                 <option value="">Selecciona una zona</option>
-                {sourceZones.map((z) => (
-                  <option key={z.id} value={z.id}>
-                    {z.name}
+                {sourceZones.map((zone) => (
+                  <option key={zone.id} value={zone.id}>
+                    {zone.name}
                   </option>
                 ))}
               </select>
@@ -93,7 +93,7 @@ export function TransferFields({ control, setValue, transfer }: TransferFieldsPr
               render={({ field }) => (
                 <select
                   value={field.value ?? ''}
-                  onChange={(e) => field.onChange(e.target.value)}
+                  onChange={(event) => field.onChange(event.target.value)}
                   disabled={!selectedSourceZoneId}
                   className={cn(
                     'input-hard w-full px-3 py-2 text-sm text-content transition-all',
@@ -103,9 +103,9 @@ export function TransferFields({ control, setValue, transfer }: TransferFieldsPr
                   )}
                 >
                   <option value="">Selecciona un bulto</option>
-                  {sourceBins.map((b) => (
-                    <option key={b.id} value={b.id}>
-                      Bulto {b.code}
+                  {sourceBins.map((bin) => (
+                    <option key={bin.id} value={bin.id}>
+                      Bulto {bin.code}
                     </option>
                   ))}
                 </select>
@@ -125,15 +125,15 @@ export function TransferFields({ control, setValue, transfer }: TransferFieldsPr
           render={({ field }) => (
             <select
               value={field.value ?? ''}
-              onChange={(e) => field.onChange(e.target.value)}
+              onChange={(event) => field.onChange(event.target.value)}
               className="input-hard w-full px-3 py-2 text-sm text-content transition-all border-ui-border-medium"
             >
               <option value="">Selecciona bodega destino</option>
               {warehouses
-                .filter((w: WarehouseListItem) => w.id !== warehouseId)
-                .map((w: WarehouseListItem) => (
-                  <option key={w.id} value={w.id}>
-                    {w.name}
+                .filter((warehouse: WarehouseListItem) => warehouse.id !== warehouseId)
+                .map((warehouse: WarehouseListItem) => (
+                  <option key={warehouse.id} value={warehouse.id}>
+                    {warehouse.name}
                   </option>
                 ))}
             </select>
@@ -153,16 +153,16 @@ export function TransferFields({ control, setValue, transfer }: TransferFieldsPr
             ) : (
               <select
                 value={selectedZoneId}
-                onChange={(e) => {
-                  setSelectedZoneId(e.target.value)
+                onChange={(event) => {
+                  setSelectedZoneId(event.target.value)
                   setValue('destBinId', undefined)
                 }}
                 className="input-hard w-full px-3 py-2 text-sm border-ui-border-medium text-content transition-all"
               >
                 <option value="">Selecciona una zona</option>
-                {destZones.map((z) => (
-                  <option key={z.id} value={z.id}>
-                    {z.name}
+                {destZones.map((zone) => (
+                  <option key={zone.id} value={zone.id}>
+                    {zone.name}
                   </option>
                 ))}
               </select>
@@ -179,7 +179,7 @@ export function TransferFields({ control, setValue, transfer }: TransferFieldsPr
               render={({ field }) => (
                 <select
                   value={field.value ?? ''}
-                  onChange={(e) => field.onChange(e.target.value)}
+                  onChange={(event) => field.onChange(event.target.value)}
                   disabled={!selectedZoneId}
                   className={cn(
                     'input-hard w-full px-3 py-2 text-sm text-content transition-all',
@@ -189,10 +189,10 @@ export function TransferFields({ control, setValue, transfer }: TransferFieldsPr
                   )}
                 >
                   <option value="">Selecciona un bulto</option>
-                  {destBins.map((b) => (
-                    <option key={b.id} value={b.id}>
-                      Bulto {b.code}
-                      {b.occupied ? ' (ocupado — ya asignado a este borrador)' : ''}
+                  {destBins.map((bin) => (
+                    <option key={bin.id} value={bin.id}>
+                      Bulto {bin.code}
+                      {bin.occupied ? ' (ocupado — ya asignado a este borrador)' : ''}
                     </option>
                   ))}
                 </select>

@@ -18,8 +18,7 @@ import {
 } from '@/components/shared'
 import type { ComboboxOption } from '@/components/shared'
 import { formatCOP, docNumber, formatDateOnly } from '@/lib/format'
-
-const ALL_SUPPLIERS_OPTION: ComboboxOption = { id: '', label: 'Todos los proveedores' }
+import { buildSupplierDisplayOptions } from '../official-purchases.utils'
 
 export default function OfficialPurchasesPendingPage() {
   const navigate = useNavigate()
@@ -72,12 +71,11 @@ export default function OfficialPurchasesPendingPage() {
       label: tp.name,
     }),
   )
-  const supplierDisplayOptions: ComboboxOption[] = [
-    ALL_SUPPLIERS_OPTION,
-    ...(supplierId && !debouncedSupplierSearch
-      ? [{ id: supplierId, label: supplierSelectedName }, ...supplierOptions]
-      : supplierOptions),
-  ]
+  const supplierDisplayOptions = buildSupplierDisplayOptions(
+    supplierOptions,
+    { id: supplierId, label: supplierSelectedName },
+    Boolean(debouncedSupplierSearch),
+  )
 
   const hasInvalidDateRange = Boolean(dateFrom && dateTo && dateFrom > dateTo)
 
@@ -197,14 +195,16 @@ export default function OfficialPurchasesPendingPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-ui-border">
-                  {['Compra', 'Fecha', 'Proveedor', 'Factura', 'Ítems', 'Total', ''].map((h, i) => (
-                    <th
-                      key={`${h}-${i}`}
-                      className="text-left text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3"
-                    >
-                      {h}
-                    </th>
-                  ))}
+                  {['Compra', 'Fecha', 'Proveedor', 'Factura', 'Ítems', 'Total', ''].map(
+                    (label, index) => (
+                      <th
+                        key={`${label}-${index}`}
+                        className="text-left text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3"
+                      >
+                        {label}
+                      </th>
+                    ),
+                  )}
                 </tr>
               </thead>
               <tbody className="divide-y divide-ui-divide">
@@ -242,8 +242,8 @@ export default function OfficialPurchasesPendingPage() {
                     <td className="px-5 py-3.5 text-right">
                       <button
                         type="button"
-                        onClick={(e) => {
-                          e.stopPropagation()
+                        onClick={(event) => {
+                          event.stopPropagation()
                           navigate(`/documents/new?type=CMO&fromCM=${purchase.id}`)
                         }}
                         className="btn-primary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs lg:opacity-0 lg:group-hover:opacity-100 focus-visible:opacity-100 whitespace-nowrap"

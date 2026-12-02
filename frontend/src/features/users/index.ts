@@ -1,1 +1,1 @@
-export { getRoleLabel } from './api'
+export { getRoleLabel } from './users.utils'

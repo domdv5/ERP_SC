@@ -1,8 +1,6 @@
 import { getDocument, getDocuments } from './api'
 import type { DocumentDetail, DocumentItem, MissingStockItem } from './types'
 
-// ─── preventa pendiente (conversión PV → POS) ─────────────────────────────────
-
 // Misma fórmula que usa el backend para decidir si una preventa todavía tiene reserva activa
 export function getPendingQuantity(
   item: Pick<DocumentItem, 'quantity'> &
@@ -31,10 +29,8 @@ export async function findActivePendingPreventa(
   return details.find(hasPendingItems) ?? null
 }
 
-// ─── 409 de stock insuficiente (POST /documents/:id/confirm, solo POS) ────────
-
-export function parseMissingStockError(err: unknown): MissingStockItem[] | null {
-  const data = (err as { response?: { data?: unknown } })?.response?.data
+export function parseMissingStockError(error: unknown): MissingStockItem[] | null {
+  const data = (error as { response?: { data?: unknown } })?.response?.data
   if (typeof data !== 'object' || data === null) return null
   const missingStock = (data as { missingStock?: unknown }).missingStock
   return Array.isArray(missingStock) ? (missingStock as MissingStockItem[]) : null

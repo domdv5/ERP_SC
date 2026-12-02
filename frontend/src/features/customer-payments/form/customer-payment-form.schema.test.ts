@@ -139,7 +139,7 @@ describe('customerPaymentFormSchema — saldos a favor', () => {
     const result = customerPaymentFormSchema.safeParse(small)
     const issue = result.success
       ? undefined
-      : result.error.issues.find((i) => i.message === overflow)
+      : result.error.issues.find((zodIssue) => zodIssue.message === overflow)
     expect(issue?.path).toEqual(['credits', 0, 'amount'])
 
     const ok = form({ ...base, payments: [{ method: 'efectivo_oficina', amount: 70000 }], credits })

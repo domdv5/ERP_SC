@@ -21,30 +21,8 @@ import type { PickedParty } from '@/components/shared'
 import { formatCOP } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { formatDate } from '../accounts-receivable.utils'
+import { STATUS_OPTIONS, SORT_OPTIONS, COLUMNS } from '../accounts-receivable.constants'
 import type { ReceivableClientsStatus, ReceivableClientsSort } from '../types'
-
-const STATUS_OPTIONS: { value: ReceivableClientsStatus | ''; label: string }[] = [
-  { value: '', label: 'Todos' },
-  { value: 'with_balance', label: 'Con saldo' },
-  { value: 'settled', label: 'Al día' },
-]
-
-const SORT_OPTIONS: { value: ReceivableClientsSort; label: string }[] = [
-  { value: 'recent', label: 'Más recientes' },
-  { value: 'oldest_debt', label: 'Deuda más antigua' },
-]
-
-const COLUMNS = [
-  'Cliente',
-  'Facturas',
-  'Total',
-  'Pagado',
-  'Saldo',
-  'Última venta',
-  'Último cobro',
-  'Deuda más antigua',
-  'Estado',
-]
 
 export default function AccountsReceivableListPage() {
   const navigate = useNavigate()
@@ -196,24 +174,26 @@ export default function AccountsReceivableListPage() {
         <FilterRow className="border-b-2 border-ui-border-medium pt-3">
           <select
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value as ReceivableClientsStatus | '')}
+            onChange={(event) =>
+              setStatusFilter(event.target.value as ReceivableClientsStatus | '')
+            }
             className="input-hard text-sm px-3 py-1.5 w-full sm:w-auto"
           >
-            {STATUS_OPTIONS.map((s) => (
-              <option key={s.value} value={s.value}>
-                {s.label}
+            {STATUS_OPTIONS.map((statusOption) => (
+              <option key={statusOption.value} value={statusOption.value}>
+                {statusOption.label}
               </option>
             ))}
           </select>
           <select
             value={sort}
-            onChange={(e) => setSort(e.target.value as ReceivableClientsSort)}
+            onChange={(event) => setSort(event.target.value as ReceivableClientsSort)}
             className="input-hard text-sm px-3 py-1.5 w-full sm:w-auto"
             aria-label="Ordenar por"
           >
-            {SORT_OPTIONS.map((s) => (
-              <option key={s.value} value={s.value}>
-                {s.label}
+            {SORT_OPTIONS.map((sortOption) => (
+              <option key={sortOption.value} value={sortOption.value}>
+                {sortOption.label}
               </option>
             ))}
           </select>
@@ -262,12 +242,12 @@ export default function AccountsReceivableListPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b-2 border-ui-border-medium">
-                  {COLUMNS.map((h) => (
+                  {COLUMNS.map((column) => (
                     <th
-                      key={h}
+                      key={column}
                       className="text-left text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3"
                     >
-                      {h}
+                      {column}
                     </th>
                   ))}
                 </tr>

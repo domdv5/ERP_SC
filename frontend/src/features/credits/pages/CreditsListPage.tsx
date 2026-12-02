@@ -18,9 +18,8 @@ import {
 import type { PickedParty } from '@/components/shared'
 import { cn } from '@/lib/utils'
 import { formatCOP } from '@/lib/format'
-import type { CreditsTab } from '../credits.constants'
-
-const TAB_LABEL: Record<CreditsTab, string> = { clientes: 'Clientes', proveedores: 'Proveedores' }
+import { TAB_LABEL } from '../credits.constants'
+import type { CreditsTab } from '../types'
 
 export default function CreditsListPage() {
   const navigate = useNavigate()
@@ -33,7 +32,7 @@ export default function CreditsListPage() {
     ...(canSuppliers ? (['proveedores'] as const) : []),
   ]
   const requestedTab = searchParams.get('tab')
-  const tab: CreditsTab = tabs.find((t) => t === requestedTab) ?? tabs[0] ?? 'clientes'
+  const tab: CreditsTab = tabs.find((tabName) => tabName === requestedTab) ?? tabs[0] ?? 'clientes'
   const party = tab === 'clientes' ? 'customers' : 'suppliers'
 
   const [search, setSearch] = useState('')
@@ -72,24 +71,24 @@ export default function CreditsListPage() {
       <div className="card-hard overflow-hidden">
         {tabs.length > 1 && (
           <div className="flex gap-1 px-5 pt-3 border-b border-ui-border" role="tablist">
-            {tabs.map((t) => (
+            {tabs.map((tabName) => (
               <button
-                key={t}
+                key={tabName}
                 role="tab"
-                aria-selected={t === tab}
+                aria-selected={tabName === tab}
                 onClick={() => {
                   setPicked(null)
                   setSearch('')
-                  setSearchParams({ tab: t }, { replace: true })
+                  setSearchParams({ tab: tabName }, { replace: true })
                 }}
                 className={cn(
                   'px-4 py-2 text-sm font-semibold border-b-2 -mb-px transition-colors',
-                  t === tab
+                  tabName === tab
                     ? 'border-brand-secondary text-content'
                     : 'border-transparent text-content-muted hover:text-content',
                 )}
               >
-                {TAB_LABEL[t]}
+                {TAB_LABEL[tabName]}
               </button>
             ))}
           </div>
@@ -129,7 +128,7 @@ export default function CreditsListPage() {
               <input
                 type="checkbox"
                 checked={onlyAvailable}
-                onChange={(e) => setOnlyAvailable(e.target.checked)}
+                onChange={(event) => setOnlyAvailable(event.target.checked)}
                 className="w-4 h-4 rounded border-ui-border-medium text-brand-secondary focus:ring-brand-secondary/30"
               />
               Solo con saldo disponible
@@ -160,12 +159,12 @@ export default function CreditsListPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-ui-border">
-                  {['Tercero', 'Documento', 'Saldos', 'Total disponible'].map((h) => (
+                  {['Tercero', 'Documento', 'Saldos', 'Total disponible'].map((label) => (
                     <th
-                      key={h}
+                      key={label}
                       className="text-left text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3"
                     >
-                      {h}
+                      {label}
                     </th>
                   ))}
                 </tr>

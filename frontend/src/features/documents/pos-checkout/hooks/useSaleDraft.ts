@@ -1,21 +1,31 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import type { UseFieldArrayReplace } from 'react-hook-form'
-import { toast } from 'sonner'
-import { getDocument, convertDocument } from '../../api'
-import { docNumber } from '@/lib/format'
-import { invalidateAfterDocumentChange } from '@/lib/invalidation'
-import type { FormValues } from '../../document-form/document-form.schema'
-import { hasPendingItems, findActivePendingPreventa } from '../../pending-items.rules'
-import type { PaymentLine } from '../checkout.rules'
-import type { DocumentDetail, DocumentSourceRef, DocumentType } from '../../types'
-import { findApiErrorMessage } from '@/lib/api-error'
-import type { SaleMode } from './useSaleMode'
-import type { SaleParties } from './useSaleParties'
+import type { PaymentLine, SaleMode } from '../types'
 
-// Sustantivo del documento de origen para el aviso de conversión: preventa o remisión.
-export const sourceTypeLabel = (type: DocumentType) => (type === 'REM' ? 'remisión' : 'preventa')
+import { useNavigate, useSearchParams } from 'react-router-dom'
+
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+
+import type { UseFieldArrayReplace } from 'react-hook-form'
+
+import { toast } from 'sonner'
+
+import { getDocument, convertDocument } from '../../api'
+
+import { docNumber } from '@/lib/format'
+
+import { invalidateAfterDocumentChange } from '@/lib/invalidation'
+
+import type { FormValues } from '../../document-form/document-form.schema'
+
+import { hasPendingItems, findActivePendingPreventa } from '../../pending-items.rules'
+
+import type { DocumentDetail, DocumentSourceRef } from '../../types'
+
+import { findApiErrorMessage } from '@/lib/api-error'
+
+import { sourceTypeLabel } from '../pos-checkout.utils'
+
+import type { SaleParties } from './useSaleParties'
 
 interface UseSaleDraftArgs {
   mode: SaleMode
@@ -25,7 +35,7 @@ interface UseSaleDraftArgs {
   parties: SaleParties
   replaceItems: UseFieldArrayReplace<FormValues, 'items'>
   setPaymentRows: (rows: PaymentLine[]) => void
-  handleCreditError: (err: unknown) => boolean
+  handleCreditError: (error: unknown) => boolean
 }
 
 // Borrador en curso (create→confirm, o conversión ya aplicada) y preventa activa pendiente de convertir.
@@ -57,7 +67,6 @@ export function useSaleDraft({
   const [draftNumber, setDraftNumber] = useState<string | null>(null)
   const [sourceDocument, setSourceDocument] = useState<DocumentSourceRef | null>(null)
 
-  // ── preventa activa pendiente de convertir ────────────────────────────────
   const [pendingPreventa, setPendingPreventa] = useState<DocumentDetail | null>(null)
   const [checkingPreventa, setCheckingPreventa] = useState(false)
 
@@ -152,7 +161,10 @@ export function useSaleDraft({
     hydrateFromDocument(resumeDoc)
     if (resumeDoc.payments?.length) {
       setPaymentRows(
-        resumeDoc.payments.map((p) => ({ method: p.method, amount: Number(p.amount) })),
+        resumeDoc.payments.map((payment) => ({
+          method: payment.method,
+          amount: Number(payment.amount),
+        })),
       )
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -172,9 +184,9 @@ export function useSaleDraft({
         `Venta creada a partir de ${sourceLabel}. Revisa los precios antes de confirmar.`,
       )
     },
-    onError: (err: unknown) => {
-      if (handleCreditError(err)) return
-      toast.error(findApiErrorMessage(err) ?? 'Error al convertir la preventa')
+    onError: (error: unknown) => {
+      if (handleCreditError(error)) return
+      toast.error(findApiErrorMessage(error) ?? 'Error al convertir la preventa')
     },
   })
 

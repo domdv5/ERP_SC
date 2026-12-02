@@ -7,24 +7,8 @@ import { getAccountPayable } from '../api'
 import { cn } from '@/lib/utils'
 import { formatCOP, docNumber } from '@/lib/format'
 import { StatusBadge } from '../components/StatusBadge'
-import { formatHistoryDate, DOCUMENT_TYPE_LABELS } from '../accounts-payable.utils'
-import type { AccountsPayableHistoryEntry } from '../types'
-
-// Distingue de un vistazo el origen de cada fila del historial:
-// egreso o nota crédito aplicada a mano.
-const ORIGIN_BADGE: Record<
-  AccountsPayableHistoryEntry['source'],
-  { label: string; className: string }
-> = {
-  supplier_payment: {
-    label: 'Egreso',
-    className: 'bg-brand-secondary/10 text-brand-secondary',
-  },
-  nota_credito_historica: {
-    label: 'Nota crédito histórica',
-    className: 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400',
-  },
-}
+import { formatHistoryDate } from '../accounts-payable.utils'
+import { DOCUMENT_TYPE_LABELS, ORIGIN_BADGE } from '../accounts-payable.constants'
 
 export default function AccountsPayableDetailPage() {
   const { id } = useParams<{ id: string }>()
@@ -43,7 +27,6 @@ export default function AccountsPayableDetailPage() {
     enabled: Boolean(id),
   })
 
-  // ── loading / error states ────────────────────────────────────────────────
   if (isLoading) {
     return (
       <div className="space-y-6">
@@ -52,17 +35,17 @@ export default function AccountsPayableDetailPage() {
           <div className="w-48 h-7 rounded-lg bg-surface-hover animate-pulse" />
         </div>
         <div className="card-hard p-4 sm:p-6 space-y-4">
-          {[...Array(4)].map((_, i) => (
+          {[...Array(4)].map((_, index) => (
             <div
-              key={i}
+              key={index}
               className="h-6 rounded-lg bg-surface-hover animate-pulse"
-              style={{ width: `${60 + i * 10}%` }}
+              style={{ width: `${60 + index * 10}%` }}
             />
           ))}
         </div>
         <div className="card-hard p-4 sm:p-6 space-y-3">
-          {[...Array(4)].map((_, i) => (
-            <div key={i} className="h-10 rounded-lg bg-surface-hover animate-pulse" />
+          {[...Array(4)].map((_, index) => (
+            <div key={index} className="h-10 rounded-lg bg-surface-hover animate-pulse" />
           ))}
         </div>
       </div>
@@ -173,12 +156,12 @@ export default function AccountsPayableDetailPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b-2 border-ui-border-medium">
-                  {['Fecha', 'Origen', 'Monto', 'Detalle'].map((h) => (
+                  {['Fecha', 'Origen', 'Monto', 'Detalle'].map((label) => (
                     <th
-                      key={h}
+                      key={label}
                       className="text-left text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3"
                     >
-                      {h}
+                      {label}
                     </th>
                   ))}
                 </tr>

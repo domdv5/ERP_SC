@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import type { PaymentLine } from './checkout.rules'
+import type { PaymentLine } from './types'
+
 import { findMissingItems } from './find-missing-items.rules'
-import { CREDITS_OVER_TOTAL_MESSAGE } from './hooks/useAppliedCredits'
+
+import { CREDITS_OVER_TOTAL_MESSAGE } from './pos-checkout.constants'
 
 type Input = Parameters<typeof findMissingItems>[0]
 

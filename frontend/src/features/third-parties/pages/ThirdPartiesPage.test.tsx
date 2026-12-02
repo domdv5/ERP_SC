@@ -18,13 +18,13 @@ vi.mock('../api', () => ({
 
 let grantedPermissions: string[] = []
 vi.mock('@/hooks/usePermission', () => ({
-  usePermission: (p: string) => grantedPermissions.includes(p),
+  usePermission: (permission: string) => grantedPermissions.includes(permission),
 }))
 vi.mock('@/stores/auth.store', () => ({
-  useAuthStore: (selector: (s: { user: { permissions: string[] } }) => unknown) =>
+  useAuthStore: (selector: (state: { user: { permissions: string[] } }) => unknown) =>
     selector({ user: { permissions: grantedPermissions } }),
 }))
-vi.mock('../components/ThirdPartyForm', () => ({ ThirdPartyForm: () => null }))
+vi.mock('../form/ThirdPartyForm', () => ({ ThirdPartyForm: () => null }))
 vi.mock('../components/DeleteConfirmDialog', () => ({ DeleteConfirmDialog: () => null }))
 
 function makeItem(

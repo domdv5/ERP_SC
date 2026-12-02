@@ -9,9 +9,9 @@ import type { FormValues } from '../document-form.schema'
 import type { DocumentTypeFlags } from '../document-type-flags.rules'
 
 // Las marcas bajo el nombre: en la empresa se reconoce al proveedor por ellas
-function supplierSublabel(tp: ThirdPartyDetail) {
-  if (!tp.isSupplier) return undefined
-  const brandNames = tp.supplier?.brands.map((brand) => brand.name) ?? []
+function supplierSublabel(thirdParty: ThirdPartyDetail) {
+  if (!thirdParty.isSupplier) return undefined
+  const brandNames = thirdParty.supplier?.brands.map((brand) => brand.name) ?? []
   return brandNames.length > 0 ? `Marcas: ${brandNames.join(', ')}` : 'Proveedor'
 }
 
@@ -20,9 +20,9 @@ export function useDocumentParties(
   { needsSupplier, needsCustomer, needsSeller, needsReceiver }: DocumentTypeFlags,
 ) {
   // Búsqueda de tercero: proveedor en compras y devoluciones, cliente en preventas y remisiones.
-  const [tpSearch, setTpSearch] = useState('')
-  const [debouncedTpSearch] = useDebounce(tpSearch, 400)
-  const [tpSelectedName, setTpSelectedName] = useState('')
+  const [thirdPartySearch, setThirdPartySearch] = useState('')
+  const [debouncedThirdPartySearch] = useDebounce(thirdPartySearch, 400)
+  const [thirdPartySelectedName, setThirdPartySelectedName] = useState('')
   // Marcas activas del proveedor elegido (solo compras y devoluciones): el buscador y el
   // escaneo de productos quedan restringidos a esas marcas.
   const [selectedSupplierBrandIds, setSelectedSupplierBrandIds] = useState<string[]>([])
@@ -40,20 +40,20 @@ export function useDocumentParties(
   const [debouncedReceiverSearch] = useDebounce(receiverSearch, 400)
   const [receiverSelectedName, setReceiverSelectedName] = useState('')
 
-  const hasTpSearch = debouncedTpSearch.length >= 1
+  const hasThirdPartySearch = debouncedThirdPartySearch.length >= 1
 
-  const { data: tpData, isLoading: isLoadingTp } = useQuery({
-    queryKey: ['third-parties-search', debouncedTpSearch, needsCustomer],
+  const { data: thirdPartyData, isLoading: isLoadingThirdParties } = useQuery({
+    queryKey: ['third-parties-search', debouncedThirdPartySearch, needsCustomer],
     queryFn: () =>
       getThirdParties({
-        search: debouncedTpSearch || undefined,
+        search: debouncedThirdPartySearch || undefined,
         page: 1,
         limit: 30,
         isSupplier: needsSupplier ? true : undefined,
         isCustomer: needsCustomer ? true : undefined,
       }),
     staleTime: 2 * 60 * 1000,
-    enabled: (needsSupplier || needsCustomer) && hasTpSearch,
+    enabled: (needsSupplier || needsCustomer) && hasThirdPartySearch,
   })
 
   const hasSellerSearch = debouncedSellerSearch.length >= 1
@@ -87,30 +87,34 @@ export function useDocumentParties(
   })
 
   // Opciones de tercero: proveedor en compras y devoluciones, cliente en preventas y remisiones.
-  const tpOptions: ComboboxOption[] = (tpData?.items ?? []).map((tp: ThirdPartyDetail) => ({
-    id: tp.id,
-    label: tp.name,
-    sublabel: needsCustomer ? undefined : supplierSublabel(tp),
-  }))
-
-  const currentTpId = watch('thirdPartyId') ?? ''
-  const { branches: customerBranches, isLoading: isLoadingBranches } = useCustomerBranches(
-    needsCustomer ? currentTpId : undefined,
+  const thirdPartyOptions: ComboboxOption[] = (thirdPartyData?.items ?? []).map(
+    (thirdParty: ThirdPartyDetail) => ({
+      id: thirdParty.id,
+      label: thirdParty.name,
+      sublabel: needsCustomer ? undefined : supplierSublabel(thirdParty),
+    }),
   )
 
-  const tpDisplayOptions: ComboboxOption[] =
-    currentTpId && !debouncedTpSearch
+  const currentThirdPartyId = watch('thirdPartyId') ?? ''
+  const { branches: customerBranches, isLoading: isLoadingBranches } = useCustomerBranches(
+    needsCustomer ? currentThirdPartyId : undefined,
+  )
+
+  const thirdPartyDisplayOptions: ComboboxOption[] =
+    currentThirdPartyId && !debouncedThirdPartySearch
       ? [
-          { id: currentTpId, label: tpSelectedName },
-          ...tpOptions.filter((o) => o.id !== currentTpId),
+          { id: currentThirdPartyId, label: thirdPartySelectedName },
+          ...thirdPartyOptions.filter((option) => option.id !== currentThirdPartyId),
         ]
-      : tpOptions
+      : thirdPartyOptions
 
   // Opciones de vendedora: solo preventas y remisiones.
-  const sellerOptions: ComboboxOption[] = (sellerData?.items ?? []).map((tp: ThirdPartyDetail) => ({
-    id: tp.id,
-    label: tp.name,
-  }))
+  const sellerOptions: ComboboxOption[] = (sellerData?.items ?? []).map(
+    (thirdParty: ThirdPartyDetail) => ({
+      id: thirdParty.id,
+      label: thirdParty.name,
+    }),
+  )
 
   const currentSellerId = watch('sellerId') ?? ''
 
@@ -118,14 +122,14 @@ export function useDocumentParties(
     currentSellerId && !debouncedSellerSearch
       ? [
           { id: currentSellerId, label: sellerSelectedName },
-          ...sellerOptions.filter((o) => o.id !== currentSellerId),
+          ...sellerOptions.filter((option) => option.id !== currentSellerId),
         ]
       : sellerOptions
 
   const receiverOptions: ComboboxOption[] = (receiverData?.items ?? []).map(
-    (tp: ThirdPartyDetail) => ({
-      id: tp.id,
-      label: tp.name,
+    (thirdParty: ThirdPartyDetail) => ({
+      id: thirdParty.id,
+      label: thirdParty.name,
     }),
   )
 
@@ -135,15 +139,15 @@ export function useDocumentParties(
     currentReceiverId && !debouncedReceiverSearch
       ? [
           { id: currentReceiverId, label: receiverSelectedName },
-          ...receiverOptions.filter((o) => o.id !== currentReceiverId),
+          ...receiverOptions.filter((option) => option.id !== currentReceiverId),
         ]
       : receiverOptions
 
   const findThirdParty = (thirdPartyId: string) =>
-    tpData?.items.find((t: ThirdPartyDetail) => t.id === thirdPartyId)
+    thirdPartyData?.items.find((thirdParty: ThirdPartyDetail) => thirdParty.id === thirdPartyId)
 
   const clearSelections = () => {
-    setTpSelectedName('')
+    setThirdPartySelectedName('')
     setSellerSelectedName('')
     setReceiverSelectedName('')
     setSelectedSupplierBrandIds([])
@@ -151,13 +155,13 @@ export function useDocumentParties(
   }
 
   return {
-    tpSearch,
-    setTpSearch,
-    tpSelectedName,
-    setTpSelectedName,
-    isLoadingTp,
-    tpDisplayOptions,
-    currentTpId,
+    thirdPartySearch,
+    setThirdPartySearch,
+    thirdPartySelectedName,
+    setThirdPartySelectedName,
+    isLoadingThirdParties,
+    thirdPartyDisplayOptions,
+    currentThirdPartyId,
     findThirdParty,
     customerBranches,
     isLoadingBranches,

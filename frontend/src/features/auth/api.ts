@@ -2,15 +2,7 @@ import { jwtDecode } from 'jwt-decode'
 import { api } from '@/lib/api'
 import type { ApiResponse } from '@/lib/api'
 import type { JwtPayload, User } from '@/lib/session'
-
-interface LoginResponse {
-  access_token: string
-}
-
-export interface LoginResult {
-  token: string
-  user: User
-}
+import type { LoginResponse, LoginResult } from './types'
 
 export async function login(username: string, password: string): Promise<LoginResult> {
   const res = await api.post<ApiResponse<LoginResponse>>('/auth/login', { username, password })

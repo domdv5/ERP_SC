@@ -1,13 +1,21 @@
 import { useEffect, useRef } from 'react'
+import type { ScannedProductInfo } from '../types'
+
 import { useQuery } from '@tanstack/react-query'
+
 import { toast } from 'sonner'
+
 import type { UseFieldArrayReplace, UseFormSetValue } from 'react-hook-form'
+
 import { getDocument } from '../../api'
+
 import { removeOfficialTax } from '../../tax.rules'
+
 import type { DocumentSourceRef } from '../../types'
+
 import type { FormValues } from '../document-form.schema'
+
 import type { DocumentParties } from './useDocumentParties'
-import type { ScannedProductInfo } from './useDocumentItems'
 
 interface UseOfficialPurchasePrefillArgs {
   isEditing: boolean
@@ -30,7 +38,7 @@ export function useOfficialPurchasePrefill({
   setSourceRef,
   setScannedProductInfo,
 }: UseOfficialPurchasePrefillArgs) {
-  const { setTpSelectedName, setSelectedSupplierBrandIds } = parties
+  const { setThirdPartySelectedName, setSelectedSupplierBrandIds } = parties
   const prefilledFromCMRef = useRef(false)
 
   // Prefill desde la bandeja: proveedor, factura, ítems y precios de la CM origen, todo editable.
@@ -52,8 +60,10 @@ export function useOfficialPurchasePrefill({
       toast.error('La compra de origen no es una compra con factura confirmada')
       return
     }
-    setTpSelectedName(fromCMDoc.thirdParty?.name ?? '')
-    setSelectedSupplierBrandIds(fromCMDoc.thirdParty?.supplier?.brands.map((b) => b.id) ?? [])
+    setThirdPartySelectedName(fromCMDoc.thirdParty?.name ?? '')
+    setSelectedSupplierBrandIds(
+      fromCMDoc.thirdParty?.supplier?.brands.map((brand) => brand.id) ?? [],
+    )
     setScannedProductInfo(
       Object.fromEntries(
         fromCMDoc.documentItems.map((item) => [

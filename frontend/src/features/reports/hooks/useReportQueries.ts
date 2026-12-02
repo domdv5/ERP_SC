@@ -1,22 +1,12 @@
-import { useQuery, keepPreviousData } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import {
   getInventoryReport,
   getRotationReport,
   getAccountsReport,
   getSalesBySellerReport,
 } from '../api'
+import { REPORT_QUERY_OPTIONS, TOP_LIMIT } from '../reports.constants'
 import type { ReportRangeParams } from '../types'
-
-const STALE_TIME = 5 * 60 * 1000
-const GC_TIME = 30 * 60 * 1000
-const TOP_LIMIT = 10
-
-// Cache solo en el front: los filtros van en la key y keepPreviousData evita gráficos vacíos al cambiar de rango.
-const REPORT_QUERY_OPTIONS = {
-  staleTime: STALE_TIME,
-  gcTime: GC_TIME,
-  placeholderData: keepPreviousData,
-} as const
 
 export function useInventoryReport() {
   return useQuery({

@@ -21,30 +21,8 @@ import type { PickedParty } from '@/components/shared'
 import { formatCOP } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { formatDate } from '../accounts-payable.utils'
+import { STATUS_OPTIONS, SORT_OPTIONS, COLUMNS } from '../accounts-payable.constants'
 import type { PayableSuppliersStatus, PayableSuppliersSort } from '../types'
-
-const STATUS_OPTIONS: { value: PayableSuppliersStatus | ''; label: string }[] = [
-  { value: '', label: 'Todos' },
-  { value: 'with_balance', label: 'Con saldo' },
-  { value: 'settled', label: 'Al día' },
-]
-
-const SORT_OPTIONS: { value: PayableSuppliersSort; label: string }[] = [
-  { value: 'recent', label: 'Más recientes' },
-  { value: 'oldest_debt', label: 'Deuda más antigua' },
-]
-
-const COLUMNS = [
-  'Proveedor',
-  'Facturas',
-  'Total',
-  'Pagado',
-  'Saldo',
-  'Última compra',
-  'Último pago',
-  'Deuda más antigua',
-  'Estado',
-]
 
 export default function AccountsPayableListPage() {
   const navigate = useNavigate()
@@ -196,24 +174,24 @@ export default function AccountsPayableListPage() {
         <FilterRow className="border-b-2 border-ui-border-medium pt-3">
           <select
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value as PayableSuppliersStatus | '')}
+            onChange={(event) => setStatusFilter(event.target.value as PayableSuppliersStatus | '')}
             className="input-hard text-sm px-3 py-1.5 w-full sm:w-auto"
           >
-            {STATUS_OPTIONS.map((s) => (
-              <option key={s.value} value={s.value}>
-                {s.label}
+            {STATUS_OPTIONS.map((statusOption) => (
+              <option key={statusOption.value} value={statusOption.value}>
+                {statusOption.label}
               </option>
             ))}
           </select>
           <select
             value={sort}
-            onChange={(e) => setSort(e.target.value as PayableSuppliersSort)}
+            onChange={(event) => setSort(event.target.value as PayableSuppliersSort)}
             className="input-hard text-sm px-3 py-1.5 w-full sm:w-auto"
             aria-label="Ordenar por"
           >
-            {SORT_OPTIONS.map((s) => (
-              <option key={s.value} value={s.value}>
-                {s.label}
+            {SORT_OPTIONS.map((sortOption) => (
+              <option key={sortOption.value} value={sortOption.value}>
+                {sortOption.label}
               </option>
             ))}
           </select>
@@ -262,12 +240,12 @@ export default function AccountsPayableListPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b-2 border-ui-border-medium">
-                  {COLUMNS.map((h) => (
+                  {COLUMNS.map((column) => (
                     <th
-                      key={h}
+                      key={column}
                       className="text-left text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3"
                     >
-                      {h}
+                      {column}
                     </th>
                   ))}
                 </tr>

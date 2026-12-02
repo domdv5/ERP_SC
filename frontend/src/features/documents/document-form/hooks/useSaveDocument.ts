@@ -38,8 +38,8 @@ export function useSaveDocument({
       toast.success('Operación creada correctamente')
       navigate(`/documents/${doc.id}`)
     },
-    onError: (err: unknown) => {
-      toast.error(getApiErrorMessage(err, 'Error al crear la operación'))
+    onError: (error: unknown) => {
+      toast.error(getApiErrorMessage(error, 'Error al crear la operación'))
     },
   })
 
@@ -56,8 +56,8 @@ export function useSaveDocument({
       toast.success('Operación actualizada correctamente')
       navigate(`/documents/${doc.id}`)
     },
-    onError: (err: unknown) => {
-      toast.error(getApiErrorMessage(err, 'Error al actualizar la operación'))
+    onError: (error: unknown) => {
+      toast.error(getApiErrorMessage(error, 'Error al actualizar la operación'))
     },
   })
 

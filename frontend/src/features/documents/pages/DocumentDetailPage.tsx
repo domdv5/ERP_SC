@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { BackLink, DetailField } from '@/components/shared'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
@@ -36,10 +36,10 @@ import {
   duplicateDocument,
   printDocument,
 } from '../api'
-import type { DocumentType } from '../types'
-import type { VoidDocumentPayload } from '../api'
-import { DOCUMENT_VOID_REASON_LABELS } from '../types'
+import type { DocumentType, VoidDocumentPayload } from '../types'
 import { VoidDocumentDialog } from '../components/VoidDocumentDialog'
+import { ConfirmDialog } from '../components/ConfirmDialog'
+import { DocumentOpenButton } from '../components/DocumentOpenButton'
 import { usePermission } from '@/hooks/usePermission'
 import { cn, daysSince, formatDaysSince } from '@/lib/utils'
 import { formatCOP, docNumber, formatBogotaDateLong, formatDateOnlyLong } from '@/lib/format'
@@ -53,159 +53,22 @@ import { useAuthStore } from '@/stores/auth.store'
 import { invalidateAfterDocumentChange } from '@/lib/invalidation'
 import {
   DOC_TYPE_ACCENT,
+  DOCUMENT_VOID_REASON_LABELS,
+  PRINTABLE_TYPES,
   PV_CONVERSION_BADGE,
-  DVV_REFUND_METHOD_OPTIONS,
-  CREDIT_USABLE_IN_OPTIONS,
-  PAYMENT_METHOD_OPTIONS,
-} from '../document.constants'
+} from '../documents.constants'
+import {
+  creditStatusBadgeFor,
+  creditUsableInLabelFor,
+  extractPrintErrorMessage,
+  paymentMethodLabelFor,
+  refundMethodLabelFor,
+} from '../documents.utils'
 import { DOC_TYPE_BADGE, DOC_STATUS_BADGE } from '@/lib/document-badges'
-import { ReleaseItemsDialog } from '../components/ReleaseItemsDialog'
+import { ReleaseItemsDialog } from '../form/ReleaseItemsDialog'
 import { MissingStockDialog } from '../components/MissingStockDialog'
 import { getPendingQuantity, hasPendingItems, parseMissingStockError } from '../pending-items.rules'
 import { getApiErrorMessage } from '@/lib/api-error'
-
-// ─── label maps ──────────────────────────────────────────────────────────────
-
-// Tipos con PDF en GET /documents/:id/print
-const PRINTABLE_TYPES: ReadonlySet<DocumentType> = new Set<DocumentType>([
-  'CM',
-  'DVC',
-  'POS',
-  'COT',
-  'REM',
-  'DVV',
-  'PV',
-  'POSO',
-])
-
-const TYPE_LABELS = DOC_TYPE_BADGE
-const STATUS_LABELS = DOC_STATUS_BADGE
-
-const creditUsableInLabelFor = (value: string) =>
-  CREDIT_USABLE_IN_OPTIONS.find((o) => o.value === value)?.label ?? value
-
-const refundMethodLabelFor = (method: string) =>
-  DVV_REFUND_METHOD_OPTIONS.find((o) => o.value === method)?.label ?? method
-
-const paymentMethodLabelFor = (method: string) =>
-  PAYMENT_METHOD_OPTIONS.find((o) => o.value === method)?.label ?? method
-
-// Estado de una nota de saldo a favor: solo 'available' | 'used' en el backend.
-const CREDIT_STATUS_BADGE: Record<string, { label: string; className: string }> = {
-  available: {
-    label: 'Disponible',
-    className: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400',
-  },
-  used: {
-    label: 'Agotado',
-    className: 'bg-gray-100 text-gray-600 dark:bg-gray-500/20 dark:text-gray-400',
-  },
-}
-const creditStatusBadgeFor = (status: string) =>
-  CREDIT_STATUS_BADGE[status] ?? {
-    label: status,
-    className: 'bg-gray-100 text-gray-600 dark:bg-gray-500/20 dark:text-gray-400',
-  }
-
-// Con responseType file, un error también llega como archivo (no JSON); hay que leerlo como texto y parsearlo a mano.
-async function extractPrintErrorMessage(err: unknown): Promise<string | undefined> {
-  const data = (err as { response?: { data?: unknown } })?.response?.data
-  if (data instanceof Blob) {
-    try {
-      const parsed = JSON.parse(await data.text()) as { message?: string }
-      return parsed.message
-    } catch {
-      return undefined
-    }
-  }
-  return (data as { message?: string } | undefined)?.message
-}
-
-// ─── confirm dialog ───────────────────────────────────────────────────────────
-
-interface ConfirmDialogProps {
-  open: boolean
-  title: string
-  description: string
-  confirmLabel: string
-  confirmClass: string
-  isPending: boolean
-  onConfirm: () => void
-  onCancel: () => void
-  icon: React.ReactNode
-}
-
-function ConfirmDialog({
-  open,
-  title,
-  description,
-  confirmLabel,
-  confirmClass,
-  isPending,
-  onConfirm,
-  onCancel,
-  icon,
-}: ConfirmDialogProps) {
-  if (!open) return null
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
-      <div className="absolute inset-0 bg-black/60" onClick={onCancel} />
-      <div className="relative z-10 bg-surface rounded-2xl border-2 border-ui-border-medium shadow-2xl p-6 w-full max-w-md mx-4 max-h-[90vh] overflow-y-auto">
-        <div className="flex items-start gap-4">
-          <div className="shrink-0 mt-0.5">{icon}</div>
-          <div>
-            <h3 className="text-base text-content mb-2">{title}</h3>
-            <p className="text-sm text-content-secondary leading-relaxed">{description}</p>
-          </div>
-        </div>
-        <div className="flex justify-end gap-3 mt-6">
-          <button
-            type="button"
-            onClick={onCancel}
-            disabled={isPending}
-            className="btn-secondary px-4 py-2 text-sm disabled:opacity-60"
-          >
-            Cancelar
-          </button>
-          <button
-            type="button"
-            onClick={onConfirm}
-            disabled={isPending}
-            className={cn(
-              'flex items-center gap-2 px-4 py-2 text-sm disabled:opacity-60',
-              confirmClass,
-            )}
-          >
-            {isPending && <Loader2 className="w-4 h-4 animate-spin" />}
-            {confirmLabel}
-          </button>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-// Enlace a otro documento; sin permiso para ver ese tipo se muestra como texto plano.
-function DocumentLink({
-  canView,
-  onOpen,
-  className,
-  children,
-}: {
-  canView: boolean
-  onOpen: () => void
-  className?: string
-  children: ReactNode
-}) {
-  if (!canView) return <span className={className}>{children}</span>
-  return (
-    <button type="button" onClick={onOpen} className={cn('link-plain', className)}>
-      {children}
-    </button>
-  )
-}
-
-// ─── detail page ─────────────────────────────────────────────────────────────
 
 export default function DocumentDetailPage() {
   const { id } = useParams<{ id: string }>()
@@ -223,7 +86,7 @@ export default function DocumentDetailPage() {
   const canReleaseREM = usePermission('document.release.REM')
   const canConvertREM = usePermission('document.convert.REM')
   const canDuplicateCM = usePermission('document.create.CM')
-  const userPermissions = useAuthStore((s) => s.user?.permissions)
+  const userPermissions = useAuthStore((state) => state.user?.permissions)
   const canSeeType = (type: DocumentType) => canViewDocument(type, userPermissions ?? [])
 
   const {
@@ -244,7 +107,7 @@ export default function DocumentDetailPage() {
     queryFn: () => getMissingStock(id!),
     enabled: Boolean(id && doc && canCheckMissingStock(doc, userPermissions ?? [])),
   })
-  const missingStockByProduct = new Map(missingStock.map((s) => [s.productId, s]))
+  const missingStockByProduct = new Map(missingStock.map((item) => [item.productId, item]))
 
   // CMO: valores sin IVA; POSO: precio con IVA y subtotal/IVA separados por línea; IVA 19% guardado aparte; no mueven inventario ni cuentas.
   const isOfficialType = doc?.type === 'CMO' || doc?.type === 'POSO'
@@ -262,8 +125,8 @@ export default function DocumentDetailPage() {
           : 'Operación confirmada. El inventario fue actualizado.',
       )
     },
-    onError: (err: unknown) => {
-      const missingItems = parseMissingStockError(err)
+    onError: (error: unknown) => {
+      const missingItems = parseMissingStockError(error)
       if (missingItems) {
         // El 409 trae la lista al momento de confirmar: reemplaza la del chip, que pudo quedar vieja
         queryClient.setQueryData(['document', id, 'missing-stock'], missingItems)
@@ -271,7 +134,7 @@ export default function DocumentDetailPage() {
         setMissingStockOpen(true)
         return
       }
-      toast.error(getApiErrorMessage(err, 'Error al confirmar la operación'))
+      toast.error(getApiErrorMessage(error, 'Error al confirmar la operación'))
     },
   })
 
@@ -286,8 +149,8 @@ export default function DocumentDetailPage() {
           : 'Operación anulada. Los movimientos de inventario fueron revertidos.',
       )
     },
-    onError: (err: unknown) => {
-      toast.error(getApiErrorMessage(err, 'Error al anular la operación'))
+    onError: (error: unknown) => {
+      toast.error(getApiErrorMessage(error, 'Error al anular la operación'))
     },
   })
 
@@ -298,8 +161,8 @@ export default function DocumentDetailPage() {
       toast.success('Operación eliminada correctamente')
       navigate('/documents')
     },
-    onError: (err: unknown) => {
-      toast.error(getApiErrorMessage(err, 'Error al eliminar la operación'))
+    onError: (error: unknown) => {
+      toast.error(getApiErrorMessage(error, 'Error al eliminar la operación'))
     },
   })
 
@@ -311,8 +174,8 @@ export default function DocumentDetailPage() {
       toast.success(`Compra duplicada como ${newDocNumber}, editable como borrador.`)
       navigate(`/documents/${newDoc.id}/edit`)
     },
-    onError: (err: unknown) => {
-      toast.error(getApiErrorMessage(err, 'Error al duplicar la operación'))
+    onError: (error: unknown) => {
+      toast.error(getApiErrorMessage(error, 'Error al duplicar la operación'))
     },
   })
 
@@ -325,13 +188,12 @@ export default function DocumentDetailPage() {
       // rato en vez de al instante.
       setTimeout(() => URL.revokeObjectURL(url), 60_000)
     },
-    onError: async (err: unknown) => {
-      const msg = await extractPrintErrorMessage(err)
-      toast.error(msg ?? 'Error al generar el PDF')
+    onError: async (error: unknown) => {
+      const message = await extractPrintErrorMessage(error)
+      toast.error(message ?? 'Error al generar el PDF')
     },
   })
 
-  // ── loading / error states ────────────────────────────────────────────────
   if (isLoading) {
     return (
       <div className="space-y-6">
@@ -340,17 +202,17 @@ export default function DocumentDetailPage() {
           <div className="w-48 h-7 rounded-lg bg-surface-hover animate-pulse" />
         </div>
         <div className="bg-surface rounded-2xl border border-ui-border p-6 space-y-4">
-          {[...Array(4)].map((_, i) => (
+          {[...Array(4)].map((_, index) => (
             <div
-              key={i}
+              key={index}
               className="h-6 rounded-lg bg-surface-hover animate-pulse"
-              style={{ width: `${60 + i * 10}%` }}
+              style={{ width: `${60 + index * 10}%` }}
             />
           ))}
         </div>
         <div className="bg-surface rounded-2xl border border-ui-border p-6 space-y-3">
-          {[...Array(5)].map((_, i) => (
-            <div key={i} className="h-10 rounded-lg bg-surface-hover animate-pulse" />
+          {[...Array(5)].map((_, index) => (
+            <div key={index} className="h-10 rounded-lg bg-surface-hover animate-pulse" />
           ))}
         </div>
       </div>
@@ -373,9 +235,9 @@ export default function DocumentDetailPage() {
   }
 
   const docRef = docNumber(doc.type, doc.number)
-  const typeInfo = TYPE_LABELS[doc.type]
+  const typeInfo = DOC_TYPE_BADGE[doc.type]
   const accentInfo = DOC_TYPE_ACCENT[doc.type]
-  const statusInfo = STATUS_LABELS[doc.status]
+  const statusInfo = DOC_STATUS_BADGE[doc.status]
   const isDraft = doc.status === 'draft'
   const isConfirmed = doc.status === 'confirmed'
   const isVoided = doc.status === 'voided'
@@ -392,13 +254,13 @@ export default function DocumentDetailPage() {
   const canConvert = doc.type === 'PV' ? canConvertPV : doc.type === 'REM' ? canConvertREM : false
   // Bloque de estado de conversión que arma el backend; solo llega en preventas y remisiones, y aun así puede venir vacío.
   const pvConversion = isReservationType ? doc.pv?.conversion : undefined
-  const pvConvBadge =
+  const presaleConversionBadge =
     pvConversion && pvConversion.status !== 'none' ? PV_CONVERSION_BADGE[pvConversion.status] : null
   // Venta derivada todavía vigente. Mientras exista, el documento no se puede anular ni volver
   // a convertir: se ocultan esos botones y se ofrece un acceso directo a esa venta.
-  const pvActiveDerived = pvConversion?.documents.find((d) => d.status !== 'voided')
+  const pvActiveDerived = pvConversion?.documents.find((derived) => derived.status !== 'voided')
   // Antigüedad solo mientras la reserva sigue abierta: confirmada y sin conversión en curso ni hecha.
-  const pvAgeLabel =
+  const presaleAgeLabel =
     isReservationType && isConfirmed && pvConversion?.status === 'none'
       ? formatDaysSince(daysSince(doc.createdAt))
       : null
@@ -451,7 +313,7 @@ export default function DocumentDetailPage() {
 
   // Cuánto de itemsTotal se cubrió con saldo a favor; sin saldo aplicado, appliedCustomerCredits llega vacío y queda en 0.
   const creditsApplied =
-    doc.appliedCustomerCredits?.reduce((sum, c) => sum + Number(c.amount), 0) ?? 0
+    doc.appliedCustomerCredits?.reduce((sum, credit) => sum + Number(credit.amount), 0) ?? 0
   const netPaid = Math.max(itemsTotal - creditsApplied, 0)
 
   return (
@@ -503,9 +365,9 @@ export default function DocumentDetailPage() {
                     Con factura
                   </span>
                 )}
-                {pvConvBadge && (
-                  <span className={cn('pill-stamp', pvConvBadge.className)}>
-                    {pvConvBadge.label}
+                {presaleConversionBadge && (
+                  <span className={cn('pill-stamp', presaleConversionBadge.className)}>
+                    {presaleConversionBadge.label}
                   </span>
                 )}
               </div>
@@ -666,7 +528,9 @@ export default function DocumentDetailPage() {
           <DetailField icon={Calendar} label="Fecha" value={formatDateOnlyLong(doc.date)} />
 
           {/* Antigüedad — solo mientras la PV sigue abierta (confirmada, sin conversión) */}
-          {pvAgeLabel && <DetailField icon={Clock} label="Antigüedad" value={pvAgeLabel} />}
+          {presaleAgeLabel && (
+            <DetailField icon={Clock} label="Antigüedad" value={presaleAgeLabel} />
+          )}
 
           {doc.thirdParty && (
             <DetailField
@@ -708,13 +572,13 @@ export default function DocumentDetailPage() {
               icon={Link2}
               label="Compra de origen"
               value={
-                <DocumentLink
+                <DocumentOpenButton
                   canView={canSeeType(doc.sourceDocument.type)}
                   onOpen={() => navigate(`/documents/${doc.sourceDocument!.id}`)}
                   className="text-sm font-mono"
                 >
                   {docNumber(doc.sourceDocument.type, doc.sourceDocument.number)}
-                </DocumentLink>
+                </DocumentOpenButton>
               }
             />
           )}
@@ -728,7 +592,7 @@ export default function DocumentDetailPage() {
                 doc.officialPurchases && doc.officialPurchases.length > 0 ? (
                   <div className="flex flex-col gap-0.5">
                     {doc.officialPurchases.map((cmo) => (
-                      <DocumentLink
+                      <DocumentOpenButton
                         key={cmo.id}
                         canView={canSeeType(cmo.type)}
                         onOpen={() => navigate(`/documents/${cmo.id}`)}
@@ -739,7 +603,7 @@ export default function DocumentDetailPage() {
                           {' · '}
                           {cmo.status === 'confirmed' ? 'confirmada' : 'borrador'}
                         </span>
-                      </DocumentLink>
+                      </DocumentOpenButton>
                     ))}
                   </div>
                 ) : (
@@ -860,12 +724,12 @@ export default function DocumentDetailPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-ui-border">
-                  {itemHeaders.map((h) => (
+                  {itemHeaders.map((header) => (
                     <th
-                      key={h}
+                      key={header}
                       className="text-left text-[13px] font-semibold text-content-muted uppercase tracking-wider px-5 py-3"
                     >
-                      {h}
+                      {header}
                     </th>
                   ))}
                 </tr>
@@ -1059,16 +923,20 @@ export default function DocumentDetailPage() {
                   {credit.applications.length > 0 && (
                     <div className="mt-3 border-t border-ui-divide pt-3 space-y-1.5">
                       <p className="text-[13px] text-content-muted font-accent">Aplicado en</p>
-                      {credit.applications.map((app) => (
-                        <DocumentLink
-                          key={app.id}
-                          canView={app.saleDocument !== null && canSeeType(app.saleDocument.type)}
-                          onOpen={() => navigate(`/documents/${app.saleDocumentId}`)}
+                      {credit.applications.map((application) => (
+                        <DocumentOpenButton
+                          key={application.id}
+                          canView={
+                            application.saleDocument !== null &&
+                            canSeeType(application.saleDocument.type)
+                          }
+                          onOpen={() => navigate(`/documents/${application.saleDocumentId}`)}
                           className="flex items-center gap-2 text-sm"
                         >
                           <ArrowRight className="w-3.5 h-3.5" />
-                          {formatCOP(Number(app.amount))} · {formatBogotaDateLong(app.appliedAt)}
-                        </DocumentLink>
+                          {formatCOP(Number(application.amount))} ·{' '}
+                          {formatBogotaDateLong(application.appliedAt)}
+                        </DocumentOpenButton>
                       ))}
                     </div>
                   )}
@@ -1112,14 +980,14 @@ export default function DocumentDetailPage() {
                       </div>
                     </div>
                     {origin && (
-                      <DocumentLink
+                      <DocumentOpenButton
                         canView={canSeeType(origin.type)}
                         onOpen={() => navigate(`/documents/${origin.id}`)}
                         className="flex items-center gap-1.5 text-sm"
                       >
                         Origen {docNumber(origin.type, origin.number)}
                         <ArrowRight className="w-3.5 h-3.5" />
-                      </DocumentLink>
+                      </DocumentOpenButton>
                     )}
                   </div>
                 )
@@ -1127,8 +995,6 @@ export default function DocumentDetailPage() {
             </div>
           </div>
         )}
-
-      {/* ── Dialogs ────────────────────────────────────────────────────────── */}
 
       {/* Confirm document */}
       <ConfirmDialog

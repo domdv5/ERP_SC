@@ -11,6 +11,14 @@ Un PR por fase; la prueba `src/architecture.test.ts` controla los límites.
 - S4: lo común a varios módulos va a `components/shared/` o `lib/`; `components/layout`, `router`, `stores`, `config` quedan donde están.
 - S5: regla escrita en frontend/CLAUDE.md (todo módulo nuevo nace en features/).
 - S6: sin cambios de comportamiento: tsc, vitest y build pasan; las pantallas se ven igual.
+- S7: estándar único para TODOS los módulos (pedido: "quiero que mires cada unoooooo a nivel profundo y que tenga consitencias todosssss"):
+  - Raíz: `api.ts`, `types.ts` (solo tipos, nada en tiempo de ejecución), `index.ts`; `<módulo>.constants.ts` (mapas de etiquetas, colores, opciones, motivos), `<módulo>.rules.ts`/`<tema>.rules.ts` (reglas y cálculos), `<módulo>.utils.ts` (ayudas sin regla). `api.ts`/`types.ts` solo si el módulo tiene API/tipos propios (no se crean vacíos).
+  - `pages/`: solo pantallas de ruta; una página no declara componentes, constantes de más de 3 entradas ni funciones con lógica (van a `components/`, `.constants.ts`, `.rules.ts`/`.utils.ts`).
+  - `components/`: un componente exportado por archivo; ayudas privadas chicas de ese componente pueden quedarse en su archivo.
+  - `hooks/`: custom hooks del módulo.
+  - `form/`: SIEMPRE que el módulo tenga un formulario: el componente del formulario (si no es una página), `<nombre>-form.schema.ts` (el schema nunca dentro del componente/página), `<nombre>-form.utils.ts` (valores iniciales/mapeos), y `use<Nombre>Form.ts` cuando el formulario maneja estado propio además de registrar y enviar (listas, toggles, cálculos).
+  - Sub-carpeta por pantalla grande (documents/pos-checkout, documents/document-form) con el mismo orden adentro.
+  - Nombres: archivos no-componente con guiones y sufijo; identificadores sin abreviaturas (regla del CLAUDE.md raíz).
 
 ## Tasks
 
@@ -20,6 +28,8 @@ Un PR por fase; la prueba `src/architecture.test.ts` controla los límites.
 - T4 (S2-S4, S6): fase 4: documents. Commit: 882fa57
 - T6 (S2-S4, S6): reorden interno de documents (L9). Commit: 8fd5c96
 - T7 (S2-S4, S6): convención de nombres + form/ (L10). Commit: c5ea017
+- T8 (S7): auditoría profunda + aplicar el estándar en los 17 módulos (solo mover/extraer). Commit: (este commit)
+- T9 (S7): componentes repetidos → compartidos (Field/Input/Select, ConfirmDialog, StatusBadge). Commit: —
 - T5 (S2-S6): fase 5: limpieza (services/ y types/ borrados; hooks/ solo compartidos). Commit: ca36d12
 
 ## Log
@@ -34,3 +44,5 @@ Un PR por fase; la prueba `src/architecture.test.ts` controla los límites.
 - L8: Judgment Day (2 jueces ciegos) sobre 684781f..17dd748: 0 hallazgos graves (CRITICAL/BLOCKER). Informativos: JD-B-001 (software-architect.md con rutas viejas), JD-B-002 y JD-A-002 (rutas viejas en frontend/CLAUDE.md), JD-A-001 (regla de imports del CLAUDE.md contradecía la de features/) → corregidos en docs; JD-A-003 (lib/hooks/shared dependen de algunos index de features; sin ciclos hoy) → queda como mejora futura.
 - L9: "dale" (2026-12-02) → reordenar dentro de documents: `pos-checkout/` y `document-form/` con `components/`, `hooks/` y reglas sueltas; separar `pos-checkout.utils.ts` en `pending-items.ts` (raíz: pendientes y faltantes, lo usan detalle y ReleaseItemsDialog) y `pos-checkout/checkout.utils.ts` (cobro); `void-document.utils.ts` junto a `components/VoidDocumentDialog`. Regla en CLAUDE.md: pantalla grande = sub-carpeta con el orden de un módulo. Solo mover. Commit extra en PR #128.
 - L10: "si" (2026-12-02) → convención de nombres y carpeta de formulario: archivos no-componente con guiones; sufijos `.schema.ts` (validación de form), `.rules.ts` (reglas de negocio y cálculos), `.utils.ts` (ayudas sin regla de negocio), `.constants.ts`, `.types.ts`; `form/` solo donde el formulario tiene varias piezas propias (Recibos, Egresos); `document-form.schema.ts` entra a `document-form/`. Componentes y hooks sin cambio. Solo renombrar/mover.
+- L11: "y en unas si hay carptra form y en otra no???  osea quiero que mires cada unoooooo a nivel profundo y que tenga consitencias todosssssssssssssssssssssssssss" → auditoría de los 202 archivos (gentle-ai-explore); estándar S7; error reconocido: la regla de form/ dependía de cuántos archivos tenía el formulario.
+- L12: T8 verificado: tsc OK, vitest 276/276, build OK; comparación de todos los textos de features/ (analizador de TypeScript) antes/después: solo un "es-CO" menos (formatQty duplicada unificada); navegador: 16 listados + detalles, 4 formularios de alta, modales de terceros/productos/usuarios y panel de excedentes sin errores en consola.

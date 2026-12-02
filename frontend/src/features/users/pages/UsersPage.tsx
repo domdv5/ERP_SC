@@ -3,11 +3,13 @@ import { useDebounce } from 'use-debounce'
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { Users, UserCheck, ShieldCheck, Plus, Pencil } from 'lucide-react'
-import { getUsers, getRoles, createUser, updateUser, getRoleLabel } from '../api'
+import { getUsers, getRoles, createUser, updateUser } from '../api'
+import { getRoleLabel, getRoleNames } from '../users.utils'
 import { getApiErrorMessage } from '@/lib/api-error'
-import type { AppUser, CreateUserPayload, UpdateUserPayload } from '../api'
-import { UserForm } from '../components/UserForm'
-import type { UserFormValues } from '../components/UserForm'
+import type { AppUser, CreateUserPayload, UpdateUserPayload } from '../types'
+import { UserForm } from '../form/UserForm'
+import type { UserFormValues } from '../form/user-form.schema'
+import { UserAvatar } from '../components/UserAvatar'
 import {
   StatsGrid,
   TableToolbar,
@@ -21,27 +23,6 @@ import {
 import { usePermission } from '@/hooks/usePermission'
 import { cn } from '@/lib/utils'
 import { formatBogotaDate } from '@/lib/format'
-
-// ─── Helpers ────────────────────────────────────────────────────────────
-
-function getRoleNames(user: AppUser): string {
-  return user.userRoles.map((ur) => getRoleLabel(ur.role.name)).join(', ') || '—'
-}
-
-function UserAvatar({ name }: { name: string }) {
-  const initials = name
-    .split(' ')
-    .slice(0, 2)
-    .map((n) => n[0]?.toUpperCase() ?? '')
-    .join('')
-  return (
-    <div className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0 avatar-outline">
-      {initials}
-    </div>
-  )
-}
-
-// ─── Page ───────────────────────────────────────────────────────────────
 
 export default function UsersPage() {
   const queryClient = useQueryClient()
@@ -95,7 +76,7 @@ export default function UsersPage() {
       setFormOpen(false)
       toast.success('Usuario creado correctamente')
     },
-    onError: (err) => toast.error(getApiErrorMessage(err, 'Error al crear el usuario')),
+    onError: (error) => toast.error(getApiErrorMessage(error, 'Error al crear el usuario')),
   })
 
   const { mutate: update, isPending: isUpdating } = useMutation({
@@ -106,7 +87,7 @@ export default function UsersPage() {
       setEditing(null)
       toast.success('Usuario actualizado correctamente')
     },
-    onError: (err) => toast.error(getApiErrorMessage(err, 'Error al actualizar el usuario')),
+    onError: (error) => toast.error(getApiErrorMessage(error, 'Error al actualizar el usuario')),
   })
 
   const statCards = [
@@ -196,13 +177,13 @@ export default function UsersPage() {
           <FilterRow>
             <select
               value={roleId}
-              onChange={(e) => setRoleId(e.target.value)}
+              onChange={(event) => setRoleId(event.target.value)}
               className="input-hard text-sm px-3 py-1.5 max-w-full"
             >
               <option value="">Todos los roles</option>
-              {roles.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {getRoleLabel(r.name)}
+              {roles.map((role) => (
+                <option key={role.id} value={role.id}>
+                  {getRoleLabel(role.name)}
                 </option>
               ))}
             </select>
@@ -231,22 +212,22 @@ export default function UsersPage() {
               <thead>
                 <tr className="border-b-2 border-ui-border-medium">
                   {['Usuario', 'Nombre de usuario', 'Roles', 'Estado', 'Creado', 'Acciones'].map(
-                    (h) => (
+                    (header) => (
                       <th
-                        key={h}
+                        key={header}
                         className="text-left text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3"
                       >
-                        {h}
+                        {header}
                       </th>
                     ),
                   )}
                 </tr>
               </thead>
               <tbody className="divide-y divide-ui-divide">
-                {items.map((u) => (
+                {items.map((user) => (
                   <tr
-                    key={u.id}
-                    onClick={canManage ? () => setEditing(u) : undefined}
+                    key={user.id}
+                    onClick={canManage ? () => setEditing(user) : undefined}
                     className={cn(
                       'hover:bg-surface-raised transition-colors group',
                       canManage && 'cursor-pointer',
@@ -255,20 +236,20 @@ export default function UsersPage() {
                     {/* Name + avatar */}
                     <td className="px-5 py-3.5">
                       <div className="flex items-center gap-3">
-                        <UserAvatar name={u.name} />
-                        <p className="font-medium text-content">{u.name}</p>
+                        <UserAvatar name={user.name} />
+                        <p className="font-medium text-content">{user.name}</p>
                       </div>
                     </td>
 
                     {/* Username */}
                     <td className="px-5 py-3.5">
-                      <p className="font-mono text-xs text-content-muted">{u.username}</p>
+                      <p className="font-mono text-xs text-content-muted">{user.username}</p>
                     </td>
 
                     {/* Roles */}
                     <td className="px-5 py-3.5 max-w-[220px]">
                       <p className="text-xs text-content-muted truncate capitalize">
-                        {getRoleNames(u)}
+                        {getRoleNames(user)}
                       </p>
                     </td>
 
@@ -277,19 +258,19 @@ export default function UsersPage() {
                       <span
                         className={cn(
                           'pill-stamp',
-                          u.active
+                          user.active
                             ? 'bg-green-100 text-green-700 dark:bg-green-500/20 dark:text-green-400'
                             : 'bg-surface-hover text-content-muted',
                         )}
                       >
-                        {u.active ? 'Activo' : 'Inactivo'}
+                        {user.active ? 'Activo' : 'Inactivo'}
                       </span>
                     </td>
 
                     {/* Created date */}
                     <td className="px-5 py-3.5">
                       <p className="text-xs text-content-faint font-accent">
-                        {formatBogotaDate(u.createdAt)}
+                        {formatBogotaDate(user.createdAt)}
                       </p>
                     </td>
 
@@ -298,9 +279,9 @@ export default function UsersPage() {
                       {canManage && (
                         <div className="flex items-center gap-2 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity">
                           <button
-                            onClick={(e) => {
-                              e.stopPropagation()
-                              setEditing(u)
+                            onClick={(event) => {
+                              event.stopPropagation()
+                              setEditing(user)
                             }}
                             className="p-1.5 rounded-lg text-content-faint hover:text-brand-secondary hover:bg-brand-secondary/10 transition-colors"
                           >

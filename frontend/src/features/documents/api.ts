@@ -1,12 +1,7 @@
 import { api } from '@/lib/api'
 import type { ApiResponse } from '@/lib/api'
-import type { DocumentVoidReason } from '@contracts/documents'
-
-export interface VoidDocumentPayload {
-  reason?: DocumentVoidReason
-  reasonOther?: string
-}
 import type {
+  VoidDocumentPayload,
   DocumentDetail,
   DocumentListItem,
   DocumentMeta,

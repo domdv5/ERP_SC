@@ -1,7 +1,7 @@
 import { formatBogotaDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type { InventoryCaseMovement } from '../types'
-import { formatSignedQuantity, getMovementLabel } from '../inventory-cases.constants'
+import { formatSignedQuantity, formatTime, getMovementLabel } from '../inventory-cases.utils'
 import { DocumentLink } from './DocumentLink'
 
 interface CaseMovementsTableProps {
@@ -13,13 +13,6 @@ interface CaseMovementsTableProps {
   // Sin onSelectOrigin la tabla es de solo lectura (caso cerrado o sin permiso de cierre).
   onSelectOrigin?: (documentId: string) => void
 }
-
-const formatTime = (iso: string) =>
-  new Date(iso).toLocaleTimeString('es-CO', {
-    hour: 'numeric',
-    minute: '2-digit',
-    timeZone: 'America/Bogota',
-  })
 
 export function CaseMovementsTable({
   movements,
@@ -33,12 +26,12 @@ export function CaseMovementsTable({
       <table className="w-full text-sm whitespace-nowrap">
         <thead>
           <tr className="border-b border-ui-border">
-            {['Fecha', 'Documento', 'Tipo', 'Cant.', 'Stock', 'Usuario'].map((h) => (
+            {['Fecha', 'Documento', 'Tipo', 'Cant.', 'Stock', 'Usuario'].map((header) => (
               <th
-                key={h}
+                key={header}
                 className="text-left text-xs font-semibold text-content-faint uppercase tracking-wider px-4 py-3"
               >
-                {h}
+                {header}
               </th>
             ))}
             {onSelectOrigin && (
