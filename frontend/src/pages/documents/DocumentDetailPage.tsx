@@ -921,14 +921,14 @@ export default function DocumentDetailPage() {
                           </td>
                         </>
                       )}
-                      <td className="px-5 py-3.5 text-content">
+                      <td className="px-5 py-3.5 text-content font-semibold">
                         {itemUnitCost(item) > 0 ? formatCOP(itemUnitCost(item)) : '—'}
                       </td>
-                      <td className="px-5 py-3.5 text-content font-medium">
+                      <td className="px-5 py-3.5 text-content font-semibold">
                         {itemSubtotal(item) > 0 ? formatCOP(itemSubtotal(item)) : '—'}
                       </td>
                       {isOfficialType && (
-                        <td className="px-5 py-3.5 text-content">
+                        <td className="px-5 py-3.5 text-content font-semibold">
                           {itemTax(item) > 0 ? formatCOP(itemTax(item)) : '—'}
                         </td>
                       )}
@@ -944,7 +944,7 @@ export default function DocumentDetailPage() {
                       <td className="px-5 py-2.5 text-[13px] font-semibold text-content-muted uppercase tracking-wider">
                         Subtotal
                       </td>
-                      <td className="px-5 py-2.5 text-sm text-content-secondary">
+                      <td className="px-5 py-2.5 text-sm font-semibold text-content">
                         {formatCOP(itemsTotal)}
                       </td>
                       <td />
@@ -954,7 +954,7 @@ export default function DocumentDetailPage() {
                       <td className="px-5 py-2.5 text-[13px] font-semibold text-content-muted uppercase tracking-wider">
                         IVA (19%)
                       </td>
-                      <td className="px-5 py-2.5 text-sm text-content-secondary">
+                      <td className="px-5 py-2.5 text-sm font-semibold text-content">
                         {formatCOP(taxTotal)}
                       </td>
                       <td />
@@ -977,7 +977,7 @@ export default function DocumentDetailPage() {
                       <td className="px-5 py-3 text-[13px] font-semibold text-content-muted uppercase tracking-wider">
                         Total
                       </td>
-                      <td className="px-5 py-3 text-sm font-medium text-content-secondary">
+                      <td className="px-5 py-3 text-sm font-semibold text-content">
                         {formatCOP(itemsTotal)}
                       </td>
                     </tr>
@@ -986,7 +986,7 @@ export default function DocumentDetailPage() {
                       <td className="px-5 py-2 text-[13px] font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
                         Saldo a favor aplicado
                       </td>
-                      <td className="px-5 py-2 text-sm font-medium text-emerald-600 dark:text-emerald-400">
+                      <td className="px-5 py-2 text-sm font-semibold text-emerald-600 dark:text-emerald-400">
                         − {formatCOP(creditsApplied)}
                       </td>
                     </tr>
@@ -1006,7 +1006,7 @@ export default function DocumentDetailPage() {
                     <td className="px-5 py-3.5 text-[13px] font-semibold text-content-muted uppercase tracking-wider">
                       Total
                     </td>
-                    <td className="px-5 py-3.5 text-sm font-medium text-content-secondary">
+                    <td className="px-5 py-3.5 text-sm font-semibold text-content">
                       {formatCOP(itemsTotal)}
                     </td>
                   </tr>
