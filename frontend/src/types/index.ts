@@ -85,30 +85,6 @@ export type {
   SupplierStatementTotals,
 } from './accounts-payable.types'
 export type {
-  SupplierPayment,
-  SupplierPaymentAllocation,
-  SupplierPaymentAllocationAccountPayable,
-  SupplierPaymentCredit,
-  SupplierPaymentCreditApplication,
-  SupplierPaymentListItem,
-  SupplierPaymentListMeta,
-  SupplierPaymentListResponse,
-  SupplierPaymentOpenItems,
-  SupplierPaymentOpenPayable,
-  SupplierPaymentMethodLine,
-  TreasuryPaymentMethod,
-  SupplierPaymentVoidReason,
-  GetSupplierPaymentsParams,
-  CreateSupplierPaymentPayload,
-  CreateSupplierPaymentPayablePayload,
-  CreateSupplierPaymentCreditPayload,
-  CreateSupplierPaymentMethodPayload,
-} from './supplier-payment.types'
-export {
-  TREASURY_PAYMENT_METHOD_LABELS,
-  SUPPLIER_PAYMENT_VOID_REASON_LABELS,
-} from './supplier-payment.types'
-export type {
   AccountsReceivable,
   AccountsReceivableDetail,
   AccountsReceivableHistoryEntry,
@@ -130,28 +106,6 @@ export type {
   ReceivableDocument,
   ReceivableDocumentRef,
 } from './accounts-receivable.types'
-export type {
-  CustomerPayment,
-  CustomerPaymentAllocation,
-  CustomerPaymentAllocationAccountReceivable,
-  CustomerPaymentBranch,
-  CustomerPaymentCreditApplication,
-  CustomerPaymentDiscountReason,
-  CustomerPaymentListItem,
-  CustomerPaymentListMeta,
-  CustomerPaymentListResponse,
-  CustomerPaymentOpenCredit,
-  CustomerPaymentOpenItems,
-  CustomerPaymentOpenReceivable,
-  CustomerPaymentMethodLine,
-  GetCustomerPaymentsParams,
-  CreateCustomerPaymentCreditPayload,
-  CreateCustomerPaymentPayload,
-  CreateCustomerPaymentReceivablePayload,
-  CreateCustomerPaymentMethodPayload,
-  CustomerPaymentVoidReason,
-} from './customer-payment.types'
-export { CUSTOMER_PAYMENT_VOID_REASON_LABELS } from './customer-payment.types'
 export type { SystemStatus, SystemStatusActivatedBy } from './system.types'
 export type {
   OfficialLedgerItem,

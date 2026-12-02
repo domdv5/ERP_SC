@@ -5,18 +5,15 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 
-import {
-  getCustomerPaymentOpenItems,
-  createCustomerPayment,
-} from '@/services/customer-payments.service'
+import { getCustomerPaymentOpenItems, createCustomerPayment } from '../api'
 import {
   customerPaymentFormSchema,
   type CustomerPaymentFormValues,
-} from './customer-payment-form.schema'
-import { calculateCreditPending } from './customer-payment-totals'
+} from '../customer-payment-form.schema'
+import { calculateCreditPending } from '../customer-payment-totals'
 import { canUseCredit, findCreditOverflowIndex } from '@/lib/credit-application'
-import type { CreateCustomerPaymentPayload } from '@/types'
-import type { CustomerPaymentBranch } from '@/types/customer-payment.types'
+import type { CreateCustomerPaymentPayload } from '../types'
+import type { CustomerPaymentBranch } from '../types'
 import { todayInBogota } from '@/lib/format'
 import { useCustomerBranches } from '@/hooks/useCustomerBranches'
 import { getApiErrorMessage } from '@/lib/api-error'

@@ -1,13 +1,13 @@
-import { api } from './api'
+import { api } from '@/services/api'
+import type { ApiResponse } from '@/types'
 import type {
-  ApiResponse,
   CustomerPayment,
   CustomerPaymentListResponse,
   GetCustomerPaymentsParams,
   CustomerPaymentOpenItems,
   CreateCustomerPaymentPayload,
   CustomerPaymentVoidReason,
-} from '@/types'
+} from './types'
 
 export async function getCustomerPayments(
   params?: GetCustomerPaymentsParams,

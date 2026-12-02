@@ -1,13 +1,13 @@
-import { api } from './api'
+import { api } from '@/services/api'
+import type { ApiResponse } from '@/types'
 import type {
-  ApiResponse,
   SupplierPayment,
   SupplierPaymentListResponse,
   GetSupplierPaymentsParams,
   SupplierPaymentOpenItems,
   CreateSupplierPaymentPayload,
   SupplierPaymentVoidReason,
-} from '@/types'
+} from './types'
 
 export async function getSupplierPayments(
   params?: GetSupplierPaymentsParams,

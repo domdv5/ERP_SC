@@ -5,14 +5,14 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { Wallet, Banknote, HandCoins, Landmark, Hash, StickyNote, XCircle, Ban } from 'lucide-react'
 
-import { getSupplierPayment, voidSupplierPayment } from '@/services/supplier-payments.service'
+import { getSupplierPayment, voidSupplierPayment } from '../api'
 import { usePermission } from '@/hooks/usePermission'
 import { getApiErrorMessage } from '@/lib/api-error'
 import { formatCOP, docNumber, formatDateOnly, formatDateTimeBogota } from '@/lib/format'
-import { TREASURY_PAYMENT_METHOD_LABELS, SUPPLIER_PAYMENT_VOID_REASON_LABELS } from '@/types'
-import type { SupplierPaymentVoidReason } from '@/types'
-import { VoidSupplierPaymentDialog } from './VoidSupplierPaymentDialog'
-import { getExcessCreditLabel } from './supplier-payment-form.utils'
+import { TREASURY_PAYMENT_METHOD_LABELS, SUPPLIER_PAYMENT_VOID_REASON_LABELS } from '../types'
+import type { SupplierPaymentVoidReason } from '../types'
+import { VoidSupplierPaymentDialog } from '../components/VoidSupplierPaymentDialog'
+import { getExcessCreditLabel } from '../supplier-payment-form.utils'
 
 const VOID_INVALIDATE_KEYS = [
   'supplier-payments',

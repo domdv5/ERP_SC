@@ -1,31 +1,31 @@
 import { useState } from 'react'
 import { AlertTriangle, Loader2 } from 'lucide-react'
-import { SUPPLIER_PAYMENT_VOID_REASON_LABELS } from '@/types'
-import type { SupplierPaymentVoidReason } from '@/types'
+import { CUSTOMER_PAYMENT_VOID_REASON_LABELS } from '../types'
+import type { CustomerPaymentVoidReason } from '../types'
 
 const MAX_REASON_LENGTH = 500
 
-const REASON_OPTIONS = Object.entries(SUPPLIER_PAYMENT_VOID_REASON_LABELS) as [
-  SupplierPaymentVoidReason,
+const REASON_OPTIONS = Object.entries(CUSTOMER_PAYMENT_VOID_REASON_LABELS) as [
+  CustomerPaymentVoidReason,
   string,
 ][]
 
-interface VoidSupplierPaymentDialogProps {
+interface VoidCustomerPaymentDialogProps {
   open: boolean
-  supplierPaymentLabel: string
+  customerPaymentLabel: string
   isPending: boolean
-  onConfirm: (vars: { reason: SupplierPaymentVoidReason; reasonOther?: string }) => void
+  onConfirm: (vars: { reason: CustomerPaymentVoidReason; reasonOther?: string }) => void
   onCancel: () => void
 }
 
-export function VoidSupplierPaymentDialog({
+export function VoidCustomerPaymentDialog({
   open,
-  supplierPaymentLabel,
+  customerPaymentLabel,
   isPending,
   onConfirm,
   onCancel,
-}: VoidSupplierPaymentDialogProps) {
-  const [reason, setReason] = useState<SupplierPaymentVoidReason | ''>('')
+}: VoidCustomerPaymentDialogProps) {
+  const [reason, setReason] = useState<CustomerPaymentVoidReason | ''>('')
   const [reasonOther, setReasonOther] = useState('')
   if (!open) return null
 
@@ -42,22 +42,24 @@ export function VoidSupplierPaymentDialog({
             <AlertTriangle className="w-5 h-5 text-red-500" />
           </div>
           <div className="min-w-0 flex-1">
-            <h3 className="text-base text-content mb-2">Anular egreso {supplierPaymentLabel}</h3>
+            <h3 className="text-base text-content mb-2">
+              Anular recibo de caja {customerPaymentLabel}
+            </h3>
             <p className="text-sm text-content-secondary leading-relaxed">
-              Las facturas abonadas vuelven a quedar con su saldo y los saldos a favor usados
-              vuelven a estar disponibles. Esto no devuelve dinero: si el pago sí salió del banco,
-              regístralo de nuevo correctamente.
+              Las facturas cobradas vuelven a quedar con su saldo pendiente y los saldos a favor
+              usados vuelven a estar disponibles. Esto no devuelve dinero: el sistema no lleva la
+              caja, así que si ya recibiste el dinero, debes devolverlo aparte.
             </p>
             <label
-              htmlFor="void-supplier-payment-reason"
+              htmlFor="void-customer-payment-reason"
               className="block text-xs text-content-faint mt-4 mb-1.5"
             >
               Motivo
             </label>
             <select
-              id="void-supplier-payment-reason"
+              id="void-customer-payment-reason"
               value={reason}
-              onChange={(e) => setReason(e.target.value as SupplierPaymentVoidReason | '')}
+              onChange={(e) => setReason(e.target.value as CustomerPaymentVoidReason | '')}
               disabled={isPending}
               className="input-hard w-full px-3 py-2 text-sm text-content border-ui-border-medium"
             >
@@ -106,7 +108,7 @@ export function VoidSupplierPaymentDialog({
             className="btn-danger flex items-center gap-2 px-4 py-2 text-sm disabled:opacity-60"
           >
             {isPending && <Loader2 className="w-4 h-4 animate-spin" />}
-            Anular egreso
+            Anular recibo de caja
           </button>
         </div>
       </div>

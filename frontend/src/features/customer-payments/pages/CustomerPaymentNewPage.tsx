@@ -18,16 +18,16 @@ import type { ComboboxOption } from '@/components/shared'
 import { formatCOP, docNumber, formatDateOnly } from '@/lib/format'
 import { getFirstErrorMessage } from '@/lib/form-errors'
 import { cn } from '@/lib/utils'
-import { useCustomerPaymentForm, NO_BRANCH } from './useCustomerPaymentForm'
+import { useCustomerPaymentForm, NO_BRANCH } from '../hooks/useCustomerPaymentForm'
 import {
   CREDITS_OVERFLOW_MESSAGE,
   CUSTOMER_PAYMENT_METHODS,
   CUSTOMER_PAYMENT_DISCOUNT_REASONS,
   CUSTOMER_PAYMENT_DISCOUNT_REASON_LABELS,
-} from './customer-payment-form.schema'
-import { TREASURY_PAYMENT_METHOD_LABELS } from '@/types'
+} from '../customer-payment-form.schema'
+import { TREASURY_PAYMENT_METHOD_LABELS } from '@/features/supplier-payments'
 import type { ThirdPartyDetail } from '@/types/third-party.types'
-import type { CustomerPaymentOpenCredit } from '@/types/customer-payment.types'
+import type { CustomerPaymentOpenCredit } from '../types'
 
 // ─── confirm dialog ───────────────────────────────────────────────────────────
 // Mismo patrón que SupplierPaymentNewPage.tsx: overlay + card, sin librería de modales.

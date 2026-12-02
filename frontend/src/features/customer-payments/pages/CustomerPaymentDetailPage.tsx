@@ -15,16 +15,17 @@ import {
   Ban,
 } from 'lucide-react'
 
-import { getCustomerPayment, voidCustomerPayment } from '@/services/customer-payments.service'
+import { getCustomerPayment, voidCustomerPayment } from '../api'
 import { usePermission } from '@/hooks/usePermission'
 import { getApiErrorMessage } from '@/lib/api-error'
 import { invalidateAfterCustomerPaymentVoid } from '@/lib/invalidation'
 import { formatCOP, docNumber, formatDateOnly, formatDateTimeBogota } from '@/lib/format'
-import { TREASURY_PAYMENT_METHOD_LABELS, CUSTOMER_PAYMENT_VOID_REASON_LABELS } from '@/types'
-import type { CustomerPaymentVoidReason } from '@/types'
-import { VoidCustomerPaymentDialog } from './VoidCustomerPaymentDialog'
-import { CUSTOMER_PAYMENT_DISCOUNT_REASON_LABELS } from './customer-payment-form.schema'
-import { calculateAllocationCash, sumAmounts } from './customer-payment-totals'
+import { TREASURY_PAYMENT_METHOD_LABELS } from '@/features/supplier-payments'
+import { CUSTOMER_PAYMENT_VOID_REASON_LABELS } from '../types'
+import type { CustomerPaymentVoidReason } from '../types'
+import { VoidCustomerPaymentDialog } from '../components/VoidCustomerPaymentDialog'
+import { CUSTOMER_PAYMENT_DISCOUNT_REASON_LABELS } from '../customer-payment-form.schema'
+import { calculateAllocationCash, sumAmounts } from '../customer-payment-totals'
 
 export default function CustomerPaymentDetailPage() {
   const { id } = useParams<{ id: string }>()

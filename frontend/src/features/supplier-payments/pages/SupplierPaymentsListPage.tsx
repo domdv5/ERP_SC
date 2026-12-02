@@ -4,7 +4,7 @@ import { useQuery, keepPreviousData } from '@tanstack/react-query'
 import { useDebounce } from 'use-debounce'
 import { Wallet, Plus } from 'lucide-react'
 
-import { getSupplierPayments } from '@/services/supplier-payments.service'
+import { getSupplierPayments } from '../api'
 import { getThirdParties } from '@/services/third-parties.service'
 import { usePermission } from '@/hooks/usePermission'
 import {

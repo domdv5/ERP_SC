@@ -39,22 +39,22 @@ const CreditsDetailPage = lazy(() => import('@/pages/credits/CreditsDetailPage')
 const ReportsPage = lazy(() => import('@/pages/reports/ReportsPage'))
 const StockLookupPage = lazy(() => import('@/pages/stock-lookup/StockLookupPage'))
 const SupplierPaymentsListPage = lazy(
-  () => import('@/pages/supplier-payments/SupplierPaymentsListPage'),
+  () => import('@/features/supplier-payments/pages/SupplierPaymentsListPage'),
 )
 const SupplierPaymentDetailPage = lazy(
-  () => import('@/pages/supplier-payments/SupplierPaymentDetailPage'),
+  () => import('@/features/supplier-payments/pages/SupplierPaymentDetailPage'),
 )
 const SupplierPaymentNewPage = lazy(
-  () => import('@/pages/supplier-payments/SupplierPaymentNewPage'),
+  () => import('@/features/supplier-payments/pages/SupplierPaymentNewPage'),
 )
 const CustomerPaymentsListPage = lazy(
-  () => import('@/pages/customer-payments/CustomerPaymentsListPage'),
+  () => import('@/features/customer-payments/pages/CustomerPaymentsListPage'),
 )
 const CustomerPaymentDetailPage = lazy(
-  () => import('@/pages/customer-payments/CustomerPaymentDetailPage'),
+  () => import('@/features/customer-payments/pages/CustomerPaymentDetailPage'),
 )
 const CustomerPaymentNewPage = lazy(
-  () => import('@/pages/customer-payments/CustomerPaymentNewPage'),
+  () => import('@/features/customer-payments/pages/CustomerPaymentNewPage'),
 )
 const ExcessesPage = lazy(() => import('@/pages/excesses/ExcessesPage'))
 const OfficialPurchasesPendingPage = lazy(

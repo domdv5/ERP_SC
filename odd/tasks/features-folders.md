@@ -1,0 +1,27 @@
+# Frontend organizado por módulos (features/)
+
+Reorganizar frontend/src en una carpeta por módulo de negocio, como los módulos de Nest. Solo mover archivos y ajustar imports: sin cambios de lógica, textos ni rutas.
+Un PR por fase; la prueba `src/architecture.test.ts` controla los límites.
+
+## Specs
+
+- S1: carpeta `frontend/src/features/` (nombre elegido por el dueño: "dejemoslo en features").
+- S2: cada módulo tiene su carpeta con todo lo suyo: `api.ts` (antes services/X.service.ts), `types.ts` (antes types/X.types.ts), `pages/`, `components/`, `hooks/`, reglas propias y sus pruebas al lado, e `index.ts` con lo que otros pueden usar.
+- S3: regla de límites: de otro módulo solo se importa su `index.ts` (`@/features/X`); el router puede además cargar `@/features/X/pages/*` (carga diferida). Lo controla `src/architecture.test.ts`.
+- S4: lo común a varios módulos va a `components/shared/` o `lib/`; `components/layout`, `router`, `stores`, `config` quedan donde están.
+- S5: regla escrita en frontend/CLAUDE.md (todo módulo nuevo nace en features/).
+- S6: sin cambios de comportamiento: tsc, vitest y build pasan; las pantallas se ven igual.
+
+## Tasks
+
+- T1 (S1-S6): PR 1: prueba de arquitectura + regla en CLAUDE.md + Recibos (customer-payments) y Egresos (supplier-payments). Route: arch test inline; mover con react-code-crafter. Commit: —
+- T2 (S2-S4, S6): PR 2: auth, coming-soon, users, stock-lookup, official-ledger, official-purchases, products, credits, excesses. Commit: —
+- T3 (S2-S4, S6): PR 3: accounts-receivable, accounts-payable, third-parties, warehouses, reports, inventory-cases. Commit: —
+- T4 (S2-S4, S6): PR 4: documents. Commit: —
+- T5 (S2-S4, S6): PR 5: limpieza: services/, types/, hooks/ sin restos; lib/ solo lo común. Commit: —
+
+## Log
+
+- L1: "otra cosa que quiiero rpeguntar que framewrok me da como la estrcrutra d enest en front? es que actualemnte es como el mas dificl de escalar digho yo porque no hay como un oprden en las cosas" → se recomendó carpetas por módulo en React (no Angular ni Next.js).
+- L2: plan de 5 PRs aprobado: "dejemoslo en features, dale de una".
+- L3: decisión: el router importa páginas directo (`@/features/X/pages/*`) para no romper la carga diferida que tendría si todo pasara por index.ts.

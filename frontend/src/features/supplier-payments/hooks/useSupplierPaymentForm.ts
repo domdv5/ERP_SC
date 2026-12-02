@@ -5,20 +5,17 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 
-import {
-  getSupplierPaymentOpenItems,
-  createSupplierPayment,
-} from '@/services/supplier-payments.service'
+import { getSupplierPaymentOpenItems, createSupplierPayment } from '../api'
 import {
   supplierPaymentFormSchema,
   type SupplierPaymentFormValues,
-} from './supplier-payment-form.schema'
+} from '../supplier-payment-form.schema'
 import {
   calculateAmountToPay,
   calculateCreditPending,
   limitPayableAmount,
-} from './supplier-payment-form.utils'
-import type { CreateSupplierPaymentPayload } from '@/types'
+} from '../supplier-payment-form.utils'
+import type { CreateSupplierPaymentPayload } from '../types'
 import { canUseCredit, findCreditOverflowIndex } from '@/lib/credit-application'
 import { todayInBogota } from '@/lib/format'
 import { getApiErrorMessage } from '@/lib/api-error'

@@ -4,10 +4,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router-dom'
-import { getSupplierPaymentOpenItems } from '@/services/supplier-payments.service'
+import { getSupplierPaymentOpenItems } from '../api'
 import { useSupplierPaymentForm } from './useSupplierPaymentForm'
 
-vi.mock('@/services/supplier-payments.service', () => ({
+vi.mock('../api', () => ({
   getSupplierPaymentOpenItems: vi.fn(),
   createSupplierPayment: vi.fn(),
 }))
