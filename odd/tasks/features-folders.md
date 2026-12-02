@@ -29,7 +29,7 @@ Un PR por fase; la prueba `src/architecture.test.ts` controla los límites.
 - T6 (S2-S4, S6): reorden interno de documents (L9). Commit: 8fd5c96
 - T7 (S2-S4, S6): convención de nombres + form/ (L10). Commit: c5ea017
 - T8 (S7): auditoría profunda + aplicar el estándar en los 17 módulos (solo mover/extraer). Commit: (este commit)
-- T9 (S7): componentes repetidos → compartidos (Field/Input/Select, ConfirmDialog, StatusBadge). Commit: —
+- T9 (S7): componentes repetidos → compartidos (FormField/FormInput/FormSelect, ConfirmDialog, StatusBadge). Commit: (este commit)
 - T10 (S7): corregir informativos del Judgment Day 2 + clasificación rules/utils + encabezados de tabla a constants. Commit: (este commit)
 - T5 (S2-S6): fase 5: limpieza (services/ y types/ borrados; hooks/ solo compartidos). Commit: ca36d12
 
@@ -49,3 +49,4 @@ Un PR por fase; la prueba `src/architecture.test.ts` controla los límites.
 - L12: T8 verificado: tsc OK, vitest 276/276, build OK; comparación de todos los textos de features/ (analizador de TypeScript) antes/después: solo un "es-CO" menos (formatQty duplicada unificada); navegador: 16 listados + detalles, 4 formularios de alta, modales de terceros/productos/usuarios y panel de excedentes sin errores en consola.
 - L13: Judgment Day 2 sobre 73583a6: APPROVED (0 graves). 15 informativos (JD-A-001..007, JD-B-001..008) → se corrigen en T10 por consistencia (S7), más `toNumericCredits`/`parseCreditLimitError` de checkout.rules.ts a utils (no son reglas).
 - L14: T10 verificado: tsc OK, vitest 276/276, build OK; textos vs 73583a6: solo se quitó la lista duplicada de tipos (PV, REM, POS, COT, DVV, POSO) del detalle, idéntica a SALE_PRICE_TYPES; el resto son literales de tipos movidos. Navegador: listados, detalles, formularios, POS con pistoleo y traslado sin errores. Además 18 encabezados de tabla escritos en páginas pasaron a constants (`<MÓDULO>_..._TABLE_COLUMNS`).
+- L15: "dale" → T9. Verificado: tsc OK, vitest 278/278 (+2 de StatusBadge), build OK; 12 capturas antes/después (CxC, CxP y formularios de productos, terceros, usuarios y bodegas a 375 y 1280): 11 idénticas byte a byte, la otra igual a la vista (cambia solo el widget flotante). Única diferencia intencional: ConfirmDialog de documents pasa de p-6 a p-4 sm:p-6 (responsive). CaseStatusPill queda propio (otras clases).

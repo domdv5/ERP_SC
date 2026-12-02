@@ -1,10 +1,8 @@
-import { type InputHTMLAttributes, type ReactNode } from 'react'
 import { Controller } from 'react-hook-form'
 import { X, Eye, EyeOff } from 'lucide-react'
 import { toast } from 'sonner'
-import { cn } from '@/lib/utils'
 import { getFirstErrorMessage } from '@/lib/form-errors'
-import { PasswordRuleHint } from '@/components/shared'
+import { FormField, FormInput, PasswordRuleHint } from '@/components/shared'
 import { getRoleLabel } from '../users.utils'
 import type { AppUser } from '../types'
 import type { UserFormValues } from './user-form.schema'
@@ -16,27 +14,6 @@ interface UserFormProps {
   onSubmit: (data: UserFormValues) => void
   isPending: boolean
   defaultValues?: AppUser
-}
-
-function Field({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div>
-      <label className="block text-sm font-medium text-content-secondary mb-1">{label}</label>
-      {children}
-    </div>
-  )
-}
-
-function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
-  return (
-    <input
-      className={cn(
-        'input-hard w-full px-3 py-2 text-sm placeholder:text-content-faint',
-        className,
-      )}
-      {...props}
-    />
-  )
 }
 
 export function UserForm({ open, onClose, onSubmit, isPending, defaultValues }: UserFormProps) {
@@ -92,22 +69,22 @@ export function UserForm({ open, onClose, onSubmit, isPending, defaultValues }: 
           className="flex flex-col"
         >
           <div className="px-6 py-5 space-y-4 max-h-[70vh] overflow-y-auto">
-            <Field label="Nombre completo">
-              <Input
+            <FormField label="Nombre completo">
+              <FormInput
                 {...register('name')}
                 placeholder="Ej: Juan García"
                 autoComplete="off"
                 autoFocus
               />
-            </Field>
+            </FormField>
 
-            <Field label="Nombre de usuario">
-              <Input {...register('username')} placeholder="Ej: jgarcia" autoComplete="off" />
-            </Field>
+            <FormField label="Nombre de usuario">
+              <FormInput {...register('username')} placeholder="Ej: jgarcia" autoComplete="off" />
+            </FormField>
 
-            <Field label={isEdit ? 'Nueva contraseña (opcional)' : 'Contraseña'}>
+            <FormField label={isEdit ? 'Nueva contraseña (opcional)' : 'Contraseña'}>
               <div className="relative">
-                <Input
+                <FormInput
                   {...register('password')}
                   type={showPassword ? 'text' : 'password'}
                   placeholder={isEdit ? 'Dejar en blanco para no cambiar' : 'Mínimo 8 caracteres'}
@@ -124,11 +101,11 @@ export function UserForm({ open, onClose, onSubmit, isPending, defaultValues }: 
                 </button>
               </div>
               {passwordValue !== '' && <PasswordRuleHint value={passwordValue} />}
-            </Field>
+            </FormField>
 
-            <Field label={isEdit ? 'Confirmar nueva contraseña' : 'Confirmar contraseña'}>
+            <FormField label={isEdit ? 'Confirmar nueva contraseña' : 'Confirmar contraseña'}>
               <div className="relative">
-                <Input
+                <FormInput
                   {...register('confirmPassword')}
                   type={showConfirmPassword ? 'text' : 'password'}
                   placeholder="Repite la contraseña"
@@ -148,10 +125,10 @@ export function UserForm({ open, onClose, onSubmit, isPending, defaultValues }: 
                   )}
                 </button>
               </div>
-            </Field>
+            </FormField>
 
             {/* Roles — multi-select checkboxes */}
-            <Field label="Roles">
+            <FormField label="Roles">
               <div className="space-y-2 mt-1">
                 {loadingRoles ? (
                   <div className="space-y-2">
@@ -196,10 +173,10 @@ export function UserForm({ open, onClose, onSubmit, isPending, defaultValues }: 
                   />
                 )}
               </div>
-            </Field>
+            </FormField>
 
             {isEdit && (
-              <Field label="Estado">
+              <FormField label="Estado">
                 <label className="flex items-center gap-3 cursor-pointer select-none">
                   <input
                     type="checkbox"
@@ -208,7 +185,7 @@ export function UserForm({ open, onClose, onSubmit, isPending, defaultValues }: 
                   />
                   <span className="text-sm text-content-secondary">Activo</span>
                 </label>
-              </Field>
+              </FormField>
             )}
           </div>
 

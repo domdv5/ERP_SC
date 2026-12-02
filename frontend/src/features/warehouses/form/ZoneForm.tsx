@@ -1,10 +1,10 @@
-import { useEffect, type InputHTMLAttributes, type ReactNode } from 'react'
+import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { toast } from 'sonner'
 import { X } from 'lucide-react'
-import { cn } from '@/lib/utils'
 import { getFirstErrorMessage } from '@/lib/form-errors'
+import { FormField, FormInput } from '@/components/shared'
 import type { Zone } from '../types'
 import { zoneFormSchema } from './zone-form.schema'
 import type { ZoneFormValues } from './zone-form.schema'
@@ -16,27 +16,6 @@ interface ZoneFormProps {
   onSubmit: (data: ZoneFormValues) => void
   isPending: boolean
   defaultValues?: Zone
-}
-
-function Field({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div>
-      <label className="block text-sm font-medium text-content-secondary mb-1">{label}</label>
-      {children}
-    </div>
-  )
-}
-
-function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
-  return (
-    <input
-      className={cn(
-        'input-hard w-full px-3 py-2 text-sm placeholder:text-content-faint',
-        className,
-      )}
-      {...props}
-    />
-  )
 }
 
 export function ZoneForm({ open, onClose, onSubmit, isPending, defaultValues }: ZoneFormProps) {
@@ -89,12 +68,17 @@ export function ZoneForm({ open, onClose, onSubmit, isPending, defaultValues }: 
           className="flex flex-col"
         >
           <div className="px-6 py-5 space-y-4">
-            <Field label="Nombre">
-              <Input {...register('name')} placeholder="Ej: Zona A" autoComplete="off" autoFocus />
-            </Field>
+            <FormField label="Nombre">
+              <FormInput
+                {...register('name')}
+                placeholder="Ej: Zona A"
+                autoComplete="off"
+                autoFocus
+              />
+            </FormField>
 
             {isEdit && (
-              <Field label="Estado">
+              <FormField label="Estado">
                 <label className="flex items-center gap-3 cursor-pointer select-none">
                   <input
                     type="checkbox"
@@ -103,7 +87,7 @@ export function ZoneForm({ open, onClose, onSubmit, isPending, defaultValues }: 
                   />
                   <span className="text-sm text-content-secondary">Activa</span>
                 </label>
-              </Field>
+              </FormField>
             )}
           </div>
 

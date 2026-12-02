@@ -1,15 +1,15 @@
 import { useGoBack } from '@/hooks/useGoBack'
-import { BackLink, DetailField } from '@/components/shared'
+import { BackLink, DetailField, StatusBadge } from '@/components/shared'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { Wallet, FileText, CreditCard, Landmark, User, Receipt } from 'lucide-react'
 import { getAccountReceivable } from '../api'
 import { cn } from '@/lib/utils'
 import { formatCOP, docNumber } from '@/lib/format'
-import { StatusBadge } from '../components/StatusBadge'
 import { formatDate } from '../accounts-receivable.utils'
 import {
   DOCUMENT_TYPE_LABELS,
+  STATUS_LABELS,
   ORIGIN_BADGE,
   ACCOUNTS_RECEIVABLE_HISTORY_TABLE_COLUMNS,
 } from '../accounts-receivable.constants'
@@ -91,7 +91,7 @@ export default function AccountsReceivableDetailPage() {
             <div>
               <div className="flex items-center gap-3 flex-wrap">
                 <h1 className="text-2xl text-content">{account.client.thirdParty.name}</h1>
-                <StatusBadge status={account.status} />
+                <StatusBadge status={account.status} labels={STATUS_LABELS} />
               </div>
               <p className="text-content-muted text-sm mt-1 font-accent">
                 Documento {docNumber(account.document.type, account.document.number)} &middot;{' '}

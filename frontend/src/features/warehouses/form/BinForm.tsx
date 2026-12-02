@@ -1,10 +1,10 @@
-import { useEffect, type InputHTMLAttributes, type ReactNode } from 'react'
+import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { toast } from 'sonner'
 import { X } from 'lucide-react'
-import { cn } from '@/lib/utils'
 import { getFirstErrorMessage } from '@/lib/form-errors'
+import { FormField, FormInput } from '@/components/shared'
 import type { Bin, Zone } from '../types'
 import { binFormSchema } from './bin-form.schema'
 import type { BinFormValues } from './bin-form.schema'
@@ -18,27 +18,6 @@ interface BinFormProps {
   /** Zona a la que pertenece el bulto; solo se usa para dar contexto en el encabezado. */
   zone?: Zone
   defaultValues?: Bin
-}
-
-function Field({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div>
-      <label className="block text-sm font-medium text-content-secondary mb-1">{label}</label>
-      {children}
-    </div>
-  )
-}
-
-function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
-  return (
-    <input
-      className={cn(
-        'input-hard w-full px-3 py-2 text-sm placeholder:text-content-faint',
-        className,
-      )}
-      {...props}
-    />
-  )
 }
 
 export function BinForm({ open, onClose, onSubmit, isPending, zone, defaultValues }: BinFormProps) {
@@ -95,8 +74,8 @@ export function BinForm({ open, onClose, onSubmit, isPending, zone, defaultValue
           className="flex flex-col"
         >
           <div className="px-6 py-5 space-y-4">
-            <Field label="Número de bulto">
-              <Input
+            <FormField label="Número de bulto">
+              <FormInput
                 {...register('code')}
                 type="number"
                 min={1}
@@ -104,10 +83,10 @@ export function BinForm({ open, onClose, onSubmit, isPending, zone, defaultValue
                 placeholder="Ej: 1"
                 autoFocus
               />
-            </Field>
+            </FormField>
 
             {isEdit && (
-              <Field label="Estado">
+              <FormField label="Estado">
                 <label className="flex items-center gap-3 cursor-pointer select-none">
                   <input
                     type="checkbox"
@@ -116,7 +95,7 @@ export function BinForm({ open, onClose, onSubmit, isPending, zone, defaultValue
                   />
                   <span className="text-sm text-content-secondary">Activo</span>
                 </label>
-              </Field>
+              </FormField>
             )}
           </div>
 

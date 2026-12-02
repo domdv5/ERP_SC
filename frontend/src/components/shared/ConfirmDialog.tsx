@@ -7,7 +7,7 @@ interface ConfirmDialogProps {
   title: string
   description: string
   confirmLabel: string
-  confirmClass: string
+  confirmClass?: string
   isPending: boolean
   onConfirm: () => void
   onCancel: () => void
@@ -19,7 +19,7 @@ export function ConfirmDialog({
   title,
   description,
   confirmLabel,
-  confirmClass,
+  confirmClass = 'btn-primary',
   isPending,
   onConfirm,
   onCancel,
@@ -29,9 +29,9 @@ export function ConfirmDialog({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       <div className="absolute inset-0 bg-black/60" onClick={onCancel} />
-      <div className="relative z-10 bg-surface rounded-2xl border-2 border-ui-border-medium shadow-2xl p-6 w-full max-w-md mx-4 max-h-[90vh] overflow-y-auto">
+      <div className="relative z-10 bg-surface rounded-2xl border-2 border-ui-border-medium shadow-2xl p-4 sm:p-6 w-full max-w-md mx-4 max-h-[90vh] overflow-y-auto">
         <div className="flex items-start gap-4">
-          <div className="shrink-0 mt-0.5">{icon}</div>
+          {icon}
           <div>
             <h3 className="text-base text-content mb-2">{title}</h3>
             <p className="text-sm text-content-secondary leading-relaxed">{description}</p>

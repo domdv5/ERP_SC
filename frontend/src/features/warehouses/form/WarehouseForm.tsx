@@ -1,15 +1,10 @@
-import {
-  useEffect,
-  type InputHTMLAttributes,
-  type ReactNode,
-  type SelectHTMLAttributes,
-} from 'react'
+import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { toast } from 'sonner'
 import { X } from 'lucide-react'
-import { cn } from '@/lib/utils'
 import { getFirstErrorMessage } from '@/lib/form-errors'
+import { FormField, FormInput, FormSelect } from '@/components/shared'
 import type { WarehouseListItem } from '../types'
 import { warehouseFormSchema } from './warehouse-form.schema'
 import type { WarehouseFormValues } from './warehouse-form.schema'
@@ -21,35 +16,6 @@ interface WarehouseFormProps {
   onSubmit: (data: WarehouseFormValues) => void
   isPending: boolean
   defaultValues?: WarehouseListItem
-}
-
-function Field({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div>
-      <label className="block text-sm font-medium text-content-secondary mb-1">{label}</label>
-      {children}
-    </div>
-  )
-}
-
-function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
-  return (
-    <input
-      className={cn(
-        'input-hard w-full px-3 py-2 text-sm placeholder:text-content-faint',
-        className,
-      )}
-      {...props}
-    />
-  )
-}
-
-function Select({ className, children, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
-  return (
-    <select className={cn('input-hard w-full px-3 py-2 text-sm', className)} {...props}>
-      {children}
-    </select>
-  )
 }
 
 export function WarehouseForm({
@@ -113,24 +79,24 @@ export function WarehouseForm({
           className="flex flex-col"
         >
           <div className="px-6 py-5 space-y-4">
-            <Field label="Nombre">
-              <Input
+            <FormField label="Nombre">
+              <FormInput
                 {...register('name')}
                 placeholder="Ej: Bodega principal"
                 autoComplete="off"
                 autoFocus
               />
-            </Field>
+            </FormField>
 
-            <Field label="Tipo">
-              <Select {...register('type')}>
+            <FormField label="Tipo">
+              <FormSelect {...register('type')}>
                 <option value="warehouse">Bodega</option>
                 <option value="store">Almacén</option>
-              </Select>
-            </Field>
+              </FormSelect>
+            </FormField>
 
             {isEdit && (
-              <Field label="Estado">
+              <FormField label="Estado">
                 <label className="flex items-center gap-3 cursor-pointer select-none">
                   <input
                     type="checkbox"
@@ -139,7 +105,7 @@ export function WarehouseForm({
                   />
                   <span className="text-sm text-content-secondary">Activa</span>
                 </label>
-              </Field>
+              </FormField>
             )}
           </div>
 

@@ -3,7 +3,7 @@ import { X, Plus, Trash2, Lock, Pencil, Check } from 'lucide-react'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 import { getFirstErrorMessage } from '@/lib/form-errors'
-import { CityPicker, ThousandsInput } from '@/components/shared'
+import { CityPicker, FormField, FormInput, FormSelect, ThousandsInput } from '@/components/shared'
 import type { CustomerBranchInput, ThirdPartyDetail } from '../types'
 import {
   WITHHOLDING_AGENT_TYPE_OPTIONS,
@@ -23,35 +23,6 @@ interface ThirdPartyFormProps {
   onUpdateBranch?: (branchId: string, data: CustomerBranchInput) => Promise<unknown>
   isPending: boolean
   defaultValues?: ThirdPartyDetail
-}
-
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div>
-      <label className="block text-sm font-medium text-content-secondary mb-1">{label}</label>
-      {children}
-    </div>
-  )
-}
-
-function Input({ className, ...props }: React.InputHTMLAttributes<HTMLInputElement>) {
-  return (
-    <input
-      className={cn(
-        'input-hard w-full px-3 py-2 text-sm placeholder:text-content-faint',
-        className,
-      )}
-      {...props}
-    />
-  )
-}
-
-function Select({ className, children, ...props }: React.SelectHTMLAttributes<HTMLSelectElement>) {
-  return (
-    <select className={cn('input-hard w-full px-3 py-2 text-sm', className)} {...props}>
-      {children}
-    </select>
-  )
 }
 
 function Toggle({
@@ -192,48 +163,48 @@ export function ThirdPartyForm({
             {/* Campos condicionales por tipo */}
             {personType === 'natural' ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <Field label="Nombres">
-                  <Input {...register('firstName')} placeholder="Ej. Juan Carlos" />
-                </Field>
-                <Field label="Apellidos">
-                  <Input {...register('lastName')} placeholder="Ej. Pérez Gómez" />
-                </Field>
+                <FormField label="Nombres">
+                  <FormInput {...register('firstName')} placeholder="Ej. Juan Carlos" />
+                </FormField>
+                <FormField label="Apellidos">
+                  <FormInput {...register('lastName')} placeholder="Ej. Pérez Gómez" />
+                </FormField>
               </div>
             ) : (
-              <Field label="Razón social">
-                <Input {...register('name')} placeholder="Nombre de la empresa" />
-              </Field>
+              <FormField label="Razón social">
+                <FormInput {...register('name')} placeholder="Nombre de la empresa" />
+              </FormField>
             )}
 
             {/* Documento */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <Field label="Tipo de documento">
-                <Select {...register('documentType')}>
+              <FormField label="Tipo de documento">
+                <FormSelect {...register('documentType')}>
                   {DOCUMENT_TYPES.map((documentType) => (
                     <option key={documentType} value={documentType}>
                       {DOCUMENT_LABELS[documentType]}
                     </option>
                   ))}
-                </Select>
-              </Field>
-              <Field label="Número de documento">
-                <Input {...register('documentNumber')} placeholder="Ej. 1234567890" />
-              </Field>
+                </FormSelect>
+              </FormField>
+              <FormField label="Número de documento">
+                <FormInput {...register('documentNumber')} placeholder="Ej. 1234567890" />
+              </FormField>
             </div>
 
             {/* Contacto */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <Field label="Email">
-                <Input {...register('email')} type="email" placeholder="correo@ejemplo.com" />
-              </Field>
-              <Field label="Teléfono">
-                <Input {...register('phone')} placeholder="Ej. 3001234567" />
-              </Field>
+              <FormField label="Email">
+                <FormInput {...register('email')} type="email" placeholder="correo@ejemplo.com" />
+              </FormField>
+              <FormField label="Teléfono">
+                <FormInput {...register('phone')} placeholder="Ej. 3001234567" />
+              </FormField>
             </div>
 
-            <Field label="Dirección">
-              <Input {...register('address')} placeholder="Dirección completa" />
-            </Field>
+            <FormField label="Dirección">
+              <FormInput {...register('address')} placeholder="Dirección completa" />
+            </FormField>
 
             <CityPicker
               key={`${open}-${defaultValues?.id ?? 'new'}`}
@@ -284,7 +255,7 @@ export function ThirdPartyForm({
               <div className="p-4 rounded-xl border border-brand-secondary/20 bg-brand-secondary/5 space-y-4">
                 <p className="text-sm font-medium text-brand-secondary-dark">Datos de cliente</p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <Field label="Límite de crédito">
+                  <FormField label="Límite de crédito">
                     {/* Vacío va como null (undefined lo repone RHF con el valor original); el schema lo coacciona a 0. */}
                     <Controller
                       control={control}
@@ -301,9 +272,9 @@ export function ThirdPartyForm({
                         />
                       )}
                     />
-                  </Field>
-                  <Field label="Descuento (%)">
-                    <Input
+                  </FormField>
+                  <FormField label="Descuento (%)">
+                    <FormInput
                       {...register('discount')}
                       type="number"
                       step="0.01"
@@ -311,14 +282,14 @@ export function ThirdPartyForm({
                       max="100"
                       placeholder="0.00"
                     />
-                  </Field>
+                  </FormField>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-content-secondary mb-1">
                     Sucursales
                   </label>
                   <div className="grid grid-cols-[1fr_1fr_1fr_auto] gap-2 mb-2">
-                    <Input
+                    <FormInput
                       value={branchDraft.name}
                       onChange={(event) =>
                         setBranchDraft((draft) => ({ ...draft, name: event.target.value }))
@@ -331,14 +302,14 @@ export function ThirdPartyForm({
                       }}
                       placeholder="Nombre de la sucursal"
                     />
-                    <Input
+                    <FormInput
                       value={branchDraft.address}
                       onChange={(event) =>
                         setBranchDraft((draft) => ({ ...draft, address: event.target.value }))
                       }
                       placeholder="Dirección"
                     />
-                    <Input
+                    <FormInput
                       value={branchDraft.phone}
                       onChange={(event) =>
                         setBranchDraft((draft) => ({ ...draft, phone: event.target.value }))
@@ -366,14 +337,14 @@ export function ThirdPartyForm({
                       editingBranch === index ? (
                         <div key={branch.id ?? `new-${index}`} className="space-y-2">
                           <div className="grid grid-cols-[1fr_1fr_1fr_auto] gap-2">
-                            <Input
+                            <FormInput
                               value={branchEdit.name}
                               onChange={(event) =>
                                 setBranchEdit((draft) => ({ ...draft, name: event.target.value }))
                               }
                               placeholder="Nombre"
                             />
-                            <Input
+                            <FormInput
                               value={branchEdit.address}
                               onChange={(event) =>
                                 setBranchEdit((draft) => ({
@@ -383,7 +354,7 @@ export function ThirdPartyForm({
                               }
                               placeholder="Dirección"
                             />
-                            <Input
+                            <FormInput
                               value={branchEdit.phone}
                               onChange={(event) =>
                                 setBranchEdit((draft) => ({ ...draft, phone: event.target.value }))
@@ -456,23 +427,23 @@ export function ThirdPartyForm({
                 <p className="text-sm font-medium text-blue-700 dark:text-blue-400">
                   Datos de proveedor
                 </p>
-                <Field label="Número interno">
-                  <Input {...register('internalNumber')} type="number" placeholder="Ej. 1001" />
-                </Field>
-                <Field label="Condiciones de descuento">
+                <FormField label="Número interno">
+                  <FormInput {...register('internalNumber')} type="number" placeholder="Ej. 1001" />
+                </FormField>
+                <FormField label="Condiciones de descuento">
                   <textarea
                     {...register('discountNotes')}
                     rows={3}
                     placeholder="Ej: 10% en compras mayores a $500.000, descuento especial en referencias X e Y..."
                     className="input-hard w-full px-3 py-2 text-sm placeholder:text-content-faint resize-none"
                   />
-                </Field>
+                </FormField>
                 <div>
                   <label className="block text-sm font-medium text-content-secondary mb-1">
                     Marcas
                   </label>
                   <div className="flex gap-2 mb-2">
-                    <Input
+                    <FormInput
                       value={brandInput}
                       onChange={(event) => setBrandInput(event.target.value)}
                       onKeyDown={(event) => {
@@ -563,36 +534,36 @@ export function ThirdPartyForm({
               <div className="p-4 rounded-xl border border-ui-border-medium bg-surface-raised space-y-4">
                 <p className="text-sm font-medium text-content-secondary">Perfil tributario</p>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <Field label="Responsable de IVA">
-                    <Select {...register('ivaResponsible')}>
+                  <FormField label="Responsable de IVA">
+                    <FormSelect {...register('ivaResponsible')}>
                       <option value="">Sin especificar</option>
                       {IVA_RESPONSIBLE_OPTIONS.map((option) => (
                         <option key={option.value} value={option.value}>
                           {option.label}
                         </option>
                       ))}
-                    </Select>
-                  </Field>
-                  <Field label="Tipo de retenedor especial">
-                    <Select {...register('withholdingAgentType')}>
+                    </FormSelect>
+                  </FormField>
+                  <FormField label="Tipo de retenedor especial">
+                    <FormSelect {...register('withholdingAgentType')}>
                       <option value="">Sin especificar</option>
                       {WITHHOLDING_AGENT_TYPE_OPTIONS.map((option) => (
                         <option key={option.value} value={option.value}>
                           {option.label}
                         </option>
                       ))}
-                    </Select>
-                  </Field>
-                  <Field label="Régimen de tributación">
-                    <Select {...register('taxRegime')}>
+                    </FormSelect>
+                  </FormField>
+                  <FormField label="Régimen de tributación">
+                    <FormSelect {...register('taxRegime')}>
                       <option value="">Sin especificar</option>
                       {TAX_REGIME_OPTIONS.map((option) => (
                         <option key={option.value} value={option.value}>
                           {option.label}
                         </option>
                       ))}
-                    </Select>
-                  </Field>
+                    </FormSelect>
+                  </FormField>
                 </div>
               </div>
             )}

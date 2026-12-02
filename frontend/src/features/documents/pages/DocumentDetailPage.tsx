@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BackLink, DetailField } from '@/components/shared'
+import { BackLink, ConfirmDialog, DetailField } from '@/components/shared'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
@@ -37,7 +37,6 @@ import {
 } from '../api'
 import type { DocumentType, VoidDocumentPayload } from '../types'
 import { VoidDocumentDialog } from '../components/VoidDocumentDialog'
-import { ConfirmDialog } from '../components/ConfirmDialog'
 import { DocumentOpenButton } from '../components/DocumentOpenButton'
 import { usePermission } from '@/hooks/usePermission'
 import { cn, daysSince, formatDaysSince } from '@/lib/utils'
@@ -993,8 +992,10 @@ export default function DocumentDetailPage() {
         onConfirm={doConfirm}
         onCancel={() => setConfirmOpen(false)}
         icon={
-          <div className="w-10 h-10 rounded-xl flex items-center justify-center selected-ink shrink-0">
-            <CheckCircle2 className="w-5 h-5" />
+          <div className="shrink-0 mt-0.5">
+            <div className="w-10 h-10 rounded-xl flex items-center justify-center selected-ink shrink-0">
+              <CheckCircle2 className="w-5 h-5" />
+            </div>
           </div>
         }
       />
@@ -1024,8 +1025,10 @@ export default function DocumentDetailPage() {
         onConfirm={doDelete}
         onCancel={() => setDeleteOpen(false)}
         icon={
-          <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-red-500/15 shrink-0">
-            <Trash2 className="w-5 h-5 text-red-500" />
+          <div className="shrink-0 mt-0.5">
+            <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-red-500/15 shrink-0">
+              <Trash2 className="w-5 h-5 text-red-500" />
+            </div>
           </div>
         }
       />

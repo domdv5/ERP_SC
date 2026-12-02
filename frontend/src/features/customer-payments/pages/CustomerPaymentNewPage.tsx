@@ -9,6 +9,7 @@ import { Plus, Trash2, Loader2, Wallet } from 'lucide-react'
 import { getThirdParties, type ThirdPartyDetail } from '@/features/third-parties'
 import {
   Combobox,
+  ConfirmDialog,
   CustomerBranchSelect,
   ThousandsInput,
   UseCreditButton,
@@ -28,7 +29,6 @@ import {
   CUSTOMER_PAYMENT_CREDITS_TABLE_COLUMNS,
 } from '../customer-payments.constants'
 import { TREASURY_PAYMENT_METHOD_LABELS } from '@/lib/treasury'
-import { ConfirmDialog } from '../components/ConfirmDialog'
 import { creditOriginLabel } from '../customer-payments.utils'
 
 export default function CustomerPaymentNewPage() {
@@ -713,6 +713,11 @@ export default function CustomerPaymentNewPage() {
             : `Se registrará el cobro por ${formatCOP(totalAbonos)} a las cuentas por cobrar seleccionadas. Esta acción no se puede deshacer.`
         }
         confirmLabel="Confirmar y registrar"
+        icon={
+          <div className="w-10 h-10 rounded-xl flex items-center justify-center selected-ink shrink-0 mt-0.5">
+            <Wallet className="w-5 h-5" />
+          </div>
+        }
         isPending={isSubmitting}
         onConfirm={() => {
           void confirmAndSubmit()

@@ -1,15 +1,15 @@
-import {
-  forwardRef,
-  type ReactNode,
-  type InputHTMLAttributes,
-  type SelectHTMLAttributes,
-} from 'react'
 import { Controller } from 'react-hook-form'
 import { X } from 'lucide-react'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 import { getFirstErrorMessage } from '@/lib/form-errors'
-import { CatalogComboboxField, ThousandsInput } from '@/components/shared'
+import {
+  CatalogComboboxField,
+  FormField,
+  FormInput,
+  FormSelect,
+  ThousandsInput,
+} from '@/components/shared'
 import type { ProductListItem } from '../types'
 import type { ProductFormValues } from './product-form.schema'
 import { useProductForm } from './useProductForm'
@@ -20,45 +20,6 @@ interface ProductFormProps {
   onSubmit: (data: ProductFormValues) => void
   isPending: boolean
   defaultValues?: ProductListItem
-}
-
-function Field({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div>
-      <label className="block text-sm font-medium text-content-secondary mb-1">{label}</label>
-      {children}
-    </div>
-  )
-}
-
-const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(function Input(
-  { className, ...props },
-  ref,
-) {
-  return (
-    <input
-      ref={ref}
-      className={cn(
-        'input-hard w-full px-3 py-2 text-sm placeholder:text-content-faint',
-        className,
-      )}
-      {...props}
-    />
-  )
-})
-
-function Select({ className, children, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
-  return (
-    <select
-      className={cn(
-        'input-hard w-full px-3 py-2 text-sm disabled:opacity-60 disabled:cursor-not-allowed',
-        className,
-      )}
-      {...props}
-    >
-      {children}
-    </select>
-  )
 }
 
 export function ProductForm({
@@ -132,7 +93,7 @@ export function ProductForm({
                     isEdit ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1',
                   )}
                 >
-                  <Field label="Código">
+                  <FormField label="Código">
                     <div className="space-y-1.5">
                       <div className="flex items-center gap-2">
                         {/* Prefijo auto-calculado */}
@@ -140,7 +101,7 @@ export function ProductForm({
                           {prefix || <span className="text-content-faint text-xs">—</span>}
                         </div>
                         {/* Sufijo editable */}
-                        <Input
+                        <FormInput
                           value={suffix}
                           onChange={(event) => setSuffix(event.target.value.replace(/\D/g, ''))}
                           placeholder={isEdit ? 'Nuevo sufijo' : '045'}
@@ -168,25 +129,25 @@ export function ProductForm({
                         </p>
                       )}
                     </div>
-                  </Field>
+                  </FormField>
 
                   {/* Código legado — solo en edición, se calcula solo (ver useEffect de sync de `code`), no editable a mano */}
                   {isEdit && (
-                    <Field label="Código legado">
+                    <FormField label="Código legado">
                       <div className="px-3 py-2 text-sm bg-surface-hover border border-ui-border rounded-lg text-content-muted font-mono">
                         {legacyCodeValue || <span className="text-content-faint text-xs">—</span>}
                       </div>
-                    </Field>
+                    </FormField>
                   )}
                 </div>
 
-                <Field label="Descripción">
-                  <Input
+                <FormField label="Descripción">
+                  <FormInput
                     {...register('description')}
                     placeholder="Nombre completo del producto"
                     autoComplete="off"
                   />
-                </Field>
+                </FormField>
               </div>
             </section>
 
@@ -208,16 +169,16 @@ export function ProductForm({
                   placeholder="Buscar marca..."
                   disabled={isEdit}
                 />
-                <Field label="Género">
-                  <Select {...register('genderId')} disabled={isEdit}>
+                <FormField label="Género">
+                  <FormSelect {...register('genderId')} disabled={isEdit}>
                     <option value="">Selecciona...</option>
                     {genders.map((gender) => (
                       <option key={gender.id} value={gender.id}>
                         {gender.name}
                       </option>
                     ))}
-                  </Select>
-                </Field>
+                  </FormSelect>
+                </FormField>
                 <CatalogComboboxField
                   control={control}
                   name="categoryId"
@@ -229,12 +190,12 @@ export function ProductForm({
                   placeholder="Buscar categoría..."
                   disabled={isEdit}
                 />
-                <Field label="Unidad de medida">
-                  <Select {...register('unitOfMeasure')}>
+                <FormField label="Unidad de medida">
+                  <FormSelect {...register('unitOfMeasure')}>
                     <option value="unidad">Unidad</option>
                     <option value="docena">Docena</option>
-                  </Select>
-                </Field>
+                  </FormSelect>
+                </FormField>
               </div>
             </section>
 
@@ -243,7 +204,7 @@ export function ProductForm({
                 Precios
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <Field label="Precio de venta">
+                <FormField label="Precio de venta">
                   <Controller
                     control={control}
                     name="salePrice"
@@ -258,8 +219,8 @@ export function ProductForm({
                       />
                     )}
                   />
-                </Field>
-                <Field label="Precio mínimo de venta">
+                </FormField>
+                <FormField label="Precio mínimo de venta">
                   <Controller
                     control={control}
                     name="minSalePrice"
@@ -275,7 +236,7 @@ export function ProductForm({
                       />
                     )}
                   />
-                </Field>
+                </FormField>
               </div>
             </section>
           </div>

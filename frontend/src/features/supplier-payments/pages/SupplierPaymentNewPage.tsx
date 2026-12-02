@@ -8,7 +8,7 @@ import { toast } from 'sonner'
 import { Plus, Trash2, Loader2, HandCoins } from 'lucide-react'
 import { getThirdParties, type ThirdPartyDetail } from '@/features/third-parties'
 import { getSupplierPaymentOpenItems } from '../api'
-import { Combobox, ThousandsInput, UseCreditButton } from '@/components/shared'
+import { Combobox, ConfirmDialog, ThousandsInput, UseCreditButton } from '@/components/shared'
 import type { ComboboxOption } from '@/components/shared'
 import { formatCOP, docNumber, formatDateOnly } from '@/lib/format'
 import { getFirstErrorMessage } from '@/lib/form-errors'
@@ -22,7 +22,6 @@ import {
   SUPPLIER_PAYMENT_CREDITS_TABLE_COLUMNS,
 } from '../supplier-payments.constants'
 import { TREASURY_PAYMENT_METHOD_LABELS } from '@/lib/treasury'
-import { ConfirmDialog } from '../components/ConfirmDialog'
 
 export default function SupplierPaymentNewPage() {
   const navigate = useNavigate()
@@ -589,6 +588,11 @@ export default function SupplierPaymentNewPage() {
         title="Registrar egreso"
         description={`Se registrará el pago por ${formatCOP(dineroAPagar)} en dinero${totalCreditsApplied > 0 ? ` y ${formatCOP(totalCreditsApplied)} en saldo a favor` : ''} a las cuentas por pagar seleccionadas. Esta acción no se puede deshacer.`}
         confirmLabel="Confirmar y registrar"
+        icon={
+          <div className="w-10 h-10 rounded-xl flex items-center justify-center selected-ink shrink-0 mt-0.5">
+            <HandCoins className="w-5 h-5" />
+          </div>
+        }
         isPending={isSubmitting}
         onConfirm={() => {
           void confirmAndSubmit()

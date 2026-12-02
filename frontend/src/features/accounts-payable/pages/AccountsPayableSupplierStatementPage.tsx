@@ -1,13 +1,12 @@
 import { useGoBack } from '@/hooks/useGoBack'
-import { BackLink, DetailField, PaymentDaysCell } from '@/components/shared'
+import { BackLink, DetailField, PaymentDaysCell, StatusBadge } from '@/components/shared'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { Wallet, CreditCard, FileText, PiggyBank } from 'lucide-react'
 import { getSupplierStatement } from '../api'
 import { formatCOP, docNumber } from '@/lib/format'
-import { StatusBadge } from '../components/StatusBadge'
 import { formatDate } from '../accounts-payable.utils'
-import { DOCUMENT_TYPE_LABELS } from '../accounts-payable.constants'
+import { DOCUMENT_TYPE_LABELS, STATUS_LABELS } from '../accounts-payable.constants'
 
 export default function AccountsPayableSupplierStatementPage() {
   const { supplierId } = useParams<{ supplierId: string }>()
@@ -188,7 +187,7 @@ export default function AccountsPayableSupplierStatementPage() {
                       <PaymentDaysCell days={payable.paymentDays} isOpen={payable.isPaymentOpen} />
                     </td>
                     <td className="px-5 py-3.5">
-                      <StatusBadge status={payable.status} />
+                      <StatusBadge status={payable.status} labels={STATUS_LABELS} />
                     </td>
                   </tr>
                 ))}

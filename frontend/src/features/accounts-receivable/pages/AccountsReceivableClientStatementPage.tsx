@@ -1,15 +1,15 @@
 import { useState } from 'react'
 import { useGoBack } from '@/hooks/useGoBack'
-import { BackLink, DetailField, PaymentDaysCell } from '@/components/shared'
+import { BackLink, DetailField, PaymentDaysCell, StatusBadge } from '@/components/shared'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useQuery, keepPreviousData } from '@tanstack/react-query'
 import { Wallet, CreditCard, FileText, PiggyBank } from 'lucide-react'
 import { getClientStatement } from '../api'
 import { formatCOP, docNumber } from '@/lib/format'
-import { StatusBadge } from '../components/StatusBadge'
 import { formatDate } from '../accounts-receivable.utils'
 import {
   DOCUMENT_TYPE_LABELS,
+  STATUS_LABELS,
   ACCOUNTS_RECEIVABLE_BRANCH_TABLE_COLUMNS,
 } from '../accounts-receivable.constants'
 
@@ -278,7 +278,7 @@ export default function AccountsReceivableClientStatementPage() {
                       />
                     </td>
                     <td className="px-5 py-3.5">
-                      <StatusBadge status={receivable.status} />
+                      <StatusBadge status={receivable.status} labels={STATUS_LABELS} />
                     </td>
                   </tr>
                 ))}
