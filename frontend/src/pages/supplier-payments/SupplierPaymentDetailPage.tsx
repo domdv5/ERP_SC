@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BackLink } from '@/components/shared'
+import { BackLink, DetailField } from '@/components/shared'
 import { useNavigate, useParams, Link } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
@@ -157,29 +157,19 @@ export default function SupplierPaymentDetailPage() {
 
         {/* Resumen */}
         <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-5 border-t border-ui-divide pt-5">
-          <div className="flex items-start gap-3">
-            <div className="w-8 h-8 rounded-lg bg-surface-raised flex items-center justify-center shrink-0">
-              <Banknote className="w-4 h-4 text-content-muted" />
-            </div>
-            <div>
-              <p className="text-xs text-content-faint">Dinero pagado</p>
-              <p className="text-sm text-content font-medium">
-                {formatCOP(Number(supplierPayment.cashTotal))}
-              </p>
-            </div>
-          </div>
+          <DetailField
+            icon={Banknote}
+            label="Dinero pagado"
+            value={formatCOP(Number(supplierPayment.cashTotal))}
+            money
+          />
 
-          <div className="flex items-start gap-3">
-            <div className="w-8 h-8 rounded-lg bg-surface-raised flex items-center justify-center shrink-0">
-              <HandCoins className="w-4 h-4 text-content-muted" />
-            </div>
-            <div>
-              <p className="text-xs text-content-faint">Saldo a favor</p>
-              <p className="text-sm text-content font-medium">
-                {formatCOP(Number(supplierPayment.creditTotal))}
-              </p>
-            </div>
-          </div>
+          <DetailField
+            icon={HandCoins}
+            label="Saldo a favor"
+            value={formatCOP(Number(supplierPayment.creditTotal))}
+            money
+          />
         </div>
       </div>
 
@@ -225,7 +215,7 @@ export default function SupplierPaymentDetailPage() {
                         {TREASURY_PAYMENT_METHOD_LABELS[payment.method]}
                       </span>
                     </td>
-                    <td className="px-5 py-3.5 text-content-secondary font-medium text-xs whitespace-nowrap">
+                    <td className="px-5 py-3.5 text-content font-semibold text-xs whitespace-nowrap">
                       {formatCOP(Number(payment.amount))}
                     </td>
                     <td className="px-5 py-3.5 text-content-muted text-xs">
@@ -291,13 +281,13 @@ export default function SupplierPaymentDetailPage() {
                         )}
                       </Link>
                     </td>
-                    <td className="px-5 py-3.5 text-content-secondary font-medium text-xs whitespace-nowrap">
+                    <td className="px-5 py-3.5 text-content font-semibold text-xs whitespace-nowrap">
                       {formatCOP(amount)}
                     </td>
-                    <td className="px-5 py-3.5 text-content-muted text-xs whitespace-nowrap">
+                    <td className="px-5 py-3.5 text-content font-semibold text-xs whitespace-nowrap">
                       {formatCOP(cashAmount)}
                     </td>
-                    <td className="px-5 py-3.5 text-content-muted text-xs whitespace-nowrap">
+                    <td className="px-5 py-3.5 text-content font-semibold text-xs whitespace-nowrap">
                       {formatCOP(creditAmount)}
                     </td>
                   </tr>
@@ -366,7 +356,7 @@ export default function SupplierPaymentDetailPage() {
                         )}
                       </Link>
                     </td>
-                    <td className="px-5 py-3.5 text-content-secondary font-medium text-xs whitespace-nowrap">
+                    <td className="px-5 py-3.5 text-content font-semibold text-xs whitespace-nowrap">
                       {formatCOP(Number(application.amount))}
                     </td>
                   </tr>

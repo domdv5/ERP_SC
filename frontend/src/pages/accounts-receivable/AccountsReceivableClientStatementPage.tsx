@@ -1,11 +1,10 @@
 import { useState } from 'react'
 import { useGoBack } from '@/hooks/useGoBack'
-import { BackLink } from '@/components/shared'
+import { BackLink, DetailField } from '@/components/shared'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useQuery, keepPreviousData } from '@tanstack/react-query'
 import { Wallet, CreditCard, FileText, PiggyBank } from 'lucide-react'
 import { getClientStatement } from '@/services/accounts-receivable.service'
-import { cn } from '@/lib/utils'
 import { formatCOP, docNumber } from '@/lib/format'
 import { StatusBadge } from './components/StatusBadge'
 import { PaymentDaysCell } from './components/PaymentDaysCell'
@@ -100,62 +99,31 @@ export default function AccountsReceivableClientStatementPage() {
 
         {/* Totals grid */}
         <div className="mt-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-5 border-t border-ui-divide pt-5">
-          <div className="flex items-start gap-3">
-            <div className="w-8 h-8 rounded-lg bg-surface-raised flex items-center justify-center shrink-0">
-              <Wallet className="w-4 h-4 text-content-muted" />
-            </div>
-            <div>
-              <p className="text-xs text-content-faint">Deuda total</p>
-              <p className="text-sm text-content font-medium">{formatCOP(totalDebt)}</p>
-            </div>
-          </div>
+          <DetailField icon={Wallet} label="Deuda total" value={formatCOP(totalDebt)} money />
 
-          <div className="flex items-start gap-3">
-            <div className="w-8 h-8 rounded-lg bg-surface-raised flex items-center justify-center shrink-0">
-              <CreditCard className="w-4 h-4 text-content-muted" />
-            </div>
-            <div>
-              <p className="text-xs text-content-faint">Pagado</p>
-              <p className="text-sm text-content font-medium">{formatCOP(totalPaid)}</p>
-            </div>
-          </div>
+          <DetailField icon={CreditCard} label="Pagado" value={formatCOP(totalPaid)} money />
 
-          <div className="flex items-start gap-3">
-            <div className="w-8 h-8 rounded-lg bg-surface-raised flex items-center justify-center shrink-0">
-              <FileText className="w-4 h-4 text-content-muted" />
-            </div>
-            <div>
-              <p className="text-xs text-content-faint">Saldo</p>
-              <p
-                className={cn(
-                  'text-sm font-medium',
-                  totalBalance > 0 ? 'text-content' : 'text-brand-secondary',
-                )}
-              >
-                {formatCOP(totalBalance)}
-              </p>
-            </div>
-          </div>
+          <DetailField
+            icon={FileText}
+            label="Saldo"
+            value={formatCOP(totalBalance)}
+            tone={totalBalance > 0 ? 'default' : 'success'}
+            money
+          />
 
-          <div className="flex items-start gap-3">
-            <div className="w-8 h-8 rounded-lg bg-surface-raised flex items-center justify-center shrink-0">
-              <PiggyBank className="w-4 h-4 text-content-muted" />
-            </div>
-            <div>
-              <p className="text-xs text-content-faint">Saldo a favor (devoluciones)</p>
-              <p className="text-sm text-content font-medium">{formatCOP(availableCredit)}</p>
-            </div>
-          </div>
+          <DetailField
+            icon={PiggyBank}
+            label="Saldo a favor (devoluciones)"
+            value={formatCOP(availableCredit)}
+            money
+          />
 
-          <div className="flex items-start gap-3">
-            <div className="w-8 h-8 rounded-lg bg-surface-raised flex items-center justify-center shrink-0">
-              <PiggyBank className="w-4 h-4 text-content-muted" />
-            </div>
-            <div>
-              <p className="text-xs text-content-faint">Saldo a favor de administración</p>
-              <p className="text-sm text-content font-medium">{formatCOP(availableBranchCredit)}</p>
-            </div>
-          </div>
+          <DetailField
+            icon={PiggyBank}
+            label="Saldo a favor de administración"
+            value={formatCOP(availableBranchCredit)}
+            money
+          />
         </div>
       </div>
 
@@ -188,16 +156,16 @@ export default function AccountsReceivableClientStatementPage() {
                 {branchTotals.map((branch) => (
                   <tr key={branch.branchId ?? 'none'}>
                     <td className="px-5 py-3.5 text-content font-medium">{branch.name}</td>
-                    <td className="px-5 py-3.5 text-content-secondary text-xs whitespace-nowrap">
+                    <td className="px-5 py-3.5 text-content font-semibold text-xs whitespace-nowrap">
                       {formatCOP(Number(branch.totalDebt))}
                     </td>
-                    <td className="px-5 py-3.5 text-content-muted text-xs whitespace-nowrap">
+                    <td className="px-5 py-3.5 text-content font-semibold text-xs whitespace-nowrap">
                       {formatCOP(Number(branch.totalPaid))}
                     </td>
-                    <td className="px-5 py-3.5 text-content-secondary font-medium text-xs whitespace-nowrap">
+                    <td className="px-5 py-3.5 text-content font-semibold text-xs whitespace-nowrap">
                       {formatCOP(Number(branch.totalBalance))}
                     </td>
-                    <td className="px-5 py-3.5 text-content-muted text-xs whitespace-nowrap">
+                    <td className="px-5 py-3.5 text-content font-semibold text-xs whitespace-nowrap">
                       {formatCOP(Number(branch.availableBranchCredit))}
                     </td>
                   </tr>
@@ -291,13 +259,13 @@ export default function AccountsReceivableClientStatementPage() {
                     <td className="px-5 py-3.5 text-content-muted text-xs whitespace-nowrap">
                       {formatDate(receivable.document.date)}
                     </td>
-                    <td className="px-5 py-3.5 text-content-secondary font-medium text-xs whitespace-nowrap">
+                    <td className="px-5 py-3.5 text-content font-semibold text-xs whitespace-nowrap">
                       {formatCOP(Number(receivable.totalAmount))}
                     </td>
-                    <td className="px-5 py-3.5 text-content-muted text-xs whitespace-nowrap">
+                    <td className="px-5 py-3.5 text-content font-semibold text-xs whitespace-nowrap">
                       {formatCOP(Number(receivable.paidAmount))}
                     </td>
-                    <td className="px-5 py-3.5 text-content-secondary font-medium text-xs whitespace-nowrap">
+                    <td className="px-5 py-3.5 text-content font-semibold text-xs whitespace-nowrap">
                       {formatCOP(Number(receivable.balance))}
                     </td>
                     <td className="px-5 py-3.5 text-content-muted text-xs whitespace-nowrap">

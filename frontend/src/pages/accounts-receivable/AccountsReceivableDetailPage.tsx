@@ -1,5 +1,5 @@
 import { useGoBack } from '@/hooks/useGoBack'
-import { BackLink } from '@/components/shared'
+import { BackLink, DetailField } from '@/components/shared'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { Wallet, FileText, CreditCard, Landmark, User, Receipt } from 'lucide-react'
@@ -119,52 +119,19 @@ export default function AccountsReceivableDetailPage() {
 
         {/* Meta grid */}
         <div className="mt-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-5 border-t border-ui-divide pt-5">
-          <div className="flex items-start gap-3">
-            <div className="w-8 h-8 rounded-lg bg-surface-raised flex items-center justify-center shrink-0">
-              <Wallet className="w-4 h-4 text-content-muted" />
-            </div>
-            <div>
-              <p className="text-xs text-content-faint">Monto total</p>
-              <p className="text-sm text-content font-display">{formatCOP(totalAmount)}</p>
-            </div>
-          </div>
+          <DetailField icon={Wallet} label="Monto total" value={formatCOP(totalAmount)} money />
 
-          <div className="flex items-start gap-3">
-            <div className="w-8 h-8 rounded-lg bg-surface-raised flex items-center justify-center shrink-0">
-              <CreditCard className="w-4 h-4 text-content-muted" />
-            </div>
-            <div>
-              <p className="text-xs text-content-faint">Pagado</p>
-              <p className="text-sm text-content font-display">{formatCOP(paidAmount)}</p>
-            </div>
-          </div>
+          <DetailField icon={CreditCard} label="Pagado" value={formatCOP(paidAmount)} money />
 
-          <div className="flex items-start gap-3">
-            <div className="w-8 h-8 rounded-lg bg-surface-raised flex items-center justify-center shrink-0">
-              <User className="w-4 h-4 text-content-muted" />
-            </div>
-            <div>
-              <p className="text-xs text-content-faint">Vendedor</p>
-              <p className="text-sm text-content font-medium">{account.seller.name}</p>
-            </div>
-          </div>
+          <DetailField icon={User} label="Vendedor" value={account.seller.name} />
 
-          <div className="flex items-start gap-3">
-            <div className="w-8 h-8 rounded-lg bg-surface-raised flex items-center justify-center shrink-0">
-              <FileText className="w-4 h-4 text-content-muted" />
-            </div>
-            <div>
-              <p className="text-xs text-content-faint">Saldo pendiente</p>
-              <p
-                className={cn(
-                  'text-sm font-display',
-                  balance > 0 ? 'text-content' : 'text-brand-secondary',
-                )}
-              >
-                {formatCOP(balance)}
-              </p>
-            </div>
-          </div>
+          <DetailField
+            icon={FileText}
+            label="Saldo pendiente"
+            value={formatCOP(balance)}
+            tone={balance > 0 ? 'default' : 'success'}
+            money
+          />
         </div>
       </div>
 
@@ -224,7 +191,7 @@ export default function AccountsReceivableDetailPage() {
                           {origin.label}
                         </span>
                       </td>
-                      <td className="px-5 py-3.5 text-content-secondary font-medium text-xs whitespace-nowrap">
+                      <td className="px-5 py-3.5 text-content font-semibold text-xs whitespace-nowrap">
                         {formatCOP(Number(entry.amount))}
                         {entry.source === 'customer_payment' &&
                           Number(entry.discountAmount) > 0 && (

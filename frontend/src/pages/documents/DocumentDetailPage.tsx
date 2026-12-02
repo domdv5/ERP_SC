@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { BackLink } from '@/components/shared'
+import { BackLink, DetailField } from '@/components/shared'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
@@ -664,79 +664,51 @@ export default function DocumentDetailPage() {
 
         {/* Meta grid */}
         <div className="mt-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5 border-t border-ui-divide pt-5">
-          {/* Date */}
-          <div className="flex items-start gap-3">
-            <div className="w-9 h-9 rounded-lg bg-surface-raised flex items-center justify-center shrink-0">
-              <Calendar className="w-5 h-5 text-content-muted" />
-            </div>
-            <div>
-              <p className="text-sm text-content-muted font-accent">Fecha</p>
-              <p className="text-base text-content">{formatDateOnlyLong(doc.date)}</p>
-            </div>
-          </div>
+          <DetailField icon={Calendar} label="Fecha" value={formatDateOnlyLong(doc.date)} />
 
           {/* Antigüedad — solo mientras la PV sigue abierta (confirmada, sin conversión) */}
-          {pvAgeLabel && (
-            <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-lg bg-surface-raised flex items-center justify-center shrink-0">
-                <Clock className="w-5 h-5 text-content-muted" />
-              </div>
-              <div>
-                <p className="text-sm text-content-muted font-accent">Antigüedad</p>
-                <p className="text-base text-content">{pvAgeLabel}</p>
-              </div>
-            </div>
-          )}
+          {pvAgeLabel && <DetailField icon={Clock} label="Antigüedad" value={pvAgeLabel} />}
 
-          {/* Third party */}
           {doc.thirdParty && (
-            <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-lg bg-surface-raised flex items-center justify-center shrink-0">
-                <User className="w-5 h-5 text-content-muted" />
-              </div>
-              <div>
-                <p className="text-sm text-content-muted font-accent">
-                  {doc.type === 'CM' || doc.type === 'DVC' || doc.type === 'CMO'
-                    ? 'Proveedor'
-                    : doc.type === 'PV' ||
-                        doc.type === 'REM' ||
-                        doc.type === 'DVV' ||
-                        doc.type === 'POSO'
-                      ? 'Cliente'
-                      : 'Tercero'}
+            <DetailField
+              icon={User}
+              label={
+                doc.type === 'CM' || doc.type === 'DVC' || doc.type === 'CMO'
+                  ? 'Proveedor'
+                  : doc.type === 'PV' ||
+                      doc.type === 'REM' ||
+                      doc.type === 'DVV' ||
+                      doc.type === 'POSO'
+                    ? 'Cliente'
+                    : 'Tercero'
+              }
+              value={doc.thirdParty.name}
+            >
+              {doc.customerBranch && (
+                <p className="text-xs text-content-muted mt-0.5">
+                  Sucursal: {doc.customerBranch.name}
+                  {doc.customerBranch.address ? ` · ${doc.customerBranch.address}` : ''}
                 </p>
-                <p className="text-base text-content">{doc.thirdParty.name}</p>
-                {doc.customerBranch && (
-                  <p className="text-xs text-content-muted mt-0.5">
-                    Sucursal: {doc.customerBranch.name}
-                    {doc.customerBranch.address ? ` · ${doc.customerBranch.address}` : ''}
-                  </p>
-                )}
-              </div>
-            </div>
+              )}
+            </DetailField>
           )}
 
           {/* Factura del proveedor — CM oficial y CMO */}
           {(doc.type === 'CM' || doc.type === 'CMO') && doc.supplierInvoiceNumber && (
-            <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-lg bg-surface-raised flex items-center justify-center shrink-0">
-                <Receipt className="w-5 h-5 text-content-muted" />
-              </div>
-              <div>
-                <p className="text-sm text-content-muted font-accent">Factura del proveedor</p>
-                <p className="text-base text-content font-mono">{doc.supplierInvoiceNumber}</p>
-              </div>
-            </div>
+            <DetailField
+              icon={Receipt}
+              label="Factura del proveedor"
+              value={doc.supplierInvoiceNumber}
+              mono
+            />
           )}
 
           {/* Compra de origen — solo CMO enlazada a una CM */}
           {doc.type === 'CMO' && doc.sourceDocument && (
-            <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-lg bg-surface-raised flex items-center justify-center shrink-0">
-                <Link2 className="w-5 h-5 text-content-muted" />
-              </div>
-              <div>
-                <p className="text-sm text-content-muted font-accent">Compra de origen</p>
+            <DetailField
+              icon={Link2}
+              label="Compra de origen"
+              value={
                 <DocumentLink
                   canView={canSeeType(doc.sourceDocument.type)}
                   onOpen={() => navigate(`/documents/${doc.sourceDocument!.id}`)}
@@ -744,19 +716,17 @@ export default function DocumentDetailPage() {
                 >
                   {docNumber(doc.sourceDocument.type, doc.sourceDocument.number)}
                 </DocumentLink>
-              </div>
-            </div>
+              }
+            />
           )}
 
           {/* Compras oficiales (CMO) registradas desde esta CM con factura */}
           {doc.type === 'CM' && doc.officialPurchase && (
-            <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-lg bg-surface-raised flex items-center justify-center shrink-0">
-                <Link2 className="w-5 h-5 text-content-muted" />
-              </div>
-              <div>
-                <p className="text-sm text-content-muted font-accent">Factura de compra</p>
-                {doc.officialPurchases && doc.officialPurchases.length > 0 ? (
+            <DetailField
+              icon={Link2}
+              label="Factura de compra"
+              value={
+                doc.officialPurchases && doc.officialPurchases.length > 0 ? (
                   <div className="flex flex-col gap-0.5">
                     {doc.officialPurchases.map((cmo) => (
                       <DocumentLink
@@ -777,131 +747,87 @@ export default function DocumentDetailPage() {
                   doc.status === 'confirmed' && (
                     <p className="text-sm text-content-muted">Sin factura de compra registrada</p>
                   )
-                )}
-              </div>
-            </div>
+                )
+              }
+            />
           )}
 
           {/* Modalidad de devolución — solo devoluciones en venta */}
           {doc.type === 'DVV' && doc.refundMethod && (
-            <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-lg bg-surface-raised flex items-center justify-center shrink-0">
-                <RotateCcw className="w-5 h-5 text-content-muted" />
-              </div>
-              <div>
-                <p className="text-sm text-content-muted font-accent">Modalidad de devolución</p>
-                <p className="text-base text-content">
+            <DetailField
+              icon={RotateCcw}
+              label="Modalidad de devolución"
+              value={
+                <>
                   {refundMethodLabelFor(doc.refundMethod)}
                   {doc.creditUsableIn && ` · ${creditUsableInLabelFor(doc.creditUsableIn)}`}
-                </p>
-              </div>
-            </div>
+                </>
+              }
+            />
           )}
 
           {/* Formas de pago — ventas de contado (POS/POSO) */}
           {doc.payments && doc.payments.length > 0 && (
-            <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-lg bg-surface-raised flex items-center justify-center shrink-0">
-                <Wallet className="w-5 h-5 text-content-muted" />
-              </div>
-              <div>
-                <p className="text-sm text-content-muted font-accent">
-                  {doc.payments.length === 1 ? 'Forma de pago' : 'Formas de pago'}
+            <DetailField
+              icon={Wallet}
+              label={doc.payments.length === 1 ? 'Forma de pago' : 'Formas de pago'}
+              value={doc.payments.map((payment) => (
+                <p key={payment.method}>
+                  {paymentMethodLabelFor(payment.method)}{' '}
+                  <span className="font-mono text-content-muted">
+                    {formatCOP(Number(payment.amount))}
+                  </span>
                 </p>
-                {doc.payments.map((payment) => (
-                  <p key={payment.method} className="text-base text-content">
-                    {paymentMethodLabelFor(payment.method)}{' '}
-                    <span className="font-mono text-content-muted">
-                      {formatCOP(Number(payment.amount))}
-                    </span>
-                  </p>
-                ))}
-                {doc.payments.some((payment) => payment.method === 'credito') && (
-                  <p className="text-xs text-content-muted font-accent mt-1">
-                    Pagado:{' '}
-                    {formatCOP(
-                      doc.payments
-                        .filter((payment) => payment.method !== 'credito')
-                        .reduce((sum, payment) => sum + Number(payment.amount), 0),
-                    )}{' '}
-                    / A crédito:{' '}
-                    {formatCOP(
-                      doc.payments
-                        .filter((payment) => payment.method === 'credito')
-                        .reduce((sum, payment) => sum + Number(payment.amount), 0),
-                    )}
-                  </p>
-                )}
-              </div>
-            </div>
+              ))}
+            >
+              {doc.payments.some((payment) => payment.method === 'credito') && (
+                <p className="text-xs text-content-muted font-accent mt-1">
+                  Pagado:{' '}
+                  {formatCOP(
+                    doc.payments
+                      .filter((payment) => payment.method !== 'credito')
+                      .reduce((sum, payment) => sum + Number(payment.amount), 0),
+                  )}{' '}
+                  / A crédito:{' '}
+                  {formatCOP(
+                    doc.payments
+                      .filter((payment) => payment.method === 'credito')
+                      .reduce((sum, payment) => sum + Number(payment.amount), 0),
+                  )}
+                </p>
+              )}
+            </DetailField>
           )}
 
           {/* Seller — preventas (PV) y remisiones (REM) */}
           {(isReservationType || doc.type === 'POSO') && doc.seller && (
-            <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-lg bg-surface-raised flex items-center justify-center shrink-0">
-                <UserCog className="w-5 h-5 text-content-muted" />
-              </div>
-              <div>
-                <p className="text-sm text-content-muted font-accent">Vendedora</p>
-                <p className="text-base text-content">{doc.seller.name}</p>
-              </div>
-            </div>
+            <DetailField icon={UserCog} label="Vendedora" value={doc.seller.name} />
           )}
 
           {/* Recibido por — compras (CM) */}
           {doc.type === 'CM' && doc.receiver && (
-            <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-lg bg-surface-raised flex items-center justify-center shrink-0">
-                <UserCog className="w-5 h-5 text-content-muted" />
-              </div>
-              <div>
-                <p className="text-sm text-content-muted font-accent">Recibido por</p>
-                <p className="text-base text-content">{doc.receiver.name}</p>
-              </div>
-            </div>
+            <DetailField icon={UserCog} label="Recibido por" value={doc.receiver.name} />
           )}
 
           {/* Warehouse(s) */}
           {doc.type === 'T' ? (
             <>
-              <div className="flex items-start gap-3">
-                <div className="w-9 h-9 rounded-lg bg-surface-raised flex items-center justify-center shrink-0">
-                  <Warehouse className="w-5 h-5 text-content-muted" />
-                </div>
-                <div>
-                  <p className="text-sm text-content-muted font-accent">Origen</p>
-                  <p className="text-base text-content">{doc.warehouse?.name ?? '—'}</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-3">
-                <div className="w-9 h-9 rounded-lg bg-surface-raised flex items-center justify-center shrink-0">
-                  <ArrowRight className="w-5 h-5 text-content-muted" />
-                </div>
-                <div>
-                  <p className="text-sm text-content-muted font-accent">Destino</p>
-                  <p className="text-base text-content">{doc.destWarehouse?.name ?? '—'}</p>
-                  {doc.destBin && (
-                    <p className="text-sm text-content-secondary">
-                      {doc.destBin.zone.name} · Bulto {doc.destBin.code}
-                    </p>
-                  )}
-                </div>
-              </div>
+              <DetailField icon={Warehouse} label="Origen" value={doc.warehouse?.name ?? '—'} />
+              <DetailField icon={ArrowRight} label="Destino" value={doc.destWarehouse?.name ?? '—'}>
+                {doc.destBin && (
+                  <p className="text-sm text-content-secondary">
+                    {doc.destBin.zone.name} · Bulto {doc.destBin.code}
+                  </p>
+                )}
+              </DetailField>
             </>
           ) : (
             (doc.warehouse || doc.destWarehouse) && (
-              <div className="flex items-start gap-3">
-                <div className="w-9 h-9 rounded-lg bg-surface-raised flex items-center justify-center shrink-0">
-                  <Warehouse className="w-5 h-5 text-content-muted" />
-                </div>
-                <div>
-                  <p className="text-sm text-content-muted font-accent">Bodega</p>
-                  <p className="text-base text-content">
-                    {doc.destWarehouse?.name ?? doc.warehouse?.name ?? '—'}
-                  </p>
-                </div>
-              </div>
+              <DetailField
+                icon={Warehouse}
+                label="Bodega"
+                value={doc.destWarehouse?.name ?? doc.warehouse?.name ?? '—'}
+              />
             )
           )}
         </div>
@@ -995,14 +921,14 @@ export default function DocumentDetailPage() {
                           </td>
                         </>
                       )}
-                      <td className="px-5 py-3.5 text-content">
+                      <td className="px-5 py-3.5 text-content font-semibold">
                         {itemUnitCost(item) > 0 ? formatCOP(itemUnitCost(item)) : '—'}
                       </td>
-                      <td className="px-5 py-3.5 text-content font-medium">
+                      <td className="px-5 py-3.5 text-content font-semibold">
                         {itemSubtotal(item) > 0 ? formatCOP(itemSubtotal(item)) : '—'}
                       </td>
                       {isOfficialType && (
-                        <td className="px-5 py-3.5 text-content">
+                        <td className="px-5 py-3.5 text-content font-semibold">
                           {itemTax(item) > 0 ? formatCOP(itemTax(item)) : '—'}
                         </td>
                       )}
@@ -1018,7 +944,7 @@ export default function DocumentDetailPage() {
                       <td className="px-5 py-2.5 text-[13px] font-semibold text-content-muted uppercase tracking-wider">
                         Subtotal
                       </td>
-                      <td className="px-5 py-2.5 text-sm text-content-secondary">
+                      <td className="px-5 py-2.5 text-sm font-semibold text-content">
                         {formatCOP(itemsTotal)}
                       </td>
                       <td />
@@ -1028,7 +954,7 @@ export default function DocumentDetailPage() {
                       <td className="px-5 py-2.5 text-[13px] font-semibold text-content-muted uppercase tracking-wider">
                         IVA (19%)
                       </td>
-                      <td className="px-5 py-2.5 text-sm text-content-secondary">
+                      <td className="px-5 py-2.5 text-sm font-semibold text-content">
                         {formatCOP(taxTotal)}
                       </td>
                       <td />
@@ -1051,7 +977,7 @@ export default function DocumentDetailPage() {
                       <td className="px-5 py-3 text-[13px] font-semibold text-content-muted uppercase tracking-wider">
                         Total
                       </td>
-                      <td className="px-5 py-3 text-sm font-medium text-content-secondary">
+                      <td className="px-5 py-3 text-sm font-semibold text-content">
                         {formatCOP(itemsTotal)}
                       </td>
                     </tr>
@@ -1060,7 +986,7 @@ export default function DocumentDetailPage() {
                       <td className="px-5 py-2 text-[13px] font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
                         Saldo a favor aplicado
                       </td>
-                      <td className="px-5 py-2 text-sm font-medium text-emerald-600 dark:text-emerald-400">
+                      <td className="px-5 py-2 text-sm font-semibold text-emerald-600 dark:text-emerald-400">
                         − {formatCOP(creditsApplied)}
                       </td>
                     </tr>
@@ -1080,7 +1006,7 @@ export default function DocumentDetailPage() {
                     <td className="px-5 py-3.5 text-[13px] font-semibold text-content-muted uppercase tracking-wider">
                       Total
                     </td>
-                    <td className="px-5 py-3.5 text-sm font-medium text-content-secondary">
+                    <td className="px-5 py-3.5 text-sm font-semibold text-content">
                       {formatCOP(itemsTotal)}
                     </td>
                   </tr>
