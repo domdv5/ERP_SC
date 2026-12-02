@@ -7,7 +7,7 @@ import {
   MAX_VOID_REASON_LENGTH,
   buildVoidPayload,
   getVoidReasonsForType,
-} from '../void-document.utils'
+} from './void-document.utils'
 
 interface VoidDocumentDialogProps {
   open: boolean

@@ -13,24 +13,30 @@ import {
   hasCreditLine as hasCreditLineIn,
   isCreditFullSale,
   isCreditOverLimit,
-} from '../pos-checkout.utils'
+} from '../pos-checkout/checkout.utils'
 import { MissingStockDialog } from '../components/MissingStockDialog'
-import { CreditLimitPanel, CreditLimitErrorPanel } from '../pos-checkout/CreditLimitPanels'
-import { PaymentLinesField } from '../pos-checkout/PaymentLinesField'
-import { PendingConversionNotice } from '../pos-checkout/PendingConversionNotice'
-import { SaleCart } from '../pos-checkout/SaleCart'
-import { SaleHeader } from '../pos-checkout/SaleHeader'
-import { SaleSummary } from '../pos-checkout/SaleSummary'
+import {
+  CreditLimitPanel,
+  CreditLimitErrorPanel,
+} from '../pos-checkout/components/CreditLimitPanels'
+import { PaymentLinesField } from '../pos-checkout/components/PaymentLinesField'
+import { PendingConversionNotice } from '../pos-checkout/components/PendingConversionNotice'
+import { SaleCart } from '../pos-checkout/components/SaleCart'
+import { SaleHeader } from '../pos-checkout/components/SaleHeader'
+import { SaleSummary } from '../pos-checkout/components/SaleSummary'
 import { findMissingItems } from '../pos-checkout/findMissingItems'
-import { useAppliedCredits, CREDITS_OVER_TOTAL_MESSAGE } from '../pos-checkout/useAppliedCredits'
-import { useCartProducts } from '../pos-checkout/useCartProducts'
-import { useConfirmSale } from '../pos-checkout/useConfirmSale'
-import { useCreditLimit } from '../pos-checkout/useCreditLimit'
-import { usePaymentLines } from '../pos-checkout/usePaymentLines'
-import { useSaleDraft } from '../pos-checkout/useSaleDraft'
-import { useSaleMode } from '../pos-checkout/useSaleMode'
-import { useSaleParties } from '../pos-checkout/useSaleParties'
-import { useSaleTotals } from '../pos-checkout/useSaleTotals'
+import {
+  useAppliedCredits,
+  CREDITS_OVER_TOTAL_MESSAGE,
+} from '../pos-checkout/hooks/useAppliedCredits'
+import { useCartProducts } from '../pos-checkout/hooks/useCartProducts'
+import { useConfirmSale } from '../pos-checkout/hooks/useConfirmSale'
+import { useCreditLimit } from '../pos-checkout/hooks/useCreditLimit'
+import { usePaymentLines } from '../pos-checkout/hooks/usePaymentLines'
+import { useSaleDraft } from '../pos-checkout/hooks/useSaleDraft'
+import { useSaleMode } from '../pos-checkout/hooks/useSaleMode'
+import { useSaleParties } from '../pos-checkout/hooks/useSaleParties'
+import { useSaleTotals } from '../pos-checkout/hooks/useSaleTotals'
 
 export default function POSCheckoutPage() {
   const navigate = useNavigate()

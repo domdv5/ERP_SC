@@ -18,6 +18,7 @@ Un PR por fase; la prueba `src/architecture.test.ts` controla los límites.
 - T2 (S2-S4, S6): fase 2: auth, users, stock-lookup, official-ledger, official-purchases, products, credits, excesses (coming-soon borrado). Commit: b52be82
 - T3 (S2-S4, S6): fase 3: accounts-receivable, accounts-payable, third-parties, warehouses, reports, inventory-cases. Commit: 7ab722c
 - T4 (S2-S4, S6): fase 4: documents. Commit: 882fa57
+- T6 (S2-S4, S6): reorden interno de documents (L9). Commit: —
 - T5 (S2-S6): fase 5: limpieza (services/ y types/ borrados; hooks/ solo compartidos). Commit: ca36d12
 
 ## Log
@@ -30,3 +31,4 @@ Un PR por fase; la prueba `src/architecture.test.ts` controla los límites.
 - L6: "borralo si nadie la usa, y continua" → borrado `usePermissions` (hooks/usePermission.ts; sin usos) y su mención en frontend/CLAUDE.md. Entra en el commit de la fase 3.
 - L7: Verificado al cierre: tsc OK, vitest 276/276, build OK; navegador sin errores en consola en todos los listados y detalles, formularios de Operaciones (T/PV/CM), POS, pistoleo en traslado y formulario de tercero (carga ubicaciones).
 - L8: Judgment Day (2 jueces ciegos) sobre 684781f..17dd748: 0 hallazgos graves (CRITICAL/BLOCKER). Informativos: JD-B-001 (software-architect.md con rutas viejas), JD-B-002 y JD-A-002 (rutas viejas en frontend/CLAUDE.md), JD-A-001 (regla de imports del CLAUDE.md contradecía la de features/) → corregidos en docs; JD-A-003 (lib/hooks/shared dependen de algunos index de features; sin ciclos hoy) → queda como mejora futura.
+- L9: "dale" (2026-12-02) → reordenar dentro de documents: `pos-checkout/` y `document-form/` con `components/`, `hooks/` y reglas sueltas; separar `pos-checkout.utils.ts` en `pending-items.ts` (raíz: pendientes y faltantes, lo usan detalle y ReleaseItemsDialog) y `pos-checkout/checkout.utils.ts` (cobro); `void-document.utils.ts` junto a `components/VoidDocumentDialog`. Regla en CLAUDE.md: pantalla grande = sub-carpeta con el orden de un módulo. Solo mover. Commit extra en PR #128.
