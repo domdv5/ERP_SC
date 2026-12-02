@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { X } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -7,12 +7,32 @@ import { Header } from './Header'
 import { ReadOnlyBanner } from './ReadOnlyBanner'
 import { useThemeStore } from '@/stores/theme.store'
 import { useSystemStatus } from '@/hooks/useSystemStatus'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
 
 export function AppLayout() {
   const theme = useThemeStore((s) => s.theme)
   const { data: systemStatus } = useSystemStatus()
   const location = useLocation()
   const [drawerOpen, setDrawerOpen] = useState(false)
+  const drawerRef = useRef<HTMLDivElement>(null)
+  const closeButtonRef = useRef<HTMLButtonElement>(null)
+  const openButtonRef = useRef<HTMLButtonElement>(null)
+
+  useFocusTrap(drawerOpen, drawerRef, {
+    initialFocusRef: closeButtonRef,
+    returnFocusRef: openButtonRef,
+  })
+
+  // Al pasar a lg el menú es columna fija: se cierra el drawer para no dejar aria-modal.
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return
+    const query = window.matchMedia('(min-width: 1024px)')
+    const handleChange = (mediaEvent: { matches: boolean }) => {
+      if (mediaEvent.matches) setDrawerOpen(false)
+    }
+    query.addEventListener('change', handleChange)
+    return () => query.removeEventListener('change', handleChange)
+  }, [])
 
   useEffect(() => {
     // Debe aplicarse síncrono: Header.tsx usa flushSync para que .dark ya esté puesta cuando startViewTransition capture el snapshot.
@@ -44,6 +64,7 @@ export function AppLayout() {
       )}
       {/* Bajo lg el menú es un drawer fuera de pantalla; desde lg es la columna fija de siempre. */}
       <div
+        ref={drawerRef}
         role={drawerOpen ? 'dialog' : undefined}
         aria-modal={drawerOpen ? true : undefined}
         aria-label={drawerOpen ? 'Menú de navegación' : undefined}
@@ -51,12 +72,13 @@ export function AppLayout() {
           if ((event.target as HTMLElement).closest('a')) setDrawerOpen(false)
         }}
         className={cn(
-          'fixed inset-y-0 left-0 z-50 max-w-[85vw] transition-[transform,visibility] duration-200 lg:static lg:z-auto lg:max-w-none lg:translate-x-0 lg:visible',
+          'fixed inset-y-0 left-0 z-50 max-w-[85vw] transition-[translate,visibility] duration-200 lg:static lg:z-auto lg:max-w-none lg:translate-x-0 lg:visible',
           drawerOpen ? 'translate-x-0' : '-translate-x-full invisible',
         )}
       >
         <Sidebar />
         <button
+          ref={closeButtonRef}
           onClick={() => setDrawerOpen(false)}
           aria-label="Cerrar menú"
           className="lg:hidden absolute top-3 right-2 p-2 text-content-muted hover:text-content hover:bg-surface-hover border-2 border-transparent hover:border-ui-border-medium rounded-md transition-colors"
@@ -65,7 +87,7 @@ export function AppLayout() {
         </button>
       </div>
       <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
-        <Header onOpenMenu={() => setDrawerOpen(true)} />
+        <Header onOpenMenu={() => setDrawerOpen(true)} menuButtonRef={openButtonRef} />
         {systemStatus?.readOnlyMode && (
           <ReadOnlyBanner
             activatedBy={systemStatus.activatedBy}
