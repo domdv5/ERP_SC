@@ -15,7 +15,7 @@ Un PR por fase; la prueba `src/architecture.test.ts` controla los límites.
 ## Tasks
 
 - T1 (S1-S6): PR 1: prueba de arquitectura + regla en CLAUDE.md + Recibos (customer-payments) y Egresos (supplier-payments). Route: arch test inline; mover con react-code-crafter. Commit: c99a4ca, 1e86dc8
-- T2 (S2-S4, S6): PR 2: auth, coming-soon, users, stock-lookup, official-ledger, official-purchases, products, credits, excesses. Commit: —
+- T2 (S2-S4, S6): fase 2: auth, users, stock-lookup, official-ledger, official-purchases, products, credits, excesses (coming-soon borrado). Commit: b52be82
 - T3 (S2-S4, S6): PR 3: accounts-receivable, accounts-payable, third-parties, warehouses, reports, inventory-cases. Commit: —
 - T4 (S2-S4, S6): PR 4: documents. Commit: —
 - T5 (S2-S4, S6): PR 5: limpieza: services/, types/, hooks/ sin restos; lib/ solo lo común. Commit: —
@@ -27,3 +27,4 @@ Un PR por fase; la prueba `src/architecture.test.ts` controla los límites.
 - L3: decisión: el router importa páginas directo (`@/features/X/pages/*`) para no romper la carga diferida que tendría si todo pasara por index.ts.
 - L4: "dejemos para mergear al final de todo, no cada commir te parece?" → todas las fases en la misma rama `refactor/features-payments`, un commit por fase, un solo PR (#128), merge al final.
 - L5: "aprovehca y borrar coming sonn que eso ya no estay si hay otro de es indole informalo para dar la opdrden de borrar" → borrada `ComingSoonPage` (nadie la importaba). Búsqueda de archivos sin uso: no hay otros.
+- L6: "borralo si nadie la usa, y continua" → borrado `usePermissions` (hooks/usePermission.ts; sin usos) y su mención en frontend/CLAUDE.md. Entra en el commit de la fase 3.

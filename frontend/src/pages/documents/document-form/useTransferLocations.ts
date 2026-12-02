@@ -1,8 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import type { UseFormSetValue, UseFormWatch } from 'react-hook-form'
-import { getWarehouses, getWarehouse } from '@/services/warehouses.service'
-import type { WarehouseListItem, WarehouseDetail } from '@/types/warehouse.types'
+import {
+  getWarehouses,
+  getWarehouse,
+  type WarehouseListItem,
+  type WarehouseDetail,
+} from '@/features/warehouses'
 import type { FormValues } from '../document-form.schema'
 
 export function useTransferLocations(

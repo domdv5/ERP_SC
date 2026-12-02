@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { X } from 'lucide-react'
-import { getThirdParties } from '@/services/third-parties.service'
+import { getThirdParties, type ThirdPartyDetail } from '@/features/third-parties'
 import { cn } from '@/lib/utils'
-import type { ThirdPartyDetail } from '@/types/third-party.types'
 
 export interface PickedParty {
   id: string

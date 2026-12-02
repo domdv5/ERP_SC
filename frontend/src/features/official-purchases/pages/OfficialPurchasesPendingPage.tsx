@@ -4,7 +4,7 @@ import { useDebounce } from 'use-debounce'
 import { useQuery, keepPreviousData } from '@tanstack/react-query'
 import { Inbox, FileCheck2 } from 'lucide-react'
 import { getPendingOfficialPurchases } from '@/services/documents.service'
-import { getThirdParties } from '@/services/third-parties.service'
+import { getThirdParties, type ThirdPartyDetail } from '@/features/third-parties'
 import {
   Combobox,
   TableToolbar,
@@ -18,7 +18,6 @@ import {
 } from '@/components/shared'
 import type { ComboboxOption } from '@/components/shared'
 import { formatCOP, docNumber, formatDateOnly } from '@/lib/format'
-import type { ThirdPartyDetail } from '@/types/third-party.types'
 
 const ALL_SUPPLIERS_OPTION: ComboboxOption = { id: '', label: 'Todos los proveedores' }
 

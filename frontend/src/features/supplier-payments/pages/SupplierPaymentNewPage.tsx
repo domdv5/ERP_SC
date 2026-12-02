@@ -7,7 +7,7 @@ import { Controller } from 'react-hook-form'
 import { toast } from 'sonner'
 import { Plus, Trash2, Loader2, HandCoins } from 'lucide-react'
 
-import { getThirdParties } from '@/services/third-parties.service'
+import { getThirdParties, type ThirdPartyDetail } from '@/features/third-parties'
 import { getSupplierPaymentOpenItems } from '../api'
 import { Combobox, ThousandsInput, UseCreditButton } from '@/components/shared'
 import type { ComboboxOption } from '@/components/shared'
@@ -18,7 +18,6 @@ import { useSupplierPaymentForm } from '../hooks/useSupplierPaymentForm'
 import { formatSupplierCreditDate, getExcessCreditLabel } from '../supplier-payment-form.utils'
 import { CREDITS_OVERFLOW_MESSAGE, SUPPLIER_PAYMENT_METHODS } from '../supplier-payment-form.schema'
 import { TREASURY_PAYMENT_METHOD_LABELS } from '@/lib/treasury'
-import type { ThirdPartyDetail } from '@/types/third-party.types'
 
 // ─── confirm dialog ───────────────────────────────────────────────────────────
 // Mismo patrón que DocumentDetailPage.tsx: overlay + card, sin librería de modales.

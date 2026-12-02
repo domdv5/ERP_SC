@@ -6,8 +6,8 @@ import { Warehouse, Store, ChevronRight, LogOut, ChevronUp } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth.store'
 import { getRoleLabel } from '@/features/users'
-import { getWarehouses } from '@/services/warehouses.service'
-import { useInventoryCaseOpenCount } from '@/hooks/useInventoryCaseOpenCount'
+import { getWarehouses } from '@/features/warehouses'
+import { useInventoryCaseOpenCount } from '@/features/inventory-cases'
 import {
   navGroups,
   REM_NEW_PATH,

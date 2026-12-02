@@ -8,35 +8,35 @@ import { ErrorPage } from '@/components/shared/ErrorPage'
 import { HomeRedirect } from '@/components/layout/HomeRedirect'
 
 const LoginPage = lazy(() => import('@/features/auth/pages/LoginPage'))
-const ThirdPartiesPage = lazy(() => import('@/pages/third-parties/ThirdPartiesPage'))
+const ThirdPartiesPage = lazy(() => import('@/features/third-parties/pages/ThirdPartiesPage'))
 const ProductsPage = lazy(() => import('@/features/products/pages/ProductsPage'))
-const WarehousesPage = lazy(() => import('@/pages/warehouses/WarehousesPage'))
+const WarehousesPage = lazy(() => import('@/features/warehouses/pages/WarehousesPage'))
 const DocumentsPage = lazy(() => import('@/pages/documents/DocumentsPage'))
 const DocumentFormPage = lazy(() => import('@/pages/documents/DocumentFormPage'))
 const DocumentDetailPage = lazy(() => import('@/pages/documents/DocumentDetailPage'))
 const POSCheckoutPage = lazy(() => import('@/pages/documents/POSCheckoutPage'))
 const UsersPage = lazy(() => import('@/features/users/pages/UsersPage'))
 const AccountsReceivableListPage = lazy(
-  () => import('@/pages/accounts-receivable/AccountsReceivableListPage'),
+  () => import('@/features/accounts-receivable/pages/AccountsReceivableListPage'),
 )
 const AccountsReceivableClientStatementPage = lazy(
-  () => import('@/pages/accounts-receivable/AccountsReceivableClientStatementPage'),
+  () => import('@/features/accounts-receivable/pages/AccountsReceivableClientStatementPage'),
 )
 const AccountsReceivableDetailPage = lazy(
-  () => import('@/pages/accounts-receivable/AccountsReceivableDetailPage'),
+  () => import('@/features/accounts-receivable/pages/AccountsReceivableDetailPage'),
 )
 const AccountsPayableListPage = lazy(
-  () => import('@/pages/accounts-payable/AccountsPayableListPage'),
+  () => import('@/features/accounts-payable/pages/AccountsPayableListPage'),
 )
 const AccountsPayableDetailPage = lazy(
-  () => import('@/pages/accounts-payable/AccountsPayableDetailPage'),
+  () => import('@/features/accounts-payable/pages/AccountsPayableDetailPage'),
 )
 const AccountsPayableSupplierStatementPage = lazy(
-  () => import('@/pages/accounts-payable/AccountsPayableSupplierStatementPage'),
+  () => import('@/features/accounts-payable/pages/AccountsPayableSupplierStatementPage'),
 )
 const CreditsListPage = lazy(() => import('@/features/credits/pages/CreditsListPage'))
 const CreditsDetailPage = lazy(() => import('@/features/credits/pages/CreditsDetailPage'))
-const ReportsPage = lazy(() => import('@/pages/reports/ReportsPage'))
+const ReportsPage = lazy(() => import('@/features/reports/pages/ReportsPage'))
 const StockLookupPage = lazy(() => import('@/features/stock-lookup/pages/StockLookupPage'))
 const SupplierPaymentsListPage = lazy(
   () => import('@/features/supplier-payments/pages/SupplierPaymentsListPage'),
@@ -64,12 +64,12 @@ const OfficialLedgerPage = lazy(() => import('@/features/official-ledger/pages/O
 const OfficialLedgerProductPage = lazy(
   () => import('@/features/official-ledger/pages/OfficialLedgerProductPage'),
 )
-const InventoryCasesPage = lazy(() => import('@/pages/inventory-cases/InventoryCasesPage'))
+const InventoryCasesPage = lazy(() => import('@/features/inventory-cases/pages/InventoryCasesPage'))
 const InventoryCasesReportPage = lazy(
-  () => import('@/pages/inventory-cases/InventoryCasesReportPage'),
+  () => import('@/features/inventory-cases/pages/InventoryCasesReportPage'),
 )
 const InventoryCaseDetailPage = lazy(
-  () => import('@/pages/inventory-cases/InventoryCaseDetailPage'),
+  () => import('@/features/inventory-cases/pages/InventoryCaseDetailPage'),
 )
 
 // Delay de 200ms antes del loader de pantalla completa: un chunk ya cacheado no llega a mostrarlo, evita el parpadeo en cada click.

@@ -6,7 +6,7 @@ import { Loader2, ShieldCheck } from 'lucide-react'
 import type { ExcessPartyType } from '@contracts/excesses'
 
 import { createExcess } from '../api'
-import { getThirdParties } from '@/services/third-parties.service'
+import { getThirdParties } from '@/features/third-parties'
 import { useCustomerBranches } from '@/hooks/useCustomerBranches'
 import { Combobox, SegmentedToggle, ThousandsInput } from '@/components/shared'
 import type { ComboboxOption } from '@/components/shared'

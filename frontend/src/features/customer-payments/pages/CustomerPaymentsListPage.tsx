@@ -5,7 +5,7 @@ import { useDebounce } from 'use-debounce'
 import { Wallet, Plus } from 'lucide-react'
 
 import { getCustomerPayments } from '../api'
-import { getThirdParties } from '@/services/third-parties.service'
+import { getThirdParties, type ThirdPartyDetail } from '@/features/third-parties'
 import { usePermission } from '@/hooks/usePermission'
 import { useCustomerBranches } from '@/hooks/useCustomerBranches'
 import {
@@ -23,7 +23,6 @@ import type { ComboboxOption } from '@/components/shared'
 import { cn } from '@/lib/utils'
 import { formatCOP, docNumber, formatDateOnly } from '@/lib/format'
 import { DOC_STATUS_BADGE } from '@/pages/documents/document.constants'
-import type { ThirdPartyDetail } from '@/types/third-party.types'
 
 export default function CustomerPaymentsListPage() {
   const navigate = useNavigate()

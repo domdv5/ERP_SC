@@ -7,7 +7,7 @@ import { Controller } from 'react-hook-form'
 import { toast } from 'sonner'
 import { Plus, Trash2, Loader2, Wallet } from 'lucide-react'
 
-import { getThirdParties } from '@/services/third-parties.service'
+import { getThirdParties, type ThirdPartyDetail } from '@/features/third-parties'
 import {
   Combobox,
   CustomerBranchSelect,
@@ -26,7 +26,6 @@ import {
   CUSTOMER_PAYMENT_DISCOUNT_REASON_LABELS,
 } from '../customer-payment-form.schema'
 import { TREASURY_PAYMENT_METHOD_LABELS } from '@/lib/treasury'
-import type { ThirdPartyDetail } from '@/types/third-party.types'
 import type { CustomerPaymentOpenCredit } from '../types'
 
 // ─── confirm dialog ───────────────────────────────────────────────────────────

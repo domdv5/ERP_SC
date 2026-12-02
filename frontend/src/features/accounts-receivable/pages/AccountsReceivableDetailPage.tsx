@@ -1,0 +1,226 @@
+import { useGoBack } from '@/hooks/useGoBack'
+import { BackLink, DetailField } from '@/components/shared'
+import { useNavigate, useParams } from 'react-router-dom'
+import { useQuery } from '@tanstack/react-query'
+import { Wallet, FileText, CreditCard, Landmark, User, Receipt } from 'lucide-react'
+import { getAccountReceivable } from '../api'
+import { cn } from '@/lib/utils'
+import { formatCOP, docNumber } from '@/lib/format'
+import { StatusBadge } from '../components/StatusBadge'
+import { formatDate, DOCUMENT_TYPE_LABELS } from '../accounts-receivable.utils'
+import type { AccountsReceivableHistoryEntry } from '../types'
+
+// Distingue de un vistazo el origen de cada fila del historial.
+const ORIGIN_BADGE: Record<
+  AccountsReceivableHistoryEntry['source'],
+  { label: string; className: string }
+> = {
+  customer_payment: {
+    label: 'Recibo de caja',
+    className: 'bg-brand-secondary/10 text-brand-secondary',
+  },
+}
+
+export default function AccountsReceivableDetailPage() {
+  const { id } = useParams<{ id: string }>()
+  const navigate = useNavigate()
+  const goBack = useGoBack('/accounts-receivable')
+
+  const {
+    data: account,
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
+    queryKey: ['accounts-receivable', id],
+    queryFn: () => getAccountReceivable(id!),
+    staleTime: 5 * 60 * 1000,
+    enabled: Boolean(id),
+  })
+
+  // ── loading / error states ────────────────────────────────────────────────
+  if (isLoading) {
+    return (
+      <div className="space-y-6">
+        <div className="flex items-center gap-3">
+          <div className="w-8 h-8 rounded-lg bg-surface-hover animate-pulse" />
+          <div className="w-48 h-7 rounded-lg bg-surface-hover animate-pulse" />
+        </div>
+        <div className="card-hard p-4 sm:p-6 space-y-4">
+          {[...Array(4)].map((_, i) => (
+            <div
+              key={i}
+              className="h-6 rounded-lg bg-surface-hover animate-pulse"
+              style={{ width: `${60 + i * 10}%` }}
+            />
+          ))}
+        </div>
+        <div className="card-hard p-4 sm:p-6 space-y-3">
+          {[...Array(4)].map((_, i) => (
+            <div key={i} className="h-10 rounded-lg bg-surface-hover animate-pulse" />
+          ))}
+        </div>
+      </div>
+    )
+  }
+
+  if (isError || !account) {
+    return (
+      <div className="space-y-4">
+        <BackLink onBack={goBack} />
+        <div className="card-hard p-6 sm:p-8 text-center">
+          <Wallet className="w-12 h-12 text-content-faint mx-auto mb-3" />
+          <p className="text-content-secondary mb-3">Error al cargar la cuenta por cobrar</p>
+          <button onClick={() => refetch()} className="text-sm link-plain">
+            Intentar de nuevo
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  const totalAmount = Number(account.totalAmount)
+  const paidAmount = Number(account.paidAmount)
+  const balance = Number(account.balance)
+  const history = account.history
+
+  return (
+    <div className="space-y-6 pb-10">
+      {/* Back */}
+      <BackLink onBack={goBack} />
+
+      {/* Header card */}
+      <div className="card-hard p-4 sm:p-6">
+        <div className="flex items-start justify-between gap-4 flex-wrap">
+          <div className="flex items-start gap-4">
+            <div className="w-12 h-12 rounded-xl flex items-center justify-center text-white font-bold shrink-0 gradient-user">
+              {account.client.thirdParty.name[0]?.toUpperCase() ?? '?'}
+            </div>
+            <div>
+              <div className="flex items-center gap-3 flex-wrap">
+                <h1 className="text-2xl text-content">{account.client.thirdParty.name}</h1>
+                <StatusBadge status={account.status} />
+              </div>
+              <p className="text-content-muted text-sm mt-1 font-accent">
+                Documento {docNumber(account.document.type, account.document.number)} &middot;{' '}
+                {DOCUMENT_TYPE_LABELS[account.document.type] ?? account.document.type}
+              </p>
+            </div>
+          </div>
+
+          <button
+            onClick={() => navigate(`/accounts-receivable/clients/${account.client.id}`)}
+            className="flex items-center gap-2 px-4 py-2 text-sm font-medium link-plain shrink-0"
+          >
+            <Receipt className="w-4 h-4" />
+            Ver estado de cuenta del cliente
+          </button>
+        </div>
+
+        {/* Meta grid */}
+        <div className="mt-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-5 border-t border-ui-divide pt-5">
+          <DetailField icon={Wallet} label="Monto total" value={formatCOP(totalAmount)} money />
+
+          <DetailField icon={CreditCard} label="Pagado" value={formatCOP(paidAmount)} money />
+
+          <DetailField icon={User} label="Vendedor" value={account.seller.name} />
+
+          <DetailField
+            icon={FileText}
+            label="Saldo pendiente"
+            value={formatCOP(balance)}
+            tone={balance > 0 ? 'default' : 'success'}
+            money
+          />
+        </div>
+      </div>
+
+      {/* Payment history */}
+      <div className="card-hard overflow-hidden">
+        <div className="px-4 sm:px-6 py-4 border-b-2 border-ui-border-medium">
+          <h2 className="text-content font-semibold">Historial de abonos</h2>
+          <p className="text-content-muted text-xs mt-0.5 font-accent">
+            {history.length}{' '}
+            {history.length === 1 ? 'movimiento registrado' : 'movimientos registrados'}
+          </p>
+        </div>
+
+        {history.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-16 text-center">
+            <div className="w-14 h-14 rounded-2xl flex items-center justify-center mb-3 gradient-dark">
+              <CreditCard className="w-7 h-7 text-white/60" />
+            </div>
+            <p className="text-content-muted text-sm font-medium">
+              Aún no hay movimientos registrados
+            </p>
+            <p className="text-content-faint text-xs mt-1 font-accent">
+              Los abonos desde Recibos de Caja aparecerán aquí
+            </p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b-2 border-ui-border-medium">
+                  {['Fecha', 'Origen', 'Monto', 'Detalle'].map((h) => (
+                    <th
+                      key={h}
+                      className="text-left text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3"
+                    >
+                      {h}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-ui-divide">
+                {history.map((entry, index) => {
+                  const origin = ORIGIN_BADGE[entry.source] ?? {
+                    label: entry.source,
+                    className: 'bg-content-faint/10 text-content-faint',
+                  }
+                  return (
+                    <tr
+                      key={`${entry.source}-${index}`}
+                      className="hover:bg-surface-raised transition-colors"
+                    >
+                      <td className="px-5 py-3.5 text-content-muted text-xs whitespace-nowrap">
+                        {formatDate(entry.date)}
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <span className={cn('pill-stamp whitespace-nowrap', origin.className)}>
+                          {origin.label}
+                        </span>
+                      </td>
+                      <td className="px-5 py-3.5 text-content font-semibold text-xs whitespace-nowrap">
+                        {formatCOP(Number(entry.amount))}
+                        {entry.source === 'customer_payment' &&
+                          Number(entry.discountAmount) > 0 && (
+                            <span className="block text-content-faint font-normal">
+                              incl. descuento {formatCOP(Number(entry.discountAmount))}
+                            </span>
+                          )}
+                      </td>
+                      <td className="px-5 py-3.5">
+                        {entry.source === 'customer_payment' && (
+                          <button
+                            onClick={() =>
+                              navigate(`/customer-payments/${entry.customerPayment.id}`)
+                            }
+                            className="flex items-center gap-1.5 font-mono text-xs link-plain"
+                          >
+                            <Landmark className="w-3.5 h-3.5" />
+                            {docNumber('RC', entry.customerPayment.number)}
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}

@@ -1,11 +1,10 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useDebounce } from 'use-debounce'
-import { getThirdParties } from '@/services/third-parties.service'
+import { getThirdParties, type ThirdPartyDetail } from '@/features/third-parties'
 import { useCustomerBranches } from '@/hooks/useCustomerBranches'
 import type { ComboboxOption } from '@/components/shared'
 import type { DocumentDetail } from '@/types/document.types'
-import type { ThirdPartyDetail } from '@/types/third-party.types'
 
 export function useSaleParties() {
   // ── cliente ────────────────────────────────────────────────────────────────
