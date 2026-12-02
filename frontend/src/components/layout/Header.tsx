@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, type RefObject } from 'react'
 import { flushSync } from 'react-dom'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { LogOut, KeyRound, Sun, Moon, Lock, Unlock, Menu } from 'lucide-react'
@@ -15,9 +15,10 @@ import { ChangePasswordDialog } from './ChangePasswordDialog'
 
 interface HeaderProps {
   onOpenMenu: () => void
+  menuButtonRef: RefObject<HTMLButtonElement | null>
 }
 
-export function Header({ onOpenMenu }: HeaderProps) {
+export function Header({ onOpenMenu, menuButtonRef }: HeaderProps) {
   const navigate = useNavigate()
   const user = useAuthStore((s) => s.user)
   const logout = useAuthStore((s) => s.logout)
@@ -99,6 +100,7 @@ export function Header({ onOpenMenu }: HeaderProps) {
   return (
     <header className="h-16 bg-surface border-b-2 border-ui-border-medium flex items-center justify-between lg:justify-end gap-2 px-3 sm:px-6 shrink-0">
       <button
+        ref={menuButtonRef}
         onClick={onOpenMenu}
         aria-label="Abrir menú"
         className="lg:hidden p-2 text-content-muted hover:text-content hover:bg-surface-hover border-2 border-transparent hover:border-ui-border-medium rounded-md transition-colors"

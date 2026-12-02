@@ -4,16 +4,13 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { BookOpen, RefreshCw } from 'lucide-react'
 import { getOfficialLedgerProduct } from '@/services/official-ledger.service'
-import { EmptyState, ErrorState } from '@/components/shared'
+import { DateRangeFilter, EmptyState, ErrorState } from '@/components/shared'
 import { cn } from '@/lib/utils'
 import { docNumber, formatDateOnly } from '@/lib/format'
 import { DOC_TYPE_BADGE } from '@/pages/documents/document.constants'
 
 const formatQty = (n: number) => n.toLocaleString('es-CO')
 const formatSigned = (n: number) => (n > 0 ? `+${formatQty(n)}` : formatQty(n))
-
-const dateInputClass =
-  'input-hard text-sm border-ui-border-medium px-3 py-1.5 text-content transition-all'
 
 export default function OfficialLedgerProductPage() {
   const { productId } = useParams<{ productId: string }>()
@@ -79,26 +76,12 @@ export default function OfficialLedgerProductPage() {
             <p className="text-content-muted text-sm mt-0.5 font-mono">{data?.product.code}</p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <label className="flex items-center gap-1.5 text-xs text-content-muted">
-              Desde
-              <input
-                type="date"
-                value={dateFrom}
-                onChange={(e) => setDateFrom(e.target.value)}
-                max={dateTo || undefined}
-                className={dateInputClass}
-              />
-            </label>
-            <label className="flex items-center gap-1.5 text-xs text-content-muted">
-              Hasta
-              <input
-                type="date"
-                value={dateTo}
-                onChange={(e) => setDateTo(e.target.value)}
-                min={dateFrom || undefined}
-                className={dateInputClass}
-              />
-            </label>
+            <DateRangeFilter
+              from={dateFrom}
+              to={dateTo}
+              onFromChange={setDateFrom}
+              onToChange={setDateTo}
+            />
             <button
               onClick={() => refetch()}
               className="p-2 rounded-lg text-content-faint hover:text-content-muted hover:bg-surface-hover transition-colors"

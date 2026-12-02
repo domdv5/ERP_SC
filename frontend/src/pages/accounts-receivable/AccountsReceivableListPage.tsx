@@ -14,6 +14,8 @@ import {
   OldestDebtCell,
   TablePagination,
   DEFAULT_PAGE_SIZE,
+  FilterRow,
+  DateRangeFilter,
 } from '@/components/shared'
 import type { PickedParty } from '@/components/shared'
 import { formatCOP } from '@/lib/format'
@@ -191,7 +193,7 @@ export default function AccountsReceivableListPage() {
             onRefresh={() => refetch()}
           />
         </PartySearchSuggestions>
-        <div className="px-5 py-3 border-b-2 border-ui-border-medium flex flex-wrap gap-3">
+        <FilterRow className="border-b-2 border-ui-border-medium pt-3">
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as ReceivableClientsStatus | '')}
@@ -215,27 +217,13 @@ export default function AccountsReceivableListPage() {
               </option>
             ))}
           </select>
-          <label className="flex items-center gap-1.5 text-xs text-content-muted">
-            Desde
-            <input
-              type="date"
-              value={dateFrom}
-              onChange={(e) => setDateFrom(e.target.value)}
-              max={dateTo || undefined}
-              className="input-hard text-sm px-3 py-1.5"
-            />
-          </label>
-          <label className="flex items-center gap-1.5 text-xs text-content-muted">
-            Hasta
-            <input
-              type="date"
-              value={dateTo}
-              onChange={(e) => setDateTo(e.target.value)}
-              min={dateFrom || undefined}
-              className="input-hard text-sm px-3 py-1.5"
-            />
-          </label>
-        </div>
+          <DateRangeFilter
+            from={dateFrom}
+            to={dateTo}
+            onFromChange={setDateFrom}
+            onToChange={setDateTo}
+          />
+        </FilterRow>
 
         {hasInvalidDateRange && (
           <EmptyState
