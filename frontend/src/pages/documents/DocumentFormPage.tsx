@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -70,6 +70,11 @@ export default function DocumentFormPage() {
     setSourceRef,
     setScannedProductInfo,
   })
+
+  // El backend guarda estos tipos con la fecha de hoy: el campo bloqueado no puede mostrar otra.
+  useEffect(() => {
+    if (isTodayOnly && !isLoadingDoc) setValue('date', todayInBogota())
+  }, [isTodayOnly, isLoadingDoc, setValue])
 
   useOfficialPurchasePrefill({
     isEditing,

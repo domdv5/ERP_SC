@@ -56,15 +56,21 @@ export interface ProductDetail extends ProductRecord {
 
 // GET /products/by-code/:code (404 si no existe)
 export interface ProductByCode extends ProductDetail {
+  stockByWarehouse: StockByWarehouse[];
   // Misma regla que el listado; puede ser negativo
   availableStock: number;
   availableToSell: number;
 }
 
-export interface StockByWarehouse {
+export interface WarehouseQuantity {
   warehouseId: string;
   warehouseName: string;
   quantity: number;
+}
+
+export interface StockByWarehouse extends WarehouseQuantity {
+  // Lo que se puede sacar al confirmar: en tienda descuenta reservas PV+REM; puede ser negativo
+  available: number;
 }
 
 export interface ProductListItem extends ProductDetail {
@@ -110,7 +116,7 @@ export interface ProductLocationsResult {
     unitOfMeasure: UnitOfMeasure;
   };
   locations: ProductLocation[];
-  warehouseTotals: StockByWarehouse[];
+  warehouseTotals: WarehouseQuantity[];
   totalBinQuantity: number;
   hasUnassignedStock: boolean;
 }

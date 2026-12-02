@@ -125,6 +125,7 @@ export function DocumentItemsTable({
               initialAvgCost={scannedProductInfo[field.productId]?.avgCost}
               initialUnitOfMeasure={scannedProductInfo[field.productId]?.unitOfMeasure}
               initialAvailableToSell={scannedProductInfo[field.productId]?.availableToSell}
+              initialStockByWarehouse={scannedProductInfo[field.productId]?.stockByWarehouse}
               supplierBrandIds={needsSupplier ? selectedSupplierBrandIds : undefined}
               onQuantityConfirmed={() => barcodeInputRef.current?.focus()}
             />

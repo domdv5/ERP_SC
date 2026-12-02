@@ -18,6 +18,7 @@ type PrismaOrTx = PrismaService | Prisma.TransactionClient;
 @Injectable()
 export class TransferEffectStrategy extends BaseEffectStrategy {
   readonly type = DocumentType.T;
+  readonly usesTodayDate = true;
 
   async validateCreate(createDocumentDto: CreateDocumentDto) {
     const { warehouseId, destWarehouseId, destBinId, sourceBinId } =

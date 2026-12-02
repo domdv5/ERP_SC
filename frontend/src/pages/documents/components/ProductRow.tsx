@@ -40,6 +40,8 @@ interface ProductRowProps {
   initialUnitOfMeasure?: 'unidad' | 'docena'
   // Ya conocido al crear la fila (p. ej. por escaneo); alimenta el aviso de "cantidad mayor al disponible".
   initialAvailableToSell?: number
+  // Ya conocido al crear la fila por escaneo; alimenta el disponible en bodega origen de los traslados.
+  initialStockByWarehouse?: StockByWarehouse[]
   // Devuelve el foco al escáner al confirmar cantidad con Enter, se haya creado la fila por escaneo o a mano.
   onQuantityConfirmed?: () => void
   // Marcas del proveedor elegido (solo compras/devoluciones); sin valor cuando el tipo no usa este filtro.
@@ -59,6 +61,7 @@ export function ProductRow({
   initialAvgCost,
   initialUnitOfMeasure,
   initialAvailableToSell,
+  initialStockByWarehouse,
   onQuantityConfirmed,
   supplierBrandIds,
 }: ProductRowProps) {
@@ -76,10 +79,9 @@ export function ProductRow({
   const [selectedAvailableToSell, setSelectedAvailableToSell] = useState<number | null>(
     () => initialAvailableToSell ?? null,
   )
-  // No se prellena desde props iniciales: el escaneo no trae este detalle por bodega.
   const [selectedStockByWarehouse, setSelectedStockByWarehouse] = useState<
     StockByWarehouse[] | null
-  >(null)
+  >(() => initialStockByWarehouse ?? null)
 
   const productId = watch(`items.${index}.productId`)
   const productCode = watch(`items.${index}.productCode`)
@@ -115,11 +117,11 @@ export function ProductRow({
   const sourceWarehouseId = watch('warehouseId')
   const availableInSourceWarehouse =
     showTransferAvailability && sourceWarehouseId
-      ? (selectedStockByWarehouse?.find((s) => s.warehouseId === sourceWarehouseId)?.quantity ??
-        null)
+      ? (selectedStockByWarehouse?.find((stock) => stock.warehouseId === sourceWarehouseId)
+          ?.available ?? null)
       : null
 
-  // Ventas/salidas: disponible ya neteado de reservas, puede ser negativo. Traslados: stock crudo de la bodega origen. Fuentes distintas, no mezclar.
+  // Ventas/salidas: disponible de las tiendas neteado de reservas. Traslados: disponible de la bodega origen (en tienda también neteado). Fuentes distintas, no mezclar.
   const displayAvailableStock = showSaleAvailability
     ? selectedAvailableToSell
     : availableInSourceWarehouse

@@ -70,8 +70,8 @@
   --ui-divide:          #e5e7eb;
   --content:            #111827;
   --content-secondary:  #374151;
-  --content-muted:      #6b7280;
-  --content-faint:      #9ca3af;
+  --content-muted:      #4b5563;
+  --content-faint:      #6b7280;
 }
 
 /* Dark mode values — applied when <html class="dark"> */
@@ -93,8 +93,8 @@
   --ui-divide:          rgba(255, 255, 255, 0.1);
   --content:            #f9fafb;
   --content-secondary:  #e5e7eb;
-  --content-muted:      rgba(255, 255, 255, 0.6);
-  --content-faint:      rgba(255, 255, 255, 0.4);
+  --content-muted:      rgba(255, 255, 255, 0.75);
+  --content-faint:      rgba(255, 255, 255, 0.6);
 }
 
 /* Theme toggle — expanding circle wipe (View Transition API) */

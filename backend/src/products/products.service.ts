@@ -118,12 +118,13 @@ export class ProductsService {
     return matchListContract({
       items: items.map((item) => {
         const { inventoryRecords, ...rest } = item;
+        const reservedQuantity = reservedByProduct.get(item.id) ?? 0;
+        const remisionQuantity = remisionByProduct.get(item.id) ?? 0;
         const stockBreakdown = this.buildStockBreakdown(
           inventoryRecords,
           activeWarehouses,
+          reservedQuantity + remisionQuantity,
         );
-        const reservedQuantity = reservedByProduct.get(item.id) ?? 0;
-        const remisionQuantity = remisionByProduct.get(item.id) ?? 0;
 
         return {
           ...rest,
@@ -155,14 +156,22 @@ export class ProductsService {
 
   private buildStockBreakdown(
     inventoryRecords: { warehouseId: string; quantity: number }[],
-    warehouses: { id: string; name: string }[],
+    warehouses: { id: string; name: string; type: string }[],
+    reservedQuantity: number,
   ) {
-    const stockByWarehouse = warehouses.map((w) => ({
-      warehouseId: w.id,
-      warehouseName: w.name,
-      quantity:
-        inventoryRecords.find((r) => r.warehouseId === w.id)?.quantity ?? 0,
-    }));
+    const stockByWarehouse = warehouses.map((warehouse) => {
+      const quantity =
+        inventoryRecords.find((record) => record.warehouseId === warehouse.id)
+          ?.quantity ?? 0;
+      return {
+        warehouseId: warehouse.id,
+        warehouseName: warehouse.name,
+        quantity,
+        // Misma regla que assertSufficientStock: la tienda descuenta las reservas PV+REM
+        available:
+          warehouse.type === 'store' ? quantity - reservedQuantity : quantity,
+      };
+    });
 
     const totalStock = stockByWarehouse.reduce((sum, s) => sum + s.quantity, 0);
 
@@ -222,16 +231,17 @@ export class ProductsService {
       ]);
 
     const { inventoryRecords, ...rest } = product;
-    const { totalStock } = this.buildStockBreakdown(
-      inventoryRecords,
-      activeWarehouses,
-    );
-
     const reservedQuantity = reservedByProduct.get(product.id) ?? 0;
     const remisionQuantity = remisionByProduct.get(product.id) ?? 0;
+    const { stockByWarehouse, totalStock } = this.buildStockBreakdown(
+      inventoryRecords,
+      activeWarehouses,
+      reservedQuantity + remisionQuantity,
+    );
 
     return matchByCodeContract({
       ...rest,
+      stockByWarehouse,
       availableStock: this.calculateAvailableStock(
         totalStock,
         reservedQuantity,

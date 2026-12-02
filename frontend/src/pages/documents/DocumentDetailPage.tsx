@@ -510,7 +510,7 @@ export default function DocumentDetailPage() {
                   </span>
                 )}
               </div>
-              <p className="text-content-muted text-sm mt-1 font-accent">
+              <p className="text-content-muted text-base mt-1 font-accent">
                 Creado por {doc.user.name}
               </p>
               {!isDraft && doc.confirmedBy && (
@@ -666,24 +666,24 @@ export default function DocumentDetailPage() {
         <div className="mt-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5 border-t border-ui-divide pt-5">
           {/* Date */}
           <div className="flex items-start gap-3">
-            <div className="w-8 h-8 rounded-lg bg-surface-raised flex items-center justify-center shrink-0">
-              <Calendar className="w-4 h-4 text-content-muted" />
+            <div className="w-9 h-9 rounded-lg bg-surface-raised flex items-center justify-center shrink-0">
+              <Calendar className="w-5 h-5 text-content-muted" />
             </div>
             <div>
-              <p className="text-xs text-content-faint font-accent">Fecha</p>
-              <p className="text-sm text-content">{formatDateOnlyLong(doc.date)}</p>
+              <p className="text-sm text-content-muted font-accent">Fecha</p>
+              <p className="text-base text-content">{formatDateOnlyLong(doc.date)}</p>
             </div>
           </div>
 
           {/* Antigüedad — solo mientras la PV sigue abierta (confirmada, sin conversión) */}
           {pvAgeLabel && (
             <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-lg bg-surface-raised flex items-center justify-center shrink-0">
-                <Clock className="w-4 h-4 text-content-muted" />
+              <div className="w-9 h-9 rounded-lg bg-surface-raised flex items-center justify-center shrink-0">
+                <Clock className="w-5 h-5 text-content-muted" />
               </div>
               <div>
-                <p className="text-xs text-content-faint font-accent">Antigüedad</p>
-                <p className="text-sm text-content">{pvAgeLabel}</p>
+                <p className="text-sm text-content-muted font-accent">Antigüedad</p>
+                <p className="text-base text-content">{pvAgeLabel}</p>
               </div>
             </div>
           )}
@@ -691,11 +691,11 @@ export default function DocumentDetailPage() {
           {/* Third party */}
           {doc.thirdParty && (
             <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-lg bg-surface-raised flex items-center justify-center shrink-0">
-                <User className="w-4 h-4 text-content-muted" />
+              <div className="w-9 h-9 rounded-lg bg-surface-raised flex items-center justify-center shrink-0">
+                <User className="w-5 h-5 text-content-muted" />
               </div>
               <div>
-                <p className="text-xs text-content-faint font-accent">
+                <p className="text-sm text-content-muted font-accent">
                   {doc.type === 'CM' || doc.type === 'DVC' || doc.type === 'CMO'
                     ? 'Proveedor'
                     : doc.type === 'PV' ||
@@ -705,7 +705,7 @@ export default function DocumentDetailPage() {
                       ? 'Cliente'
                       : 'Tercero'}
                 </p>
-                <p className="text-sm text-content">{doc.thirdParty.name}</p>
+                <p className="text-base text-content">{doc.thirdParty.name}</p>
                 {doc.customerBranch && (
                   <p className="text-xs text-content-muted mt-0.5">
                     Sucursal: {doc.customerBranch.name}
@@ -719,12 +719,12 @@ export default function DocumentDetailPage() {
           {/* Factura del proveedor — CM oficial y CMO */}
           {(doc.type === 'CM' || doc.type === 'CMO') && doc.supplierInvoiceNumber && (
             <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-lg bg-surface-raised flex items-center justify-center shrink-0">
-                <Receipt className="w-4 h-4 text-content-muted" />
+              <div className="w-9 h-9 rounded-lg bg-surface-raised flex items-center justify-center shrink-0">
+                <Receipt className="w-5 h-5 text-content-muted" />
               </div>
               <div>
-                <p className="text-xs text-content-faint font-accent">Factura del proveedor</p>
-                <p className="text-sm text-content font-mono">{doc.supplierInvoiceNumber}</p>
+                <p className="text-sm text-content-muted font-accent">Factura del proveedor</p>
+                <p className="text-base text-content font-mono">{doc.supplierInvoiceNumber}</p>
               </div>
             </div>
           )}
@@ -732,11 +732,11 @@ export default function DocumentDetailPage() {
           {/* Compra de origen — solo CMO enlazada a una CM */}
           {doc.type === 'CMO' && doc.sourceDocument && (
             <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-lg bg-surface-raised flex items-center justify-center shrink-0">
-                <Link2 className="w-4 h-4 text-content-muted" />
+              <div className="w-9 h-9 rounded-lg bg-surface-raised flex items-center justify-center shrink-0">
+                <Link2 className="w-5 h-5 text-content-muted" />
               </div>
               <div>
-                <p className="text-xs text-content-faint font-accent">Compra de origen</p>
+                <p className="text-sm text-content-muted font-accent">Compra de origen</p>
                 <DocumentLink
                   canView={canSeeType(doc.sourceDocument.type)}
                   onOpen={() => navigate(`/documents/${doc.sourceDocument!.id}`)}
@@ -751,11 +751,11 @@ export default function DocumentDetailPage() {
           {/* Compras oficiales (CMO) registradas desde esta CM con factura */}
           {doc.type === 'CM' && doc.officialPurchase && (
             <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-lg bg-surface-raised flex items-center justify-center shrink-0">
-                <Link2 className="w-4 h-4 text-content-muted" />
+              <div className="w-9 h-9 rounded-lg bg-surface-raised flex items-center justify-center shrink-0">
+                <Link2 className="w-5 h-5 text-content-muted" />
               </div>
               <div>
-                <p className="text-xs text-content-faint font-accent">Factura de compra</p>
+                <p className="text-sm text-content-muted font-accent">Factura de compra</p>
                 {doc.officialPurchases && doc.officialPurchases.length > 0 ? (
                   <div className="flex flex-col gap-0.5">
                     {doc.officialPurchases.map((cmo) => (
@@ -785,12 +785,12 @@ export default function DocumentDetailPage() {
           {/* Modalidad de devolución — solo devoluciones en venta */}
           {doc.type === 'DVV' && doc.refundMethod && (
             <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-lg bg-surface-raised flex items-center justify-center shrink-0">
-                <RotateCcw className="w-4 h-4 text-content-muted" />
+              <div className="w-9 h-9 rounded-lg bg-surface-raised flex items-center justify-center shrink-0">
+                <RotateCcw className="w-5 h-5 text-content-muted" />
               </div>
               <div>
-                <p className="text-xs text-content-faint font-accent">Modalidad de devolución</p>
-                <p className="text-sm text-content">
+                <p className="text-sm text-content-muted font-accent">Modalidad de devolución</p>
+                <p className="text-base text-content">
                   {refundMethodLabelFor(doc.refundMethod)}
                   {doc.creditUsableIn && ` · ${creditUsableInLabelFor(doc.creditUsableIn)}`}
                 </p>
@@ -801,15 +801,15 @@ export default function DocumentDetailPage() {
           {/* Formas de pago — ventas de contado (POS/POSO) */}
           {doc.payments && doc.payments.length > 0 && (
             <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-lg bg-surface-raised flex items-center justify-center shrink-0">
-                <Wallet className="w-4 h-4 text-content-muted" />
+              <div className="w-9 h-9 rounded-lg bg-surface-raised flex items-center justify-center shrink-0">
+                <Wallet className="w-5 h-5 text-content-muted" />
               </div>
               <div>
-                <p className="text-xs text-content-faint font-accent">
+                <p className="text-sm text-content-muted font-accent">
                   {doc.payments.length === 1 ? 'Forma de pago' : 'Formas de pago'}
                 </p>
                 {doc.payments.map((payment) => (
-                  <p key={payment.method} className="text-sm text-content">
+                  <p key={payment.method} className="text-base text-content">
                     {paymentMethodLabelFor(payment.method)}{' '}
                     <span className="font-mono text-content-muted">
                       {formatCOP(Number(payment.amount))}
@@ -839,12 +839,12 @@ export default function DocumentDetailPage() {
           {/* Seller — preventas (PV) y remisiones (REM) */}
           {(isReservationType || doc.type === 'POSO') && doc.seller && (
             <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-lg bg-surface-raised flex items-center justify-center shrink-0">
-                <UserCog className="w-4 h-4 text-content-muted" />
+              <div className="w-9 h-9 rounded-lg bg-surface-raised flex items-center justify-center shrink-0">
+                <UserCog className="w-5 h-5 text-content-muted" />
               </div>
               <div>
-                <p className="text-xs text-content-faint font-accent">Vendedora</p>
-                <p className="text-sm text-content">{doc.seller.name}</p>
+                <p className="text-sm text-content-muted font-accent">Vendedora</p>
+                <p className="text-base text-content">{doc.seller.name}</p>
               </div>
             </div>
           )}
@@ -852,45 +852,52 @@ export default function DocumentDetailPage() {
           {/* Recibido por — compras (CM) */}
           {doc.type === 'CM' && doc.receiver && (
             <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-lg bg-surface-raised flex items-center justify-center shrink-0">
-                <UserCog className="w-4 h-4 text-content-muted" />
+              <div className="w-9 h-9 rounded-lg bg-surface-raised flex items-center justify-center shrink-0">
+                <UserCog className="w-5 h-5 text-content-muted" />
               </div>
               <div>
-                <p className="text-xs text-content-faint font-accent">Recibido por</p>
-                <p className="text-sm text-content">{doc.receiver.name}</p>
+                <p className="text-sm text-content-muted font-accent">Recibido por</p>
+                <p className="text-base text-content">{doc.receiver.name}</p>
               </div>
             </div>
           )}
 
           {/* Warehouse(s) */}
           {doc.type === 'T' ? (
-            <div className="flex items-start gap-3 col-span-2">
-              <div className="w-8 h-8 rounded-lg bg-surface-raised flex items-center justify-center shrink-0">
-                <ArrowRight className="w-4 h-4 text-content-muted" />
+            <>
+              <div className="flex items-start gap-3">
+                <div className="w-9 h-9 rounded-lg bg-surface-raised flex items-center justify-center shrink-0">
+                  <Warehouse className="w-5 h-5 text-content-muted" />
+                </div>
+                <div>
+                  <p className="text-sm text-content-muted font-accent">Origen</p>
+                  <p className="text-base text-content">{doc.warehouse?.name ?? '—'}</p>
+                </div>
               </div>
-              <div>
-                <p className="text-xs text-content-faint font-accent">Traslado</p>
-                <div className="flex items-center gap-2 text-sm text-content">
-                  <span>{doc.warehouse?.name ?? '—'}</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-content-faint" />
-                  <span>{doc.destWarehouse?.name ?? '—'}</span>
+              <div className="flex items-start gap-3">
+                <div className="w-9 h-9 rounded-lg bg-surface-raised flex items-center justify-center shrink-0">
+                  <ArrowRight className="w-5 h-5 text-content-muted" />
+                </div>
+                <div>
+                  <p className="text-sm text-content-muted font-accent">Destino</p>
+                  <p className="text-base text-content">{doc.destWarehouse?.name ?? '—'}</p>
                   {doc.destBin && (
-                    <span className="text-content-muted">
-                      / {doc.destBin.zone.name} / Bulto {doc.destBin.code}
-                    </span>
+                    <p className="text-sm text-content-secondary">
+                      {doc.destBin.zone.name} · Bulto {doc.destBin.code}
+                    </p>
                   )}
                 </div>
               </div>
-            </div>
+            </>
           ) : (
             (doc.warehouse || doc.destWarehouse) && (
               <div className="flex items-start gap-3">
-                <div className="w-8 h-8 rounded-lg bg-surface-raised flex items-center justify-center shrink-0">
-                  <Warehouse className="w-4 h-4 text-content-muted" />
+                <div className="w-9 h-9 rounded-lg bg-surface-raised flex items-center justify-center shrink-0">
+                  <Warehouse className="w-5 h-5 text-content-muted" />
                 </div>
                 <div>
-                  <p className="text-xs text-content-faint font-accent">Bodega</p>
-                  <p className="text-sm text-content">
+                  <p className="text-sm text-content-muted font-accent">Bodega</p>
+                  <p className="text-base text-content">
                     {doc.destWarehouse?.name ?? doc.warehouse?.name ?? '—'}
                   </p>
                 </div>
@@ -902,7 +909,7 @@ export default function DocumentDetailPage() {
         {/* Notes */}
         {doc.notes && (
           <div className="mt-4 px-4 py-3 rounded-xl bg-surface-raised border border-ui-border">
-            <p className="text-xs text-content-faint font-accent mb-1">Notas</p>
+            <p className="text-sm text-content-muted font-accent mb-1">Notas</p>
             <p className="text-sm text-content-secondary">{doc.notes}</p>
           </div>
         )}
@@ -931,7 +938,7 @@ export default function DocumentDetailPage() {
                   {itemHeaders.map((h) => (
                     <th
                       key={h}
-                      className="text-left text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3"
+                      className="text-left text-[13px] font-semibold text-content-muted uppercase tracking-wider px-5 py-3"
                     >
                       {h}
                     </th>
@@ -949,13 +956,11 @@ export default function DocumentDetailPage() {
                         missingItem && 'bg-red-500/5 shadow-[inset_3px_0_0_0] shadow-red-500',
                       )}
                     >
-                      <td className="px-5 py-3.5 font-mono text-xs text-content">
-                        {item.product.code}
-                      </td>
+                      <td className="px-5 py-3.5 font-mono text-content">{item.product.code}</td>
                       <td className="px-5 py-3.5 text-content max-w-[280px]">
                         <span className="truncate block">{item.product.description}</span>
                       </td>
-                      <td className="px-5 py-3.5 text-content-muted text-xs">
+                      <td className="px-5 py-3.5 text-content">
                         {item.quantity.toLocaleString('es-CO')}
                         {missingItem && (
                           <span className="ml-1.5 text-red-500 font-medium">
@@ -964,16 +969,16 @@ export default function DocumentDetailPage() {
                         )}
                       </td>
                       {showObservaciones && (
-                        <td className="px-5 py-3.5 text-content-muted text-xs max-w-[200px]">
+                        <td className="px-5 py-3.5 text-content max-w-[200px]">
                           <span className="truncate block">{item.observaciones || '—'}</span>
                         </td>
                       )}
                       {isReservationType && (
                         <>
-                          <td className="px-5 py-3.5 text-content-muted text-xs">
+                          <td className="px-5 py-3.5 text-content">
                             {(item.releasedQuantity ?? 0).toLocaleString('es-CO')}
                           </td>
-                          <td className="px-5 py-3.5 text-content-muted text-xs">
+                          <td className="px-5 py-3.5 text-content">
                             {(item.convertedQuantity ?? 0).toLocaleString('es-CO')}
                           </td>
                           <td className="px-5 py-3.5 text-xs">
@@ -990,14 +995,14 @@ export default function DocumentDetailPage() {
                           </td>
                         </>
                       )}
-                      <td className="px-5 py-3.5 text-content-muted text-xs">
+                      <td className="px-5 py-3.5 text-content">
                         {itemUnitCost(item) > 0 ? formatCOP(itemUnitCost(item)) : '—'}
                       </td>
-                      <td className="px-5 py-3.5 text-content-secondary font-medium text-xs">
+                      <td className="px-5 py-3.5 text-content font-medium">
                         {itemSubtotal(item) > 0 ? formatCOP(itemSubtotal(item)) : '—'}
                       </td>
                       {isOfficialType && (
-                        <td className="px-5 py-3.5 text-content-muted text-xs">
+                        <td className="px-5 py-3.5 text-content">
                           {itemTax(item) > 0 ? formatCOP(itemTax(item)) : '—'}
                         </td>
                       )}
@@ -1010,7 +1015,7 @@ export default function DocumentDetailPage() {
                   <>
                     <tr className="border-t border-ui-border bg-surface-raised">
                       <td colSpan={footerSkipCols} />
-                      <td className="px-5 py-2.5 text-xs font-semibold text-content-faint uppercase tracking-wider">
+                      <td className="px-5 py-2.5 text-[13px] font-semibold text-content-muted uppercase tracking-wider">
                         Subtotal
                       </td>
                       <td className="px-5 py-2.5 text-sm text-content-secondary">
@@ -1020,7 +1025,7 @@ export default function DocumentDetailPage() {
                     </tr>
                     <tr className="bg-surface-raised">
                       <td colSpan={footerSkipCols} />
-                      <td className="px-5 py-2.5 text-xs font-semibold text-content-faint uppercase tracking-wider">
+                      <td className="px-5 py-2.5 text-[13px] font-semibold text-content-muted uppercase tracking-wider">
                         IVA (19%)
                       </td>
                       <td className="px-5 py-2.5 text-sm text-content-secondary">
@@ -1030,7 +1035,7 @@ export default function DocumentDetailPage() {
                     </tr>
                     <tr className="border-t border-ui-border bg-surface-raised">
                       <td colSpan={footerSkipCols} />
-                      <td className="px-5 py-3.5 text-xs font-semibold text-content uppercase tracking-wider">
+                      <td className="px-5 py-3.5 text-[13px] font-semibold text-content uppercase tracking-wider">
                         Total
                       </td>
                       <td className="px-5 py-3.5 text-sm font-semibold text-content">
@@ -1043,7 +1048,7 @@ export default function DocumentDetailPage() {
                   <>
                     <tr className="border-t border-ui-border bg-surface-raised">
                       <td colSpan={footerSkipCols} />
-                      <td className="px-5 py-3 text-xs font-semibold text-content-faint uppercase tracking-wider">
+                      <td className="px-5 py-3 text-[13px] font-semibold text-content-muted uppercase tracking-wider">
                         Total
                       </td>
                       <td className="px-5 py-3 text-sm font-medium text-content-secondary">
@@ -1052,7 +1057,7 @@ export default function DocumentDetailPage() {
                     </tr>
                     <tr className="bg-surface-raised">
                       <td colSpan={footerSkipCols} />
-                      <td className="px-5 py-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
+                      <td className="px-5 py-2 text-[13px] font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
                         Saldo a favor aplicado
                       </td>
                       <td className="px-5 py-2 text-sm font-medium text-emerald-600 dark:text-emerald-400">
@@ -1061,7 +1066,7 @@ export default function DocumentDetailPage() {
                     </tr>
                     <tr className="border-t border-ui-border bg-surface-raised">
                       <td colSpan={footerSkipCols} />
-                      <td className="px-5 py-3.5 text-xs font-semibold text-content uppercase tracking-wider">
+                      <td className="px-5 py-3.5 text-[13px] font-semibold text-content uppercase tracking-wider">
                         Total pagado
                       </td>
                       <td className="px-5 py-3.5 text-sm font-semibold text-content">
@@ -1072,7 +1077,7 @@ export default function DocumentDetailPage() {
                 ) : (
                   <tr className="border-t border-ui-border bg-surface-raised">
                     <td colSpan={footerSkipCols} />
-                    <td className="px-5 py-3.5 text-xs font-semibold text-content-faint uppercase tracking-wider">
+                    <td className="px-5 py-3.5 text-[13px] font-semibold text-content-muted uppercase tracking-wider">
                       Total
                     </td>
                     <td className="px-5 py-3.5 text-sm font-medium text-content-secondary">
@@ -1092,7 +1097,7 @@ export default function DocumentDetailPage() {
         <div className="card-hard overflow-hidden">
           <div className="px-6 py-4 border-b border-ui-divide">
             <h2 className="text-base text-content">Saldo a favor generado</h2>
-            <p className="text-xs text-content-faint font-accent mt-0.5">
+            <p className="text-[13px] text-content-muted font-accent mt-0.5">
               Notas de saldo a favor que esta devolución creó para el cliente
             </p>
           </div>
@@ -1110,14 +1115,14 @@ export default function DocumentDetailPage() {
                         <Wallet className="w-4 h-4 text-fuchsia-700 dark:text-fuchsia-400" />
                       </div>
                       <div>
-                        <p className="text-xs text-content-faint font-accent">Generado</p>
+                        <p className="text-[13px] text-content-muted font-accent">Generado</p>
                         <p className="text-sm text-content font-mono">
                           {formatCOP(Number(credit.amount))}
                         </p>
                       </div>
                     </div>
                     <div>
-                      <p className="text-xs text-content-faint font-accent">Disponible</p>
+                      <p className="text-[13px] text-content-muted font-accent">Disponible</p>
                       <p className="text-sm text-content font-mono">
                         {formatCOP(Number(credit.balance))}
                       </p>
@@ -1128,7 +1133,7 @@ export default function DocumentDetailPage() {
                   </div>
                   {credit.applications.length > 0 && (
                     <div className="mt-3 border-t border-ui-divide pt-3 space-y-1.5">
-                      <p className="text-xs text-content-faint font-accent">Aplicado en</p>
+                      <p className="text-[13px] text-content-muted font-accent">Aplicado en</p>
                       {credit.applications.map((app) => (
                         <DocumentLink
                           key={app.id}
@@ -1156,7 +1161,7 @@ export default function DocumentDetailPage() {
           <div className="card-hard overflow-hidden">
             <div className="px-6 py-4 border-b border-ui-divide">
               <h2 className="text-base text-content">Saldo a favor aplicado</h2>
-              <p className="text-xs text-content-faint font-accent mt-0.5">
+              <p className="text-[13px] text-content-muted font-accent mt-0.5">
                 Notas de saldo a favor del cliente usadas en esta venta
               </p>
             </div>
@@ -1176,7 +1181,7 @@ export default function DocumentDetailPage() {
                         <p className="text-sm text-content font-mono">
                           {formatCOP(Number(applied.amount))}
                         </p>
-                        <p className="text-xs text-content-faint font-accent">
+                        <p className="text-[13px] text-content-muted font-accent">
                           {formatBogotaDateLong(applied.appliedAt)}
                         </p>
                       </div>
