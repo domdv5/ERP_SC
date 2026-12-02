@@ -248,7 +248,12 @@ export function ProductForm({
               </p>
               <div className="space-y-4">
                 {/* Código + Código legado (solo en edición) */}
-                <div className={cn('grid gap-4', isEdit ? 'grid-cols-2' : 'grid-cols-1')}>
+                <div
+                  className={cn(
+                    'grid gap-4',
+                    isEdit ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1',
+                  )}
+                >
                   <Field label="Código">
                     <div className="space-y-1.5">
                       <div className="flex items-center gap-2">

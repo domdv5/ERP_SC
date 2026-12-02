@@ -79,6 +79,19 @@ export function TablePagination({
             <ChevronLeft className="w-4 h-4" />
           </button>
 
+          <select
+            value={page}
+            onChange={(e) => onPageChange(Number(e.target.value))}
+            aria-label="Ir a la página"
+            className="sm:hidden input-hard text-xs border-ui-border-medium px-2 py-1 text-content"
+          >
+            {Array.from({ length: totalPages }, (_, index) => index + 1).map((pageNumber) => (
+              <option key={pageNumber} value={pageNumber}>
+                Página {pageNumber} de {totalPages}
+              </option>
+            ))}
+          </select>
+
           {pages.map((n, i) =>
             n === '...' ? (
               <span
