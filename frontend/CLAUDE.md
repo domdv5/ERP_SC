@@ -273,6 +273,8 @@ The app has a dark/light toggle. **Every component must be dark-mode-ready from 
 | `text-gray-400` / `text-gray-300` | `text-content-faint` |
 | `bg-gray-50` (page background) | `bg-page` |
 
+**Contraste de grises (2026-12-02)**: `content-muted`/`content-faint` se oscurecieron (claro `#4b5563`/`#6b7280`, oscuro 75 %/60 % de blanco) porque el gris anterior no se leía en modo claro; no volver a aclararlos. Datos que el operador lee (cantidades, costos, ubicaciones) van en `text-content`, no en `muted`.
+
 **Inline styles with hex colors are forbidden.** Replace with CSS utility classes:
 - `style={{ background: 'linear-gradient(135deg, #141a17, #1f2b24)' }}` → `className="gradient-dark"`
 - `style={{ background: 'linear-gradient(135deg, #07bc34, #059928)' }}` → `className="gradient-action"`
