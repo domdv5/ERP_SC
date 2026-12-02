@@ -72,8 +72,11 @@ export function AppLayout() {
           if ((event.target as HTMLElement).closest('a')) setDrawerOpen(false)
         }}
         className={cn(
-          'fixed inset-y-0 left-0 z-50 max-w-[85vw] transition-[translate,visibility] duration-200 lg:static lg:z-auto lg:max-w-none lg:translate-x-0 lg:visible',
-          drawerOpen ? 'translate-x-0' : '-translate-x-full invisible',
+          'fixed inset-y-0 left-0 z-50 max-w-[85vw] duration-200 lg:static lg:z-auto lg:max-w-none lg:translate-x-0 lg:visible',
+          // Al abrir, visibility cambia sin transición: un elemento aún oculto no puede recibir el foco.
+          drawerOpen
+            ? 'translate-x-0 transition-[translate]'
+            : '-translate-x-full invisible transition-[translate,visibility]',
         )}
       >
         <Sidebar />
