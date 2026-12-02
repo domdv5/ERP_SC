@@ -49,6 +49,12 @@ describe('AppLayout: menú lateral', () => {
     expect(document.activeElement).toBe(screen.getByLabelText('Cerrar menú'))
   })
 
+  it('abierto, visibility no entra en la transición (el navegador no enfoca un elemento aún oculto)', () => {
+    renderLayout()
+    fireEvent.click(screen.getByLabelText('Abrir menú'))
+    expect(screen.getByRole('dialog').className).not.toMatch(/transition-\[[^\]]*visibility/)
+  })
+
   it('Escape cierra el menú y devuelve el foco a "Abrir menú"', () => {
     renderLayout()
     fireEvent.click(screen.getByLabelText('Abrir menú'))

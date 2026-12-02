@@ -26,12 +26,18 @@ export function AppLayout() {
   // Al pasar a lg el menú es columna fija: se cierra el drawer para no dejar aria-modal.
   useEffect(() => {
     if (typeof window.matchMedia !== 'function') return
+    // 1024px = breakpoint lg de Tailwind; cambiar junto con las clases lg: del drawer.
     const query = window.matchMedia('(min-width: 1024px)')
     const handleChange = (mediaEvent: { matches: boolean }) => {
       if (mediaEvent.matches) setDrawerOpen(false)
     }
-    query.addEventListener('change', handleChange)
-    return () => query.removeEventListener('change', handleChange)
+    // Safari < 14 solo tiene addListener; sin este respaldo el layout entero falla al montar.
+    if (typeof query.addEventListener === 'function') {
+      query.addEventListener('change', handleChange)
+      return () => query.removeEventListener('change', handleChange)
+    }
+    query.addListener(handleChange)
+    return () => query.removeListener(handleChange)
   }, [])
 
   useEffect(() => {
