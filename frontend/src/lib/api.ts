@@ -28,3 +28,9 @@ api.interceptors.response.use(
     return Promise.reject(error)
   },
 )
+
+export interface ApiResponse<T> {
+  success: boolean
+  data: T
+  message?: string
+}

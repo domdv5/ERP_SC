@@ -93,7 +93,7 @@ Use only these token classes. **Never use hardcoded hex values.**
 - Always type props with explicit interfaces (not `type` for props — prefer `interface`)
 - Avoid `any`; use `unknown` and narrow properly
 - Type API responses with generics: `ApiResponse<T>`
-- Export shared types from `src/types/`
+- Module types live in `src/features/<module>/types.ts`; common types (API response shape, session, locations, system) in `src/lib/`
 
 ### Hooks
 - Extract complex logic into custom hooks (`useXxx`)
@@ -127,7 +127,7 @@ const { register, handleSubmit, formState: { errors } } = useForm<FormData>({
 ## Workflow
 
 1. **Analyze the request**: Understand what UI/logic needs to be built
-2. **Identify the file structure**: Determine which files to create/modify (`pages/`, `components/`, `services/`, `types/`, `hooks/`)
+2. **Identify the file structure**: Determine which files to create/modify (new modules go in `src/features/<module>/` with `api.ts`, `types.ts`, `pages/`, `components/`, `hooks/`; shared code in `components/shared/`, `hooks/` (shared hooks only) or `lib/`)
 3. **Plan the data flow**: API calls → service → query hook → component
 4. **Generate complete code**: Every file, fully implemented — no TODOs, no placeholders
 5. **Verify conventions**: Check design tokens, typography rules, Spanish text, query patterns

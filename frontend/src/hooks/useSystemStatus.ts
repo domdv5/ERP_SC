@@ -1,9 +1,9 @@
 import { useEffect } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { API_BASE_URL } from '@/services/api'
-import { getSystemStatus } from '@/services/system.service'
+import { API_BASE_URL } from '@/lib/api'
+import { getSystemStatus } from '@/lib/system'
 import { useAuthStore } from '@/stores/auth.store'
-import type { SystemStatus } from '@/types'
+import type { SystemStatus } from '@/lib/system'
 
 // Singleton a nivel de módulo: una sola conexión SSE para toda la sesión aunque varios componentes usen el hook
 let activeSubscribers = 0

@@ -1,4 +1,4 @@
-import { api } from '@/services/api'
+import { api } from '@/lib/api'
 import type {
   CreateExcessBody,
   ExcessItem,
@@ -7,7 +7,7 @@ import type {
   ExcessStatus,
   VoidExcessBody,
 } from '@contracts/excesses'
-import type { ApiResponse } from '@/types'
+import type { ApiResponse } from '@/lib/api'
 
 export interface GetExcessesParams {
   partyType: ExcessPartyType

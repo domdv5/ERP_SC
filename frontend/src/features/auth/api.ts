@@ -1,6 +1,7 @@
 import { jwtDecode } from 'jwt-decode'
-import { api } from '@/services/api'
-import type { ApiResponse, JwtPayload, User } from '@/types'
+import { api } from '@/lib/api'
+import type { ApiResponse } from '@/lib/api'
+import type { JwtPayload, User } from '@/lib/session'
 
 interface LoginResponse {
   access_token: string

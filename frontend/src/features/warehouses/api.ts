@@ -1,5 +1,5 @@
-import { api } from '@/services/api'
-import type { ApiResponse } from '@/types'
+import { api } from '@/lib/api'
+import type { ApiResponse } from '@/lib/api'
 import type { Bin, WarehouseDetail, WarehouseListItem, WarehouseRecord, Zone } from './types'
 import type {
   CreateWarehousePayload,

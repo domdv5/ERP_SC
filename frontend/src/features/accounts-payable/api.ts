@@ -1,5 +1,5 @@
-import { api } from '@/services/api'
-import type { ApiResponse } from '@/types'
+import { api } from '@/lib/api'
+import type { ApiResponse } from '@/lib/api'
 import type { AccountsPayableDetail, PayableSuppliersResponse, SupplierStatement } from './types'
 import type { GetPayableSuppliersParams } from './types'
 

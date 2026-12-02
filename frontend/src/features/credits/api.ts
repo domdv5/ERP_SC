@@ -3,8 +3,8 @@ import type {
   CustomerCreditsDetail,
   SupplierCreditsDetail,
 } from '@contracts/credits'
-import { api } from '@/services/api'
-import type { ApiResponse } from '@/types'
+import { api } from '@/lib/api'
+import type { ApiResponse } from '@/lib/api'
 
 export type CreditsParty = 'customers' | 'suppliers'
 

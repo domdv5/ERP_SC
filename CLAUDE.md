@@ -57,7 +57,7 @@ Las respuestas de la API que ya tienen contrato se describen en `backend/src/con
 
 - Solo tipos planos: nada de `enum`, valores en tiempo de ejecución ni imports fuera de la carpeta (el frontend lo compila con su tsconfig estricto).
 - Backend: el service envuelve lo que devuelve con `matchContract<Contrato>()` (`common/types/as-json.ts`); si `AsJson<lo que devuelve>` (Decimal y Date → `string`) no cumple, no compila.
-- Frontend: importa con `import type` desde `@contracts/*`, sin copia propia en `src/types`.
+- Frontend: importa con `import type` desde `@contracts/*`, sin copia propia en el frontend.
 - Cambiar un campo = editar el contrato en el mismo PR que ajusta ambos lados. `pnpm test` del backend no detecta errores de tipos (ts-jest transpila); el CI corre `tsc --noEmit` del backend y el build del frontend.
 
 ## Documentation Maintenance

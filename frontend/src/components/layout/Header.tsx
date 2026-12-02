@@ -9,7 +9,7 @@ import { useAuthStore } from '@/stores/auth.store'
 import { useThemeStore } from '@/stores/theme.store'
 import { usePermission } from '@/hooks/usePermission'
 import { useSystemStatus } from '@/hooks/useSystemStatus'
-import { setReadOnlyMode } from '@/services/system.service'
+import { setReadOnlyMode } from '@/lib/system'
 import { ReadOnlyConfirmDialog } from './ReadOnlyConfirmDialog'
 import { ChangePasswordDialog } from './ChangePasswordDialog'
 
