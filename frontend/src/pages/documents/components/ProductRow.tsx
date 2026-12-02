@@ -117,11 +117,11 @@ export function ProductRow({
   const sourceWarehouseId = watch('warehouseId')
   const availableInSourceWarehouse =
     showTransferAvailability && sourceWarehouseId
-      ? (selectedStockByWarehouse?.find((s) => s.warehouseId === sourceWarehouseId)?.quantity ??
-        null)
+      ? (selectedStockByWarehouse?.find((stock) => stock.warehouseId === sourceWarehouseId)
+          ?.available ?? null)
       : null
 
-  // Ventas/salidas: disponible ya neteado de reservas, puede ser negativo. Traslados: stock crudo de la bodega origen. Fuentes distintas, no mezclar.
+  // Ventas/salidas: disponible de las tiendas neteado de reservas. Traslados: disponible de la bodega origen (en tienda también neteado). Fuentes distintas, no mezclar.
   const displayAvailableStock = showSaleAvailability
     ? selectedAvailableToSell
     : availableInSourceWarehouse

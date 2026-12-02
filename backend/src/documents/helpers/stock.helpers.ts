@@ -114,7 +114,7 @@ export async function assertSufficientStock(
 
   if ((inventory?.quantity ?? 0) < quantity) {
     throw new ConflictException(
-      `Stock insuficiente para el producto ${item.product.code} en la bodega: disponible ${inventory?.quantity ?? 0}, solicitado ${quantity}`,
+      `Stock insuficiente de ${item.product.code}: hay ${inventory?.quantity ?? 0} disponibles y ${quantity} solicitadas.`,
     );
   }
 }
@@ -134,7 +134,7 @@ export async function assertSufficientBinStock(
 
   if ((binStock?.quantity ?? 0) < quantity) {
     throw new ConflictException(
-      `Stock insuficiente para el producto ${item.product.code} en el bulto de origen`,
+      `Stock insuficiente de ${item.product.code} en el bulto: hay ${binStock?.quantity ?? 0} disponibles y ${quantity} solicitadas.`,
     );
   }
 }

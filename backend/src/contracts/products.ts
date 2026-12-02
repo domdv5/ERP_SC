@@ -62,10 +62,15 @@ export interface ProductByCode extends ProductDetail {
   availableToSell: number;
 }
 
-export interface StockByWarehouse {
+export interface WarehouseQuantity {
   warehouseId: string;
   warehouseName: string;
   quantity: number;
+}
+
+export interface StockByWarehouse extends WarehouseQuantity {
+  // Lo que se puede sacar al confirmar: en tienda descuenta reservas PV+REM; puede ser negativo
+  available: number;
 }
 
 export interface ProductListItem extends ProductDetail {
@@ -111,7 +116,7 @@ export interface ProductLocationsResult {
     unitOfMeasure: UnitOfMeasure;
   };
   locations: ProductLocation[];
-  warehouseTotals: StockByWarehouse[];
+  warehouseTotals: WarehouseQuantity[];
   totalBinQuantity: number;
   hasUnassignedStock: boolean;
 }

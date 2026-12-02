@@ -76,9 +76,46 @@ describe('ProductsService disponible', () => {
     const result = await service.findByCode('a1');
 
     expect(result.stockByWarehouse).toEqual([
-      { warehouseId: 'w1', warehouseName: 'Almacén', quantity: 6 },
-      { warehouseId: 'w2', warehouseName: 'Bodega', quantity: 4 },
+      expect.objectContaining({
+        warehouseId: 'w1',
+        warehouseName: 'Almacén',
+        quantity: 6,
+      }),
+      expect.objectContaining({
+        warehouseId: 'w2',
+        warehouseName: 'Bodega',
+        quantity: 4,
+      }),
     ]);
+  });
+
+  it('disponible por bodega: la tienda descuenta PV y REM, la bodega física no (misma regla que al confirmar)', async () => {
+    prisma.product.findFirst.mockResolvedValue(productWithStock);
+    mockWarehousesAndReservations();
+
+    const result = await service.findByCode('a1');
+
+    expect(
+      result.stockByWarehouse.map(({ warehouseId, available }) => ({
+        warehouseId,
+        available,
+      })),
+    ).toEqual([
+      { warehouseId: 'w1', available: 1 },
+      { warehouseId: 'w2', available: 4 },
+    ]);
+  });
+
+  it('el listado trae el mismo disponible por bodega', async () => {
+    prisma.product.findMany.mockResolvedValue([productWithStock]);
+    prisma.product.count.mockResolvedValue(1);
+    mockWarehousesAndReservations();
+
+    const result = await service.findAll({});
+
+    expect(
+      result.items[0].stockByWarehouse.map(({ available }) => available),
+    ).toEqual([1, 4]);
   });
 
   it('el listado trae availableToSell solo del Almacén y availableStock total', async () => {
