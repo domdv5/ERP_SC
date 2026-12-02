@@ -1,0 +1,28 @@
+# Responsive en toda la app
+
+App usable en celular (~375px), tablet (~768px) y portátil chico (~1280px), y regla para que toda interfaz nueva nazca responsive.
+Tres etapas, un PR por etapa. Tablas: scroll horizontal (sin tarjetas).
+
+## Specs
+
+- S1: "necesito que la aplicacion sea responsive y que cada que se implemente algo en terminos de interfaz cumpla con ser responsive"
+- S2: Dispositivos: "Celular, Tablet, Portátil chico" (además del computador).
+- S3: Alcance: "creeria que toda la app no?" → toda la app, por etapas (operación primero).
+- S4: Regla futura: "Regla en CLAUDE.md + revisión (Recomendado)" — regla en frontend/CLAUDE.md y en el prompt de react-code-crafter: revisar en 375/768/1280 antes de entregar, sin anchos fijos, grillas con breakpoints, tablas con scroll.
+- S5: Tablas en celular: "Scroll horizontal (Recomendado)".
+- S6: Etapa 1: menú lateral plegable bajo 1024px (☰ en la barra superior, panel deslizable que se cierra al navegar; escritorio igual que hoy), padding del contenido menor en celular, StatsGrid 2 columnas en celular / 3 desde sm, TableToolbar y TablePagination con wrap, modales sin anchos que se salgan, regla en frontend/CLAUDE.md y agentes react-code-crafter.
+- S7: Etapa 2: formulario de documentos (escaneo + ítems), POS, ubicación de stock, formularios de terceros y productos.
+- S8: Etapa 3: CxC, CxP, recibos, egresos, saldos a favor, excedentes, casos de inventario, libro oficial, reportes, usuarios, bodegas.
+
+## Tasks
+
+- T1 (S1, S4, S6): Etapa 1 — layout shell + componentes compartidos + regla. Route: react-code-crafter. Branch: feat/responsive-shell. Commit: (este)
+- T2 (S7): Etapa 2 — pantallas de operación. Route: react-code-crafter. Commit: —
+- T3 (S8): Etapa 3 — resto de pantallas. Route: react-code-crafter. Commit: —
+
+## Log
+
+- L1: "ahora quiero otro cambio y es que necesito que la aplciacion sea responsive y q ue cada que se implemnte algo en terminao sde interfaz cumpla con ser resposnive"
+- L2: Auditoría (2026-12-02): sidebar w-64 fijo sin drawer (Sidebar.tsx:188, AppLayout.tsx:19), main p-6; StatsGrid grid-cols-3 fijo (11 listados); TableToolbar/TablePagination sin wrap; 37/37 tablas con overflow-x-auto; formularios de terceros/productos con grid-cols-2/3/4 sin breakpoint; sin regla responsive en frontend/CLAUDE.md.
+- L3: Dueño eligió "Dale, Etapa 1" y "Scroll horizontal (Recomendado)".
+- L4: Etapa 1 verificada con Playwright (375/768/1280): sin desborde horizontal en /documents, /products, /documents/new; drawer abre con ☰. Pendiente detectado: la fila de filtros de los listados (selects, armada en cada página) se corta a 375px → Etapas 2/3.

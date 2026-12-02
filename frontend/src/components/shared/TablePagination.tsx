@@ -37,8 +37,8 @@ export function TablePagination({
     }, [])
 
   return (
-    <div className="px-5 py-3 border-t-2 border-ui-border-medium flex items-center justify-between">
-      <div className="flex items-center gap-4 flex-wrap">
+    <div className="px-3 sm:px-5 py-3 border-t-2 border-ui-border-medium flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+      <div className="flex items-center gap-x-4 gap-y-2 flex-wrap">
         <span className="font-mono text-xs text-content-muted">
           Página {page} de {totalPages} &mdash; {total} registros
         </span>
@@ -81,7 +81,10 @@ export function TablePagination({
 
           {pages.map((n, i) =>
             n === '...' ? (
-              <span key={`e-${i}`} className="px-2 py-1 text-xs text-content-faint">
+              <span
+                key={`e-${i}`}
+                className="hidden sm:inline px-2 py-1 text-xs text-content-faint"
+              >
                 …
               </span>
             ) : (
@@ -89,7 +92,7 @@ export function TablePagination({
                 key={n}
                 onClick={() => onPageChange(n as number)}
                 className={cn(
-                  'px-2.5 py-1 text-xs rounded-md border-2 font-semibold transition-colors',
+                  'hidden sm:inline-block px-2.5 py-1 text-xs rounded-md border-2 font-semibold transition-colors',
                   page === n
                     ? 'selected-ink shadow-xs press press-sm'
                     : 'border-transparent text-content-muted hover:bg-surface-hover hover:border-ui-border-medium',

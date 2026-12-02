@@ -221,6 +221,15 @@ Fonts loaded in `index.html` from Google Fonts. Applied globally via `@layer bas
 - Action buttons hidden (`opacity-0`) on table rows, revealed on `group-hover`
 - Path alias `@/*` → `src/*` (same as backend). **Import rule (hybrid — matches `import/no-relative-parent-imports`, Airbnb/Google style guides): use `@/` only when the import would otherwise need to go up a directory (`../`). Same-directory or subdirectory-of-current-directory imports (`./components/X`, `./x.constants`) stay relative.** This keeps feature folders portable (movable without rewriting their internal imports) and preserves `./` as a signal of "lives right next to me" vs `@/` as "cross-cutting dependency from elsewhere in the app." Example: `pages/accounts-payable/AccountsPayableDetailPage.tsx` importing its own `./components/StatusBadge` stays relative; that same component reaching up one level for `../accounts-payable.constants` becomes `@/pages/accounts-payable/accounts-payable.constants` instead.
 
+## Responsive (regla del dueño, 2026-12-02)
+
+Toda pantalla o componente nuevo o tocado debe verse y usarse bien en **375, 768 y 1280px** antes de entregarse (el menú lateral es un drawer bajo `lg`: `AppLayout` + ☰ en `Header`).
+- Sin anchos fijos en px para contenedores: `w-full`, `max-w-*`, `min-w-0`; los modales usan `w-full max-w-… max-h-[90vh] overflow-y-auto`.
+- Grillas con breakpoints (`grid-cols-1 sm:grid-cols-2 lg:grid-cols-3`), nunca `grid-cols-N` fijo para formularios.
+- Filas flex que puedan desbordar llevan `flex-wrap` (y `gap-y-*`); textos largos con `truncate`.
+- Las tablas van siempre dentro de `overflow-x-auto` (scroll horizontal, no tarjetas).
+- Preferir breakpoints CSS (`sm:`/`lg:`) a media queries en JS.
+
 ## Shared Components
 
 `components/shared/` contains reusable primitives for all list/table pages. **Always import from the barrel** `@/components/shared`, never from individual files.

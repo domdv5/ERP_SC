@@ -21,8 +21,8 @@ export function TableToolbar({
   onRefresh,
 }: TableToolbarProps) {
   return (
-    <div className="px-5 py-4 border-b-2 border-ui-border-medium flex items-center gap-3">
-      <div className="relative flex-1 max-w-xs">
+    <div className="px-3 sm:px-5 py-4 border-b-2 border-ui-border-medium flex flex-wrap items-center gap-3">
+      <div className="relative w-full sm:w-auto sm:flex-1 sm:max-w-xs">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-content-faint" />
         <input
           value={search}

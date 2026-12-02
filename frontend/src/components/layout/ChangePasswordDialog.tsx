@@ -78,7 +78,7 @@ export function ChangePasswordDialog({ open, onClose }: ChangePasswordDialogProp
       <div className="absolute inset-0 bg-black/60" onClick={handleClose} />
       <form
         onSubmit={handleSubmit((data) => mutation.mutate(data))}
-        className="relative bg-surface border-2 border-ui-border-medium rounded-md shadow-2xl w-full max-w-md p-6"
+        className="relative bg-surface border-2 border-ui-border-medium rounded-md shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto p-6"
       >
         <div className="flex items-center gap-3 mb-5">
           <div className="w-10 h-10 rounded-md border-2 border-ui-border-medium bg-surface-raised flex items-center justify-center shrink-0">

@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { LogOut, KeyRound, Sun, Moon, Lock, Unlock } from 'lucide-react'
+import { LogOut, KeyRound, Sun, Moon, Lock, Unlock, Menu } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
@@ -13,7 +13,11 @@ import { setReadOnlyMode } from '@/services/system.service'
 import { ReadOnlyConfirmDialog } from './ReadOnlyConfirmDialog'
 import { ChangePasswordDialog } from './ChangePasswordDialog'
 
-export function Header() {
+interface HeaderProps {
+  onOpenMenu: () => void
+}
+
+export function Header({ onOpenMenu }: HeaderProps) {
   const navigate = useNavigate()
   const user = useAuthStore((s) => s.user)
   const logout = useAuthStore((s) => s.logout)
@@ -93,8 +97,15 @@ export function Header() {
   }
 
   return (
-    <header className="h-16 bg-surface border-b-2 border-ui-border-medium flex items-center justify-end px-6 shrink-0">
-      <div className="flex items-center gap-2">
+    <header className="h-16 bg-surface border-b-2 border-ui-border-medium flex items-center justify-between lg:justify-end gap-2 px-3 sm:px-6 shrink-0">
+      <button
+        onClick={onOpenMenu}
+        aria-label="Abrir menú"
+        className="lg:hidden p-2 text-content-muted hover:text-content hover:bg-surface-hover border-2 border-transparent hover:border-ui-border-medium rounded-md transition-colors"
+      >
+        <Menu className="w-5 h-5" />
+      </button>
+      <div className="flex items-center gap-2 min-w-0">
         {/* Theme toggle */}
         <button
           onClick={handleThemeToggle}
@@ -125,21 +136,21 @@ export function Header() {
         )}
 
         {/* User dropdown */}
-        <div className="relative" ref={menuRef}>
+        <div className="relative min-w-0" ref={menuRef}>
           <button
             onClick={toggleMenu}
             className={cn(
-              'flex items-center gap-3 pl-3 pr-2 py-1.5 rounded-md border-2 transition-colors duration-100',
+              'flex items-center gap-2 sm:gap-3 pl-3 pr-2 py-1.5 max-w-full rounded-md border-2 transition-colors duration-100',
               menuOpen
                 ? 'bg-surface-hover border-ui-border-medium'
                 : 'border-transparent hover:bg-surface-raised hover:border-ui-border',
             )}
           >
-            <div className="text-right">
-              <p className="text-sm font-medium text-content leading-tight">
+            <div className="text-right min-w-0 max-w-[7rem] sm:max-w-[14rem]">
+              <p className="text-sm font-medium text-content leading-tight truncate">
                 {user?.name ?? 'Usuario'}
               </p>
-              <p className="text-xs text-content-faint">{user?.username}</p>
+              <p className="text-xs text-content-faint truncate">{user?.username}</p>
             </div>
             <div className="w-8 h-8 rounded-md flex items-center justify-center text-white text-sm font-black shrink-0 gradient-user">
               {user?.name?.[0]?.toUpperCase() ?? 'U'}

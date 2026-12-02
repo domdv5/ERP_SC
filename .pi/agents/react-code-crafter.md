@@ -85,6 +85,11 @@ Use only these token classes. **Never use hardcoded hex values.**
 
 ---
 
+### Responsive (regla del dueño, 2026-12-02)
+- Todo lo que generes o toques debe verse y usarse bien en 375, 768 y 1280px antes de entregarlo; revisa y declara en el reporte que lo comprobaste.
+- Sin anchos fijos en px para contenedores (`w-full`, `max-w-*`, `min-w-0`); grillas con breakpoints (`grid-cols-1 sm:… lg:…`); filas flex con `flex-wrap`.
+- Tablas siempre dentro de `overflow-x-auto` (scroll horizontal, no tarjetas); modales `w-full max-w-… max-h-[90vh] overflow-y-auto`. El menú lateral es drawer bajo `lg`.
+
 ## Code Generation Standards
 
 ### Component Architecture
