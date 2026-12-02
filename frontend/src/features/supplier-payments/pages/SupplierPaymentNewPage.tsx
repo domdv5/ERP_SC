@@ -17,7 +17,7 @@ import { cn } from '@/lib/utils'
 import { useSupplierPaymentForm } from '../hooks/useSupplierPaymentForm'
 import { formatSupplierCreditDate, getExcessCreditLabel } from '../supplier-payment-form.utils'
 import { CREDITS_OVERFLOW_MESSAGE, SUPPLIER_PAYMENT_METHODS } from '../supplier-payment-form.schema'
-import { TREASURY_PAYMENT_METHOD_LABELS } from '../types'
+import { TREASURY_PAYMENT_METHOD_LABELS } from '@/lib/treasury'
 import type { ThirdPartyDetail } from '@/types/third-party.types'
 
 // ─── confirm dialog ───────────────────────────────────────────────────────────

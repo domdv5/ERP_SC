@@ -25,7 +25,7 @@ import {
   CUSTOMER_PAYMENT_DISCOUNT_REASONS,
   CUSTOMER_PAYMENT_DISCOUNT_REASON_LABELS,
 } from '../customer-payment-form.schema'
-import { TREASURY_PAYMENT_METHOD_LABELS } from '@/features/supplier-payments'
+import { TREASURY_PAYMENT_METHOD_LABELS } from '@/lib/treasury'
 import type { ThirdPartyDetail } from '@/types/third-party.types'
 import type { CustomerPaymentOpenCredit } from '../types'
 

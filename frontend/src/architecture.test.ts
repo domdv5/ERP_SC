@@ -15,7 +15,8 @@ function listSourceFiles(directory: string): string[] {
 }
 
 function findImportPaths(source: string): string[] {
-  const pattern = /(?:from\s+|import\s*\(\s*|^\s*import\s+)['"]([^'"]+)['"]/gm
+  const pattern =
+    /(?:from\s+|import\s*\(\s*|vi\.(?:mock|doMock|importActual)\s*(?:<[^>]*>)?\(\s*|^\s*import\s+)['"]([^'"]+)['"]/gm
   return Array.from(source.matchAll(pattern), (match) => match[1])
 }
 
@@ -42,7 +43,7 @@ export function findBoundaryViolations(files: { file: string; source: string }[]
       const targetFeature = findFeatureName(target)
       if (!targetFeature || targetFeature === importerFeature) continue
       const insidePath = path.relative(path.join(FEATURES, targetFeature), target)
-      const isIndex = insidePath === '' || insidePath === 'index' || insidePath === 'index.ts'
+      const isIndex = ['', 'index', 'index.ts', 'index.tsx'].includes(insidePath)
       const isRouterPage =
         file.startsWith(ROUTER + path.sep) && insidePath.split(path.sep)[0] === 'pages'
       if (!isIndex && !isRouterPage) {
@@ -56,7 +57,10 @@ export function findBoundaryViolations(files: { file: string; source: string }[]
 describe('límites entre módulos (features/)', () => {
   it('ningún archivo entra al interior de un módulo ajeno', () => {
     const files = listSourceFiles(SRC)
-      .filter((file) => file !== import.meta.filename)
+      .filter(
+        (file) =>
+          path.resolve(file).toLowerCase() !== path.resolve(import.meta.filename).toLowerCase(),
+      )
       .map((file) => ({
         file,
         source: readFileSync(file, 'utf8'),
@@ -72,10 +76,12 @@ describe('límites entre módulos (features/)', () => {
       "import { C } from '@/features/documents'",
       "import { D } from '../hooks/useForm'",
       "import { E } from '@/lib/format'",
+      "vi.mock('@/features/documents/api', () => ({}))",
     ].join('\n')
     expect(findBoundaryViolations([{ file, source }])).toEqual([
       `${path.join('features', 'customer-payments', 'pages', 'ListPage.tsx')} -> @/features/documents/constants`,
       `${path.join('features', 'customer-payments', 'pages', 'ListPage.tsx')} -> ../../documents/api`,
+      `${path.join('features', 'customer-payments', 'pages', 'ListPage.tsx')} -> @/features/documents/api`,
     ])
   })
 
