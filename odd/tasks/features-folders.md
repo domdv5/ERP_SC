@@ -18,7 +18,7 @@ Un PR por fase; la prueba `src/architecture.test.ts` controla los límites.
 - T2 (S2-S4, S6): fase 2: auth, users, stock-lookup, official-ledger, official-purchases, products, credits, excesses (coming-soon borrado). Commit: b52be82
 - T3 (S2-S4, S6): fase 3: accounts-receivable, accounts-payable, third-parties, warehouses, reports, inventory-cases. Commit: 7ab722c
 - T4 (S2-S4, S6): fase 4: documents. Commit: 882fa57
-- T6 (S2-S4, S6): reorden interno de documents (L9). Commit: —
+- T6 (S2-S4, S6): reorden interno de documents (L9). Commit: 8fd5c96
 - T5 (S2-S6): fase 5: limpieza (services/ y types/ borrados; hooks/ solo compartidos). Commit: ca36d12
 
 ## Log
