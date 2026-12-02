@@ -70,7 +70,7 @@ export function SaleCart({
 
   return (
     <div className="card-hard overflow-hidden">
-      <div className="px-6 py-4 border-b border-ui-divide flex items-center justify-between">
+      <div className="px-4 sm:px-6 py-4 border-b border-ui-divide flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-base text-content">Productos</h2>
           <p className="text-xs text-content-faint font-accent mt-0.5">

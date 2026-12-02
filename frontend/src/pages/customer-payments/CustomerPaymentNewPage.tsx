@@ -60,7 +60,7 @@ function ConfirmDialog({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       <div className="absolute inset-0 bg-black/60" onClick={onCancel} />
-      <div className="relative z-10 bg-surface rounded-2xl border-2 border-ui-border-medium shadow-2xl p-6 w-full max-w-md mx-4">
+      <div className="relative z-10 bg-surface rounded-2xl border-2 border-ui-border-medium shadow-2xl p-4 sm:p-6 w-full max-w-md mx-4 max-h-[90vh] overflow-y-auto">
         <div className="flex items-start gap-4">
           <div className="w-10 h-10 rounded-xl flex items-center justify-center selected-ink shrink-0 mt-0.5">
             <Wallet className="w-5 h-5" />
@@ -224,7 +224,7 @@ export default function CustomerPaymentNewPage() {
         {/* ── Columna principal ─────────────────────────────────────────── */}
         <div className="lg:col-span-2 space-y-6">
           {/* Cliente + fecha */}
-          <div className="card-hard p-6 space-y-4">
+          <div className="card-hard p-4 sm:p-6 space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
                 <label className="block text-sm font-medium text-content-secondary">
@@ -309,7 +309,7 @@ export default function CustomerPaymentNewPage() {
           )}
 
           {hasClient && isLoadingOpenItems && (
-            <div className="card-hard p-6 space-y-3">
+            <div className="card-hard p-4 sm:p-6 space-y-3">
               {[...Array(3)].map((_, i) => (
                 <div key={i} className="h-12 rounded-lg bg-surface-hover animate-pulse" />
               ))}
@@ -320,7 +320,7 @@ export default function CustomerPaymentNewPage() {
             <>
               {/* Cuentas por cobrar abiertas */}
               <div className="card-hard overflow-hidden">
-                <div className="px-6 py-4 border-b border-ui-border flex items-center justify-between gap-3 flex-wrap">
+                <div className="px-4 sm:px-6 py-4 border-b border-ui-border flex items-center justify-between gap-3 flex-wrap">
                   <div>
                     <h2 className="text-content font-semibold">Cuentas por cobrar abiertas</h2>
                     <p className="text-content-muted text-xs mt-0.5 font-accent">
@@ -411,7 +411,7 @@ export default function CustomerPaymentNewPage() {
               {/* Saldos a favor */}
               {creditFields.length > 0 && (
                 <div className="card-hard overflow-hidden">
-                  <div className="px-6 py-4 border-b border-ui-border">
+                  <div className="px-4 sm:px-6 py-4 border-b border-ui-border">
                     <h2 className="text-content font-semibold">Saldos a favor</h2>
                     <p className="text-content-muted text-xs mt-0.5 font-accent">
                       Excedentes y devoluciones del cliente en esta sucursal; lo que uses se resta
@@ -469,7 +469,7 @@ export default function CustomerPaymentNewPage() {
                     </table>
                   </div>
                   {errors.credits?.message && (
-                    <p className="px-6 py-3 text-xs text-red-500 font-accent">
+                    <p className="px-4 sm:px-6 py-3 text-xs text-red-500 font-accent">
                       {errors.credits.message}
                     </p>
                   )}
@@ -478,7 +478,7 @@ export default function CustomerPaymentNewPage() {
 
               {/* Formas de pago */}
               <div className="card-hard overflow-hidden">
-                <div className="px-6 py-4 border-b border-ui-border flex items-center justify-between">
+                <div className="px-4 sm:px-6 py-4 border-b border-ui-border flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <h2 className="text-content font-semibold">Formas de pago</h2>
                     <p className="text-content-muted text-xs mt-0.5 font-accent">
@@ -513,11 +513,11 @@ export default function CustomerPaymentNewPage() {
                     </p>
                   </div>
                 ) : (
-                  <div className="p-6 space-y-4">
+                  <div className="p-4 sm:p-6 space-y-4">
                     {paymentsArray.fields.map((field, index) => (
                       <div
                         key={field.id}
-                        className="grid grid-cols-1 sm:grid-cols-[1.4fr_1fr_1fr_1fr_auto] gap-3 items-start"
+                        className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-[1.4fr_1fr_1fr_1fr_auto] gap-3 items-start"
                       >
                         <div className="space-y-1">
                           <label className="block text-xs font-medium text-content-secondary">
@@ -581,7 +581,7 @@ export default function CustomerPaymentNewPage() {
                         <button
                           type="button"
                           onClick={() => paymentsArray.remove(index)}
-                          className="p-2 mt-5 rounded-lg text-content-faint hover:text-red-500 hover:bg-red-500/10 transition-colors"
+                          className="p-2 sm:col-span-2 xl:col-span-1 xl:mt-5 justify-self-end rounded-lg text-content-faint hover:text-red-500 hover:bg-red-500/10 transition-colors"
                           title="Quitar forma de pago"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -593,7 +593,7 @@ export default function CustomerPaymentNewPage() {
               </div>
 
               {/* Notas */}
-              <div className="card-hard p-6 space-y-1.5">
+              <div className="card-hard p-4 sm:p-6 space-y-1.5">
                 <label className="block text-sm font-medium text-content-secondary">Notas</label>
                 <textarea
                   {...register('notes')}
@@ -608,7 +608,7 @@ export default function CustomerPaymentNewPage() {
 
         {/* ── Resumen (sticky) ──────────────────────────────────────────── */}
         <div className="lg:sticky lg:top-6 space-y-4">
-          <div className="card-hard p-6 space-y-4">
+          <div className="card-hard p-4 sm:p-6 space-y-4">
             <div>
               <p className="text-xs text-content-faint font-accent uppercase tracking-wider">
                 Total a cobrar

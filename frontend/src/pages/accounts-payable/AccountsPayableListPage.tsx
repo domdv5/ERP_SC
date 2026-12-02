@@ -151,7 +151,7 @@ export default function AccountsPayableListPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl text-content">Cuentas por Pagar</h1>
           <p className="text-content-muted text-sm mt-0.5 font-accent">
@@ -195,7 +195,7 @@ export default function AccountsPayableListPage() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as PayableSuppliersStatus | '')}
-            className="input-hard text-sm px-3 py-1.5"
+            className="input-hard text-sm px-3 py-1.5 w-full sm:w-auto"
           >
             {STATUS_OPTIONS.map((s) => (
               <option key={s.value} value={s.value}>
@@ -206,7 +206,7 @@ export default function AccountsPayableListPage() {
           <select
             value={sort}
             onChange={(e) => setSort(e.target.value as PayableSuppliersSort)}
-            className="input-hard text-sm px-3 py-1.5"
+            className="input-hard text-sm px-3 py-1.5 w-full sm:w-auto"
             aria-label="Ordenar por"
           >
             {SORT_OPTIONS.map((s) => (

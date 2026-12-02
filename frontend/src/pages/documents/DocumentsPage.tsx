@@ -145,7 +145,7 @@ export default function DocumentsPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl text-content">Operaciones</h1>
           <p className="text-content-muted text-sm mt-0.5 font-accent">
@@ -181,11 +181,11 @@ export default function DocumentsPage() {
             onRefresh={refetch}
           />
           {/* Extra filter row */}
-          <div className="px-5 pb-4 flex gap-3">
+          <div className="px-5 pb-4 flex flex-wrap gap-3">
             <select
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value as DocumentType | '')}
-              className="input-hard text-sm border-ui-border-medium px-3 py-1.5 text-content transition-all"
+              className="input-hard max-w-full text-sm border-ui-border-medium px-3 py-1.5 text-content transition-all"
             >
               {visibleTypeOptions.map((t) => (
                 <option key={t.value} value={t.value}>
@@ -196,7 +196,7 @@ export default function DocumentsPage() {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as DocumentStatus | '')}
-              className="input-hard text-sm border-ui-border-medium px-3 py-1.5 text-content transition-all"
+              className="input-hard max-w-full text-sm border-ui-border-medium px-3 py-1.5 text-content transition-all"
             >
               {ALL_STATUSES.map((s) => (
                 <option key={s.value} value={s.value}>

@@ -159,7 +159,7 @@ export default function ExcessesPage() {
                 aria-label="Estado"
                 value={status}
                 onChange={(e) => setStatus(e.target.value as StatusFilter)}
-                className="input-hard text-sm px-3 py-1.5"
+                className="input-hard text-sm px-3 py-1.5 w-full sm:w-auto"
               >
                 {STATUS_FILTER_OPTIONS.map((option) => (
                   <option key={option.value} value={option.value}>

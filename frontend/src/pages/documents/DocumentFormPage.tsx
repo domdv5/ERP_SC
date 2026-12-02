@@ -104,7 +104,7 @@ export default function DocumentFormPage() {
           <div className="w-8 h-8 rounded-lg bg-surface-hover animate-pulse" />
           <div className="w-48 h-7 rounded-lg bg-surface-hover animate-pulse" />
         </div>
-        <div className="bg-surface rounded-2xl border border-ui-border p-6 space-y-4">
+        <div className="bg-surface rounded-2xl border border-ui-border p-4 sm:p-6 space-y-4">
           {[...Array(5)].map((_, i) => (
             <div key={i} className="h-10 rounded-lg bg-surface-hover animate-pulse" />
           ))}
@@ -130,7 +130,7 @@ export default function DocumentFormPage() {
         className="space-y-6"
       >
         {/* ── Datos generales — borde de acento izquierdo según el tipo, ancla visual del form ── */}
-        <div className={cn('card-hard p-6 space-y-5 border-l-[6px]', accent.border)}>
+        <div className={cn('card-hard p-4 sm:p-6 space-y-5 border-l-[6px]', accent.border)}>
           <h2 className="text-base text-content border-b border-ui-divide pb-3">
             Información general
           </h2>
@@ -231,14 +231,14 @@ export default function DocumentFormPage() {
         />
 
         {/* ── Acciones ─────────────────────────────────────────────────── */}
-        <div className="flex items-center justify-end gap-3">
+        <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3">
           <button type="button" onClick={goBack} className="btn-secondary px-4 py-2 text-sm">
             Cancelar
           </button>
           <button
             type="submit"
             disabled={isPending || items.isScanPending}
-            className="btn-primary flex items-center gap-2 px-5 py-2 text-sm disabled:opacity-60"
+            className="btn-primary flex items-center justify-center gap-2 px-5 py-2 text-sm disabled:opacity-60"
           >
             {isPending && <Loader2 className="w-4 h-4 animate-spin" />}
             {isEditing ? 'Guardar cambios' : `Crear ${typeLabelFor(docType)}`}

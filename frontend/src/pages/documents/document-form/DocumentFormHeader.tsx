@@ -14,7 +14,7 @@ export function DocumentFormHeader({ docType, isEditing, onBack }: DocumentFormH
   const accent = DOC_TYPE_ACCENT[docType]
 
   return (
-    <div className="flex items-center gap-4">
+    <div className="flex items-center gap-3 sm:gap-4">
       <button
         type="button"
         onClick={onBack}
@@ -30,7 +30,7 @@ export function DocumentFormHeader({ docType, isEditing, onBack }: DocumentFormH
       >
         <accent.icon className={cn('w-6 h-6', accent.iconText)} />
       </div>
-      <div>
+      <div className="min-w-0">
         <h1 className="text-2xl text-content">
           {isEditing ? `Editar ${typeLabelFor(docType)}` : `Nueva ${typeLabelFor(docType)}`}
         </h1>

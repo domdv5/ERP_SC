@@ -21,7 +21,7 @@ interface ReportFiltersProps {
   onWarehouseChange: (warehouseId: string | null) => void
 }
 
-const DATE_INPUT_CLASS = 'input-hard px-2.5 py-1.5 text-sm'
+const DATE_INPUT_CLASS = 'input-hard px-2.5 py-1.5 text-sm max-w-full'
 
 export function ReportFilters({
   range,
@@ -40,7 +40,7 @@ export function ReportFilters({
           <div
             role="group"
             aria-label="Período"
-            className="inline-flex items-center gap-1 p-1 rounded-md bg-surface-raised border-2 border-ui-border-medium"
+            className="inline-flex max-w-full flex-wrap items-center gap-1 p-1 rounded-md bg-surface-raised border-2 border-ui-border-medium"
           >
             {PRESET_OPTIONS.map((option) => (
               <button
@@ -83,9 +83,9 @@ export function ReportFilters({
           </label>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <WarehouseIcon className="w-4 h-4 text-content-faint" aria-hidden="true" />
-          <label className="flex items-center gap-1.5 text-xs text-content-muted">
+          <label className="flex flex-wrap items-center gap-1.5 text-xs text-content-muted">
             Bodega (rotación)
             <select
               value={warehouseId ?? ''}

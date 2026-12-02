@@ -34,7 +34,7 @@ export function SaleSummary({
 }: SaleSummaryProps) {
   return (
     <div className="lg:sticky lg:top-6 space-y-4">
-      <div className="card-hard p-6 space-y-4">
+      <div className="card-hard p-4 sm:p-6 space-y-4">
         <div>
           <p className="text-xs text-content-faint font-accent uppercase tracking-wider">
             {creditsApplied > 0 && isCredit ? 'Total a crédito (neto)' : 'Total a pagar'}

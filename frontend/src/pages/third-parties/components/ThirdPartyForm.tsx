@@ -528,7 +528,7 @@ export function ThirdPartyForm({
 
             {/* Campos condicionales por tipo */}
             {personType === 'natural' ? (
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Field label="Nombres">
                   <Input {...register('firstName')} placeholder="Ej. Juan Carlos" />
                 </Field>
@@ -543,7 +543,7 @@ export function ThirdPartyForm({
             )}
 
             {/* Documento */}
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Field label="Tipo de documento">
                 <Select {...register('documentType')}>
                   {DOCUMENT_TYPES.map((dt) => (
@@ -559,7 +559,7 @@ export function ThirdPartyForm({
             </div>
 
             {/* Contacto */}
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Field label="Email">
                 <Input {...register('email')} type="email" placeholder="correo@ejemplo.com" />
               </Field>
@@ -620,7 +620,7 @@ export function ThirdPartyForm({
             {isCustomer && (
               <div className="p-4 rounded-xl border border-brand-secondary/20 bg-brand-secondary/5 space-y-4">
                 <p className="text-sm font-medium text-brand-secondary-dark">Datos de cliente</p>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <Field label="Límite de crédito">
                     {/* Vacío va como null (undefined lo repone RHF con el valor original); el schema lo coacciona a 0. */}
                     <Controller
@@ -890,7 +890,7 @@ export function ThirdPartyForm({
             {(isCustomer || isSupplier) && (
               <div className="p-4 rounded-xl border border-ui-border-medium bg-surface-raised space-y-4">
                 <p className="text-sm font-medium text-content-secondary">Perfil tributario</p>
-                <div className="grid grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <Field label="Responsable de IVA">
                     <Select {...register('ivaResponsible')}>
                       <option value="">Sin especificar</option>

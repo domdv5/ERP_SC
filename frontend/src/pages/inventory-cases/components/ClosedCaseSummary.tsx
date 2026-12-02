@@ -30,7 +30,7 @@ export function ClosedCaseSummary({ inventoryCase }: { inventoryCase: InventoryC
     inventoryCase
 
   return (
-    <section aria-labelledby="closed-case-title" className="card-hard p-5 space-y-4">
+    <section aria-labelledby="closed-case-title" className="card-hard p-4 sm:p-5 space-y-4">
       <div className="flex items-center justify-between gap-2">
         <h2 id="closed-case-title" className="text-lg text-content">
           Caso cerrado

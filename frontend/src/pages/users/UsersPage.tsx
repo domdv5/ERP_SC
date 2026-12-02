@@ -160,7 +160,7 @@ export default function UsersPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl text-content">Usuarios</h1>
           <p className="text-content-muted text-sm mt-0.5 font-accent">
@@ -192,11 +192,11 @@ export default function UsersPage() {
             total={total}
             onRefresh={refetch}
           />
-          <div className="px-5 pb-4 flex gap-3">
+          <div className="px-5 pb-4 flex flex-wrap gap-3">
             <select
               value={roleId}
               onChange={(e) => setRoleId(e.target.value)}
-              className="input-hard text-sm px-3 py-1.5"
+              className="input-hard text-sm px-3 py-1.5 max-w-full"
             >
               <option value="">Todos los roles</option>
               {roles.map((r) => (
@@ -295,7 +295,7 @@ export default function UsersPage() {
                     {/* Actions */}
                     <td className="px-5 py-3.5">
                       {canManage && (
-                        <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <div className="flex items-center gap-2 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity">
                           <button
                             onClick={(e) => {
                               e.stopPropagation()

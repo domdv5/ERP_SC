@@ -24,7 +24,7 @@ export function SaleHeader({
   const accent = DOC_TYPE_ACCENT[docType]
 
   return (
-    <div className="flex items-center gap-4">
+    <div className="flex flex-wrap items-center gap-3 sm:gap-4">
       <button
         type="button"
         onClick={onBack}
@@ -40,7 +40,7 @@ export function SaleHeader({
       >
         <accent.icon className={cn('w-6 h-6', accent.iconText)} />
       </div>
-      <div>
+      <div className="min-w-0">
         <h1 className="text-2xl text-content">Nueva venta</h1>
         <p className="text-content-muted text-sm mt-0.5 font-accent">
           {draftId && draftNumber !== null

@@ -33,7 +33,7 @@ export function UseCreditButton({
 }) {
   const blocked = !checked && !canUse
   const base =
-    'inline-flex items-center justify-center gap-2 min-w-[11rem] px-4 py-2 text-sm font-semibold rounded-lg border-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-secondary'
+    'inline-flex items-center justify-center gap-2 shrink-0 sm:min-w-[11rem] px-4 py-2 text-sm font-semibold rounded-lg border-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-secondary'
 
   if (blocked) {
     return (

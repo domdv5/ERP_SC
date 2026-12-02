@@ -63,11 +63,11 @@ export function PaymentLinesField({
           isCreditLine && !isFullSale && isCreditQueryError && availableCredit === undefined
         return (
           <div key={index} className="space-y-1">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <select
                 value={line.method}
                 onChange={(e) => onMethodChange(index, e.target.value as PaymentMethod | '')}
-                className="input-hard flex-1 min-w-0 px-3 py-2 text-sm text-content transition-all border-ui-border-medium"
+                className="input-hard flex-1 min-w-[12rem] px-3 py-2 text-sm text-content transition-all border-ui-border-medium"
               >
                 <option value="">Selecciona una forma de pago</option>
                 {offeredOptions
@@ -86,7 +86,7 @@ export function PaymentLinesField({
                 value={line.amount}
                 onChange={(v) => onAmountChange(index, v)}
                 className={cn(
-                  'w-36 py-2 text-right bg-surface-raised',
+                  'min-w-[8rem] flex-1 sm:flex-none sm:w-36 py-2 text-right bg-surface-raised',
                   (isFullSale || isOverLimit) && 'border-red-500',
                 )}
               />
@@ -140,7 +140,7 @@ export function PaymentLinesField({
           </div>
         )
       })}
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <button
           type="button"
           onClick={onAdd}

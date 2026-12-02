@@ -42,11 +42,11 @@ export default function OfficialLedgerProductPage() {
     return (
       <div className="space-y-6">
         {backButton}
-        <div className="bg-surface rounded-2xl border border-ui-border p-6 space-y-4 animate-pulse">
+        <div className="bg-surface rounded-2xl border border-ui-border p-4 sm:p-6 space-y-4 animate-pulse">
           <div className="h-7 w-64 rounded-lg bg-surface-hover" />
           <div className="h-4 w-40 rounded-lg bg-surface-hover" />
         </div>
-        <div className="bg-surface rounded-2xl border border-ui-border p-6 space-y-3">
+        <div className="bg-surface rounded-2xl border border-ui-border p-4 sm:p-6 space-y-3">
           {[...Array(5)].map((_, i) => (
             <div key={i} className="h-10 rounded-lg bg-surface-hover animate-pulse" />
           ))}
@@ -72,7 +72,7 @@ export default function OfficialLedgerProductPage() {
     <div className="space-y-6 pb-10">
       {backButton}
 
-      <div className="card-hard p-6">
+      <div className="card-hard p-4 sm:p-6">
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>
             <h1 className="text-2xl text-content">{data?.product.name ?? 'Producto'}</h1>
@@ -111,7 +111,7 @@ export default function OfficialLedgerProductPage() {
           </div>
         </div>
 
-        <div className="mt-6 grid grid-cols-2 gap-5 border-t border-ui-divide pt-5 max-w-md">
+        <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-5 border-t border-ui-divide pt-5 max-w-md">
           <div>
             <p className="text-xs text-content-faint font-accent">Saldo inicial</p>
             <p className="text-lg text-content mt-0.5 font-display tabular-nums">
@@ -133,7 +133,7 @@ export default function OfficialLedgerProductPage() {
       </div>
 
       <div className="card-hard overflow-hidden">
-        <div className="px-6 py-4 border-b border-ui-divide">
+        <div className="px-4 sm:px-6 py-4 border-b border-ui-divide">
           <h2 className="text-base text-content">
             Movimientos
             <span className="ml-2 text-sm text-content-faint font-normal">

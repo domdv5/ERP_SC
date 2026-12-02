@@ -46,7 +46,8 @@ const COLUMNS = [
   'Estado',
 ]
 
-const FILTER_INPUT_CLASS = 'input-hard text-sm border-ui-border-medium px-3 py-1.5 text-content'
+const FILTER_INPUT_CLASS =
+  'input-hard text-sm border-ui-border-medium px-3 py-1.5 text-content max-w-full'
 
 export default function InventoryCasesPage() {
   const navigate = useNavigate()
@@ -174,7 +175,7 @@ export default function InventoryCasesPage() {
             <div
               role="group"
               aria-label="Estado"
-              className="inline-flex items-center gap-1 p-1 rounded-md bg-surface-raised border-2 border-ui-border-medium"
+              className="inline-flex max-w-full flex-wrap items-center gap-1 p-1 rounded-md bg-surface-raised border-2 border-ui-border-medium"
             >
               {STATUS_OPTIONS.map((option) => (
                 <button

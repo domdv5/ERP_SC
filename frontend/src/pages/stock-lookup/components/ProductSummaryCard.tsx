@@ -14,7 +14,7 @@ const UNIT_LABELS: Record<ProductLocationsResult['product']['unitOfMeasure'], st
 
 export function ProductSummaryCard({ product, totalBinQuantity }: ProductSummaryCardProps) {
   return (
-    <div className="card-hard p-5">
+    <div className="card-hard p-4 sm:p-5">
       <div className="flex items-start gap-4">
         <div className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 selected-ink">
           <Package className="w-5 h-5" />
@@ -34,7 +34,7 @@ export function ProductSummaryCard({ product, totalBinQuantity }: ProductSummary
             </span>
           </div>
           <h2 className="text-lg text-content mt-1">{product.description}</h2>
-          <div className="flex items-center gap-4 mt-2 text-xs text-content-muted font-accent">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-xs text-content-muted font-accent">
             <span>Marca: {product.brand.name}</span>
             <span>Unidad: {UNIT_LABELS[product.unitOfMeasure]}</span>
           </div>

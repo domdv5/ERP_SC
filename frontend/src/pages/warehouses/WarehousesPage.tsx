@@ -206,7 +206,7 @@ export default function WarehousesPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-start justify-between">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl text-content">Bodegas</h1>
           <p className="text-sm text-content-muted font-accent mt-0.5">
