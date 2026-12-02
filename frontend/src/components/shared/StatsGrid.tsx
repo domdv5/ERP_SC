@@ -23,7 +23,7 @@ export function StatsGrid({ cards, isLoading }: StatsGridProps) {
             <Icon className={`w-5 h-5 ${fg}`} />
           </div>
           <div className="min-w-0">
-            <p className="font-display font-black text-2xl sm:text-3xl leading-none text-content tabular-nums truncate">
+            <p className="font-display font-black text-2xl sm:text-3xl leading-tight text-content tabular-nums break-words">
               {isLoading ? '—' : value}
             </p>
             <p className="mt-1.5 font-mono text-[11px] uppercase tracking-wider text-content-muted">
