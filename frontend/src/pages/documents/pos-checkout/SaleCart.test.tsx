@@ -4,12 +4,12 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useFieldArray, useForm } from 'react-hook-form'
 import type { FormValues } from '@/pages/documents/document-form.schema'
-import type { ProductByCode } from '@/types/product.types'
-import { getProductByCode, getProducts } from '@/services/products.service'
+import type { ProductByCode } from '@/features/products'
+import { getProductByCode, getProducts } from '@/features/products'
 import { SaleCart } from './SaleCart'
 import { useCartProducts } from './useCartProducts'
 
-vi.mock('@/services/products.service', () => ({
+vi.mock('@/features/products', () => ({
   getProductByCode: vi.fn(),
   getProducts: vi.fn(),
 }))

@@ -7,15 +7,15 @@ import { PageLoader } from '@/components/shared/PageLoader'
 import { ErrorPage } from '@/components/shared/ErrorPage'
 import { HomeRedirect } from '@/components/layout/HomeRedirect'
 
-const LoginPage = lazy(() => import('@/pages/auth/LoginPage'))
+const LoginPage = lazy(() => import('@/features/auth/pages/LoginPage'))
 const ThirdPartiesPage = lazy(() => import('@/pages/third-parties/ThirdPartiesPage'))
-const ProductsPage = lazy(() => import('@/pages/products/ProductsPage'))
+const ProductsPage = lazy(() => import('@/features/products/pages/ProductsPage'))
 const WarehousesPage = lazy(() => import('@/pages/warehouses/WarehousesPage'))
 const DocumentsPage = lazy(() => import('@/pages/documents/DocumentsPage'))
 const DocumentFormPage = lazy(() => import('@/pages/documents/DocumentFormPage'))
 const DocumentDetailPage = lazy(() => import('@/pages/documents/DocumentDetailPage'))
 const POSCheckoutPage = lazy(() => import('@/pages/documents/POSCheckoutPage'))
-const UsersPage = lazy(() => import('@/pages/users/UsersPage'))
+const UsersPage = lazy(() => import('@/features/users/pages/UsersPage'))
 const AccountsReceivableListPage = lazy(
   () => import('@/pages/accounts-receivable/AccountsReceivableListPage'),
 )
@@ -34,10 +34,10 @@ const AccountsPayableDetailPage = lazy(
 const AccountsPayableSupplierStatementPage = lazy(
   () => import('@/pages/accounts-payable/AccountsPayableSupplierStatementPage'),
 )
-const CreditsListPage = lazy(() => import('@/pages/credits/CreditsListPage'))
-const CreditsDetailPage = lazy(() => import('@/pages/credits/CreditsDetailPage'))
+const CreditsListPage = lazy(() => import('@/features/credits/pages/CreditsListPage'))
+const CreditsDetailPage = lazy(() => import('@/features/credits/pages/CreditsDetailPage'))
 const ReportsPage = lazy(() => import('@/pages/reports/ReportsPage'))
-const StockLookupPage = lazy(() => import('@/pages/stock-lookup/StockLookupPage'))
+const StockLookupPage = lazy(() => import('@/features/stock-lookup/pages/StockLookupPage'))
 const SupplierPaymentsListPage = lazy(
   () => import('@/features/supplier-payments/pages/SupplierPaymentsListPage'),
 )
@@ -56,13 +56,13 @@ const CustomerPaymentDetailPage = lazy(
 const CustomerPaymentNewPage = lazy(
   () => import('@/features/customer-payments/pages/CustomerPaymentNewPage'),
 )
-const ExcessesPage = lazy(() => import('@/pages/excesses/ExcessesPage'))
+const ExcessesPage = lazy(() => import('@/features/excesses/pages/ExcessesPage'))
 const OfficialPurchasesPendingPage = lazy(
-  () => import('@/pages/official-purchases/OfficialPurchasesPendingPage'),
+  () => import('@/features/official-purchases/pages/OfficialPurchasesPendingPage'),
 )
-const OfficialLedgerPage = lazy(() => import('@/pages/official-ledger/OfficialLedgerPage'))
+const OfficialLedgerPage = lazy(() => import('@/features/official-ledger/pages/OfficialLedgerPage'))
 const OfficialLedgerProductPage = lazy(
-  () => import('@/pages/official-ledger/OfficialLedgerProductPage'),
+  () => import('@/features/official-ledger/pages/OfficialLedgerProductPage'),
 )
 const InventoryCasesPage = lazy(() => import('@/pages/inventory-cases/InventoryCasesPage'))
 const InventoryCasesReportPage = lazy(

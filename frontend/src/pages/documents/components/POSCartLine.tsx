@@ -5,14 +5,14 @@ import { Trash2 } from 'lucide-react'
 import { Controller, type Control, type UseFormRegister, type UseFormWatch } from 'react-hook-form'
 import { Combobox, HintText, ThousandsInput } from '@/components/shared'
 import type { ComboboxOption } from '@/components/shared'
-import { getProducts } from '@/services/products.service'
+import { getProducts } from '@/features/products'
 import { formatCOP, formatDateTimeBogota } from '@/lib/format'
 import { splitOfficialPrice } from '@/lib/tax'
 import { cn } from '@/lib/utils'
 import type { FormValues } from '@/pages/documents/document-form.schema'
 import { AvailableStockHint } from './AvailableStockHint'
 import { sumQuantityByProduct } from './row-grouping'
-import type { ProductListItem } from '@/types/product.types'
+import type { ProductListItem } from '@/features/products'
 
 interface POSCartLineProps {
   index: number

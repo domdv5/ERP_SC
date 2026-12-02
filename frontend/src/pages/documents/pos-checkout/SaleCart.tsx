@@ -12,7 +12,7 @@ import { BarcodeScanInput } from '@/pages/documents/components/BarcodeScanInput'
 import { POSCartLine } from '@/pages/documents/components/POSCartLine'
 import { findRowIndexToPick } from '@/pages/documents/components/row-grouping'
 import type { DocumentType } from '@/types/document.types'
-import type { ProductListItem } from '@/types/product.types'
+import type { ProductListItem } from '@/features/products'
 
 interface SaleCartProps {
   docType: DocumentType

@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils'
 import { Warehouse, Store, ChevronRight, LogOut, ChevronUp } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth.store'
-import { getRoleLabel } from '@/services/users.service'
+import { getRoleLabel } from '@/features/users'
 import { getWarehouses } from '@/services/warehouses.service'
 import { useInventoryCaseOpenCount } from '@/hooks/useInventoryCaseOpenCount'
 import {

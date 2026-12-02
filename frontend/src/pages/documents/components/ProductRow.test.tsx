@@ -5,11 +5,11 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useFieldArray, useForm } from 'react-hook-form'
 import type { FormValues } from '@/pages/documents/document-form.schema'
 import type { DocumentType } from '@/types/document.types'
-import type { ProductListItem } from '@/types/product.types'
-import { getProducts } from '@/services/products.service'
+import type { ProductListItem } from '@/features/products'
+import { getProducts } from '@/features/products'
 import { ProductRow } from './ProductRow'
 
-vi.mock('@/services/products.service', () => ({ getProducts: vi.fn() }))
+vi.mock('@/features/products', () => ({ getProducts: vi.fn() }))
 
 // availableStock (total) y availableToSell (tienda) difieren a propósito
 const product = {

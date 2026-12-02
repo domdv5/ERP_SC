@@ -26,3 +26,4 @@ Un PR por fase; la prueba `src/architecture.test.ts` controla los límites.
 - L2: plan de 5 PRs aprobado: "dejemoslo en features, dale de una".
 - L3: decisión: el router importa páginas directo (`@/features/X/pages/*`) para no romper la carga diferida que tendría si todo pasara por index.ts.
 - L4: "dejemos para mergear al final de todo, no cada commir te parece?" → todas las fases en la misma rama `refactor/features-payments`, un commit por fase, un solo PR (#128), merge al final.
+- L5: "aprovehca y borrar coming sonn que eso ya no estay si hay otro de es indole informalo para dar la opdrden de borrar" → borrada `ComingSoonPage` (nadie la importaba). Búsqueda de archivos sin uso: no hay otros.

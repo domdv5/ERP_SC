@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { useFieldArray, type Control } from 'react-hook-form'
 import type { FormValues } from '../document-form.schema'
-import type { StockByWarehouse } from '@/types/product.types'
+import type { StockByWarehouse } from '@/features/products'
 
 export type ScannedProductInfo = Record<
   string,

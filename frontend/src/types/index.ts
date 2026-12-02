@@ -12,22 +12,6 @@ export type {
 export type { Department } from './location.types'
 export type { City } from './location.types'
 export type {
-  BrandOption,
-  Gender,
-  ProductBrand,
-  ProductByCode,
-  ProductCategory,
-  ProductDetail,
-  ProductListItem,
-  ProductListMeta,
-  ProductListResponse,
-  ProductLocation,
-  ProductLocationsResult,
-  ProductRecord,
-  StockByWarehouse,
-  UnitOfMeasure,
-} from './product.types'
-export type {
   Bin,
   BinWithStock,
   WarehouseDetail,
@@ -107,16 +91,6 @@ export type {
   ReceivableDocumentRef,
 } from './accounts-receivable.types'
 export type { SystemStatus, SystemStatusActivatedBy } from './system.types'
-export type {
-  OfficialLedgerItem,
-  OfficialLedgerListResponse,
-  OfficialLedgerTotals,
-  OfficialLedgerMeta,
-  GetOfficialLedgerParams,
-  GetOfficialLedgerMovementsParams,
-  OfficialLedgerMovement,
-  OfficialLedgerProductDetail,
-} from './official-ledger.types'
 
 export interface ApiResponse<T> {
   success: boolean

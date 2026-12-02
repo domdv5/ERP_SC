@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { useQueries } from '@tanstack/react-query'
-import { getProductByCode } from '@/services/products.service'
+import { getProductByCode } from '@/features/products'
 import { findPriceFloorViolations } from '@/pages/documents/pos-checkout.utils'
 import type { FormValues } from '@/pages/documents/document-form.schema'
 
