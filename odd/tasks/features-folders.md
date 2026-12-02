@@ -14,7 +14,7 @@ Un PR por fase; la prueba `src/architecture.test.ts` controla los límites.
 
 ## Tasks
 
-- T1 (S1-S6): PR 1: prueba de arquitectura + regla en CLAUDE.md + Recibos (customer-payments) y Egresos (supplier-payments). Route: arch test inline; mover con react-code-crafter. Commit: —
+- T1 (S1-S6): PR 1: prueba de arquitectura + regla en CLAUDE.md + Recibos (customer-payments) y Egresos (supplier-payments). Route: arch test inline; mover con react-code-crafter. Commit: c99a4ca, 1e86dc8
 - T2 (S2-S4, S6): PR 2: auth, coming-soon, users, stock-lookup, official-ledger, official-purchases, products, credits, excesses. Commit: —
 - T3 (S2-S4, S6): PR 3: accounts-receivable, accounts-payable, third-parties, warehouses, reports, inventory-cases. Commit: —
 - T4 (S2-S4, S6): PR 4: documents. Commit: —
@@ -25,3 +25,4 @@ Un PR por fase; la prueba `src/architecture.test.ts` controla los límites.
 - L1: "otra cosa que quiiero rpeguntar que framewrok me da como la estrcrutra d enest en front? es que actualemnte es como el mas dificl de escalar digho yo porque no hay como un oprden en las cosas" → se recomendó carpetas por módulo en React (no Angular ni Next.js).
 - L2: plan de 5 PRs aprobado: "dejemoslo en features, dale de una".
 - L3: decisión: el router importa páginas directo (`@/features/X/pages/*`) para no romper la carga diferida que tendría si todo pasara por index.ts.
+- L4: "dejemos para mergear al final de todo, no cada commir te parece?" → todas las fases en la misma rama `refactor/features-payments`, un commit por fase, un solo PR (#128), merge al final.
