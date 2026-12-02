@@ -70,7 +70,7 @@ export default function SupplierPaymentDetailPage() {
           <div className="w-8 h-8 rounded-lg bg-surface-hover animate-pulse" />
           <div className="w-48 h-7 rounded-lg bg-surface-hover animate-pulse" />
         </div>
-        <div className="bg-surface rounded-2xl border border-ui-border p-6 space-y-4">
+        <div className="bg-surface rounded-2xl border border-ui-border p-4 sm:p-6 space-y-4">
           {[...Array(4)].map((_, i) => (
             <div
               key={i}
@@ -79,7 +79,7 @@ export default function SupplierPaymentDetailPage() {
             />
           ))}
         </div>
-        <div className="bg-surface rounded-2xl border border-ui-border p-6 space-y-3">
+        <div className="bg-surface rounded-2xl border border-ui-border p-4 sm:p-6 space-y-3">
           {[...Array(4)].map((_, i) => (
             <div key={i} className="h-10 rounded-lg bg-surface-hover animate-pulse" />
           ))}
@@ -92,7 +92,7 @@ export default function SupplierPaymentDetailPage() {
     return (
       <div className="space-y-4">
         <BackLink to="/supplier-payments" />
-        <div className="bg-surface rounded-2xl border border-ui-border p-8 text-center">
+        <div className="bg-surface rounded-2xl border border-ui-border p-6 sm:p-8 text-center">
           <Wallet className="w-12 h-12 text-content-faint mx-auto mb-3" />
           <p className="text-content-secondary mb-3">Error al cargar el egreso</p>
           <button onClick={() => refetch()} className="text-sm link-plain">
@@ -120,7 +120,7 @@ export default function SupplierPaymentDetailPage() {
       )}
 
       {/* Header card */}
-      <div className="card-hard p-6">
+      <div className="card-hard p-4 sm:p-6">
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div className="flex items-start gap-4">
             <div className="w-12 h-12 rounded-xl flex items-center justify-center text-white font-bold shrink-0 gradient-user">
@@ -175,7 +175,7 @@ export default function SupplierPaymentDetailPage() {
 
       {/* Formas de pago */}
       <div className="card-hard overflow-hidden">
-        <div className="px-6 py-4 border-b border-ui-border">
+        <div className="px-4 sm:px-6 py-4 border-b border-ui-border">
           <h2 className="text-content font-semibold">Formas de pago</h2>
           <p className="text-content-muted text-xs mt-0.5 font-accent">
             {supplierPayment.payments.length}{' '}
@@ -241,7 +241,7 @@ export default function SupplierPaymentDetailPage() {
 
       {/* Cuentas por pagar abonadas */}
       <div className="card-hard overflow-hidden">
-        <div className="px-6 py-4 border-b border-ui-border">
+        <div className="px-4 sm:px-6 py-4 border-b border-ui-border">
           <h2 className="text-content font-semibold">Cuentas por pagar abonadas</h2>
           <p className="text-content-muted text-xs mt-0.5 font-accent">
             {supplierPayment.allocations.length}{' '}
@@ -301,7 +301,7 @@ export default function SupplierPaymentDetailPage() {
       {/* Saldos a favor usados */}
       {supplierPayment.creditApplications.length > 0 && (
         <div className="card-hard overflow-hidden">
-          <div className="px-6 py-4 border-b border-ui-border">
+          <div className="px-4 sm:px-6 py-4 border-b border-ui-border">
             <h2 className="text-content font-semibold">Saldos a favor usados</h2>
             <p className="text-content-muted text-xs mt-0.5 font-accent">
               {supplierPayment.creditApplications.length}{' '}
@@ -369,7 +369,7 @@ export default function SupplierPaymentDetailPage() {
 
       {/* Notas */}
       {supplierPayment.notes && (
-        <div className="card-hard p-6">
+        <div className="card-hard p-4 sm:p-6">
           <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-content-faint mb-2">
             <StickyNote className="w-3.5 h-3.5" />
             Notas

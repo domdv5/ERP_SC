@@ -64,10 +64,10 @@ function CaseDetailBody({ inventoryCase }: { inventoryCase: InventoryCaseDetail 
 
   return (
     <>
-      <section className="card-hard p-5 space-y-4" aria-labelledby="case-title">
+      <section className="card-hard p-4 sm:p-5 space-y-4" aria-labelledby="case-title">
         <div className="flex flex-wrap items-start gap-x-8 gap-y-4">
           <div className="flex-1 min-w-[260px] space-y-1.5">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <CaseStatusPill status={inventoryCase.status} />
               <span className="font-mono text-xs text-content-muted">{inventoryCase.number}</span>
               {isOpen && (
@@ -143,7 +143,7 @@ function CaseDetailBody({ inventoryCase }: { inventoryCase: InventoryCaseDetail 
             />
           )}
           {isOpen && !canClose && (
-            <p className="card-hard p-5 text-sm text-content-muted">
+            <p className="card-hard p-4 sm:p-5 text-sm text-content-muted">
               Este caso está abierto. Solo quien tiene permiso para cerrar casos puede resolverlo.
             </p>
           )}

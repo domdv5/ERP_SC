@@ -394,7 +394,7 @@ export default function ThirdPartiesPage() {
                       </td>
                       {showCredit && <CreditCells credit={t.credit} />}
                       <td className="px-5 py-3.5">
-                        <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <div className="flex items-center gap-2 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity">
                           {canEditRow && (
                             <button
                               onClick={(e) => {

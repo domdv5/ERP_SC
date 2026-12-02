@@ -195,7 +195,7 @@ export default function AccountsReceivableListPage() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as ReceivableClientsStatus | '')}
-            className="input-hard text-sm px-3 py-1.5"
+            className="input-hard text-sm px-3 py-1.5 w-full sm:w-auto"
           >
             {STATUS_OPTIONS.map((s) => (
               <option key={s.value} value={s.value}>
@@ -206,7 +206,7 @@ export default function AccountsReceivableListPage() {
           <select
             value={sort}
             onChange={(e) => setSort(e.target.value as ReceivableClientsSort)}
-            className="input-hard text-sm px-3 py-1.5"
+            className="input-hard text-sm px-3 py-1.5 w-full sm:w-auto"
             aria-label="Ordenar por"
           >
             {SORT_OPTIONS.map((s) => (

@@ -234,7 +234,7 @@ export function DetailPanel({
 
         {/* Stats strip */}
         <div className="card-hard overflow-hidden">
-          <div className="flex divide-x divide-ui-divide">
+          <div className="flex flex-col sm:flex-row divide-y sm:divide-y-0 sm:divide-x divide-ui-divide">
             {[
               { label: 'Zonas', value: wh.zones.length, Icon: FolderOpen, isText: false },
               // La stat "Bultos" no aplica a bodegas `store` (nunca tienen bultos).
@@ -269,7 +269,7 @@ export function DetailPanel({
 
         {/* Zones list */}
         <div className="card-hard overflow-hidden">
-          <div className="px-5 py-4 border-b border-ui-border flex items-center justify-between">
+          <div className="px-5 py-4 border-b border-ui-border flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="text-sm font-medium text-content">Zonas</p>
               <p className="text-xs text-content-faint font-accent mt-0.5">
@@ -331,7 +331,7 @@ export function DetailPanel({
     return (
       <div className="space-y-6">
         {/* Breadcrumb */}
-        <div className="flex items-center gap-1.5 text-xs text-content-faint font-accent">
+        <div className="flex flex-wrap items-center gap-1.5 text-xs text-content-faint font-accent">
           <button
             onClick={() => onSelect({ kind: 'warehouse', warehouseId: wh.id })}
             className="hover:text-content-secondary transition-colors"
@@ -363,7 +363,7 @@ export function DetailPanel({
         {/* Bins grid — las bodegas `store` no tienen bultos; solo se llega acá por URL directa. */}
         {binsEnabled && (
           <div className="card-hard overflow-hidden">
-            <div className="px-5 py-4 border-b border-ui-border flex items-center justify-between">
+            <div className="px-5 py-4 border-b border-ui-border flex flex-wrap items-center justify-between gap-3">
               <p className="text-sm font-medium text-content">Bultos</p>
               {canManage && (
                 <button
@@ -428,7 +428,7 @@ export function DetailPanel({
     return (
       <div className="space-y-6">
         {/* Breadcrumb */}
-        <div className="flex items-center gap-1.5 text-xs text-content-faint font-accent">
+        <div className="flex flex-wrap items-center gap-1.5 text-xs text-content-faint font-accent">
           <button
             onClick={() => onSelect({ kind: 'warehouse', warehouseId: wh.id })}
             className="hover:text-content-secondary transition-colors"

@@ -183,7 +183,7 @@ export default function CustomerPaymentsListPage() {
               <select
                 value={branchId}
                 onChange={(e) => setBranchId(e.target.value)}
-                className="input-hard text-sm px-3 py-1.5"
+                className="input-hard text-sm px-3 py-1.5 w-full sm:w-auto"
               >
                 <option value="">Todas las sucursales</option>
                 {clientBranches.map((branch) => (

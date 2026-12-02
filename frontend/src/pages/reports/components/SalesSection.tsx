@@ -199,7 +199,7 @@ export function SalesSection({ from, to }: DateRangeValue) {
               </button>
               <span
                 role="tooltip"
-                className="hidden group-hover:block group-focus-within:block absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-64 rounded-xl border border-ui-border-medium bg-surface px-3 py-2 shadow-md text-xs text-content-secondary z-10"
+                className="hidden group-hover:block group-focus-within:block absolute bottom-full right-0 mb-2 w-64 max-w-[80vw] rounded-xl border border-ui-border-medium bg-surface px-3 py-2 shadow-md text-xs text-content-secondary z-10"
               >
                 Devoluciones registradas sin vendedora. Como la devolución no enlaza la venta
                 original, no se pueden descontar a nadie en el ranking; sí restan de las ventas

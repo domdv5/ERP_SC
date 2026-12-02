@@ -259,7 +259,7 @@ export default function OfficialPurchasesPendingPage() {
                           e.stopPropagation()
                           navigate(`/documents/new?type=CMO&fromCM=${purchase.id}`)
                         }}
-                        className="btn-primary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs opacity-0 group-hover:opacity-100 focus-visible:opacity-100 whitespace-nowrap"
+                        className="btn-primary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs lg:opacity-0 lg:group-hover:opacity-100 focus-visible:opacity-100 whitespace-nowrap"
                       >
                         <FileCheck2 className="w-3.5 h-3.5" />
                         Crear factura de compra

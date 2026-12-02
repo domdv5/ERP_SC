@@ -49,7 +49,7 @@ export function CloseCasePanel({ caseId, originDocument, onClearOrigin }: CloseC
     <form
       onSubmit={handleSubmit((data) => closeCase(data))}
       aria-labelledby="close-case-title"
-      className="card-hard p-5 space-y-4"
+      className="card-hard p-4 sm:p-5 space-y-4"
     >
       <h2 id="close-case-title" className="text-lg text-content">
         Cerrar caso

@@ -16,7 +16,7 @@ import { InventoryCasesTabs } from './components/InventoryCasesTabs'
 import { getCauseLabel } from './inventory-cases.constants'
 import { useCaseWarehouses } from './useCaseWarehouses'
 
-const FILTER_INPUT_CLASS = 'input-hard px-2.5 py-1.5 text-sm'
+const FILTER_INPUT_CLASS = 'input-hard px-2.5 py-1.5 text-sm max-w-full'
 
 const formatUnits = (n: number) => n.toLocaleString('es-CO')
 const formatPercent = (part: number, whole: number) =>
@@ -104,7 +104,7 @@ function ReportContent({ report }: { report: InventoryCaseReport }) {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <section className="card-hard p-5 space-y-3" aria-labelledby="causes-title">
+        <section className="card-hard p-4 sm:p-5 space-y-3" aria-labelledby="causes-title">
           <div>
             <h2 id="causes-title" className="text-lg text-content">
               Causas más frecuentes
@@ -142,7 +142,7 @@ function ReportContent({ report }: { report: InventoryCaseReport }) {
           )}
         </section>
 
-        <section className="card-hard p-5 space-y-3" aria-labelledby="warehouses-title">
+        <section className="card-hard p-4 sm:p-5 space-y-3" aria-labelledby="warehouses-title">
           <div>
             <h2 id="warehouses-title" className="text-lg text-content">
               Casos por bodega
@@ -270,7 +270,7 @@ export default function InventoryCasesReportPage() {
             <div
               role="group"
               aria-label="Periodo"
-              className="inline-flex items-center gap-1 p-1 rounded-md bg-surface-raised border-2 border-ui-border-medium"
+              className="inline-flex max-w-full flex-wrap items-center gap-1 p-1 rounded-md bg-surface-raised border-2 border-ui-border-medium"
             >
               {PRESET_OPTIONS.map((option) => (
                 <button

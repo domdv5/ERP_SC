@@ -61,8 +61,8 @@ export default function CreditsDetailPage() {
     return (
       <div className="space-y-6">
         <div className="w-48 h-5 rounded-lg bg-surface-hover animate-pulse" />
-        <div className="card-hard p-6 h-24 animate-pulse" />
-        <div className="card-hard p-6 space-y-3">
+        <div className="card-hard p-4 sm:p-6 h-24 animate-pulse" />
+        <div className="card-hard p-4 sm:p-6 space-y-3">
           {[...Array(4)].map((_, i) => (
             <div key={i} className="h-10 rounded-lg bg-surface-hover animate-pulse" />
           ))}
@@ -98,8 +98,8 @@ export default function CreditsDetailPage() {
     <div className="space-y-6 pb-10">
       {backLink}
 
-      <div className="card-hard p-6 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
+      <div className="card-hard p-4 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex min-w-0 items-center gap-4">
           <div className="w-12 h-12 rounded-xl flex items-center justify-center text-white font-bold shrink-0 gradient-user">
             {header.name[0]?.toUpperCase() ?? '?'}
           </div>
