@@ -16,7 +16,7 @@ Un PR por fase; la prueba `src/architecture.test.ts` controla los límites.
 
 - T1 (S1-S6): PR 1: prueba de arquitectura + regla en CLAUDE.md + Recibos (customer-payments) y Egresos (supplier-payments). Route: arch test inline; mover con react-code-crafter. Commit: c99a4ca, 1e86dc8
 - T2 (S2-S4, S6): fase 2: auth, users, stock-lookup, official-ledger, official-purchases, products, credits, excesses (coming-soon borrado). Commit: b52be82
-- T3 (S2-S4, S6): PR 3: accounts-receivable, accounts-payable, third-parties, warehouses, reports, inventory-cases. Commit: —
+- T3 (S2-S4, S6): fase 3: accounts-receivable, accounts-payable, third-parties, warehouses, reports, inventory-cases. Commit: 7ab722c
 - T4 (S2-S4, S6): PR 4: documents. Commit: —
 - T5 (S2-S4, S6): PR 5: limpieza: services/, types/, hooks/ sin restos; lib/ solo lo común. Commit: —
 

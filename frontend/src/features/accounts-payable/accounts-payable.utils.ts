@@ -1,5 +1,5 @@
 import type { AccountsPayableHistoryEntry, AccountsPayableStatus } from './types'
-import type { DocumentType } from '@/types'
+import type { DocumentType } from '@/features/documents'
 import { formatDateOnly, formatBogotaDate } from '@/lib/format'
 
 export const formatDate = formatDateOnly

@@ -21,7 +21,7 @@ import {
 import type { ComboboxOption } from '@/components/shared'
 import { cn } from '@/lib/utils'
 import { formatCOP, docNumber, formatDateOnly } from '@/lib/format'
-import { DOC_STATUS_BADGE } from '@/pages/documents/document.constants'
+import { DOC_STATUS_BADGE } from '@/lib/document-badges'
 
 export default function SupplierPaymentsListPage() {
   const navigate = useNavigate()

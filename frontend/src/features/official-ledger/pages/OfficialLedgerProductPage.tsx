@@ -7,7 +7,7 @@ import { getOfficialLedgerProduct } from '../api'
 import { DateRangeFilter, EmptyState, ErrorState } from '@/components/shared'
 import { cn } from '@/lib/utils'
 import { docNumber, formatDateOnly } from '@/lib/format'
-import { DOC_TYPE_BADGE } from '@/pages/documents/document.constants'
+import { DOC_TYPE_BADGE } from '@/lib/document-badges'
 
 const formatQty = (n: number) => n.toLocaleString('es-CO')
 const formatSigned = (n: number) => (n > 0 ? `+${formatQty(n)}` : formatQty(n))

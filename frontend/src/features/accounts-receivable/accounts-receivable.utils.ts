@@ -1,5 +1,5 @@
 import type { AccountsReceivableStatus } from './types'
-import type { DocumentType } from '@/types'
+import type { DocumentType } from '@/features/documents'
 import { formatDateOnly, formatPaymentDays } from '@/lib/format'
 
 export const formatDate = formatDateOnly

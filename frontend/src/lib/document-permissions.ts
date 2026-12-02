@@ -1,4 +1,4 @@
-import type { DocumentStatus, DocumentType } from '@/types/document.types'
+import type { DocumentStatus, DocumentType } from '@/features/documents'
 
 // Record exige listar todos los tipos: si el contrato agrega uno, no compila hasta sumarlo aquí.
 const DOCUMENT_TYPE_KEYS: Record<DocumentType, true> = {

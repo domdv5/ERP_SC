@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useDebounce } from 'use-debounce'
 import { useQuery, keepPreviousData } from '@tanstack/react-query'
 import { Inbox, FileCheck2 } from 'lucide-react'
-import { getPendingOfficialPurchases } from '@/services/documents.service'
+import { getPendingOfficialPurchases } from '@/features/documents'
 import { getThirdParties, type ThirdPartyDetail } from '@/features/third-parties'
 import {
   Combobox,
