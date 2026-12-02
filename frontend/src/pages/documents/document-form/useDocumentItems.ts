@@ -1,10 +1,16 @@
 import { useRef, useState } from 'react'
 import { useFieldArray, type Control } from 'react-hook-form'
 import type { FormValues } from '../document-form.schema'
+import type { StockByWarehouse } from '@/types/product.types'
 
 export type ScannedProductInfo = Record<
   string,
-  { avgCost: number; unitOfMeasure: 'unidad' | 'docena'; availableToSell?: number }
+  {
+    avgCost: number
+    unitOfMeasure: 'unidad' | 'docena'
+    availableToSell?: number
+    stockByWarehouse?: StockByWarehouse[]
+  }
 >
 
 export function useDocumentItems(control: Control<FormValues>) {

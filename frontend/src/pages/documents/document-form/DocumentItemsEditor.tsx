@@ -77,10 +77,10 @@ export function DocumentItemsEditor({
         append={append}
         getValues={getValues}
         setValue={setValue}
-        onProductScanned={(productId, avgCost, unitOfMeasure, availableToSell) =>
+        onProductScanned={(productId, avgCost, unitOfMeasure, availableToSell, stockByWarehouse) =>
           setScannedProductInfo((prev) => ({
             ...prev,
-            [productId]: { avgCost, unitOfMeasure, availableToSell },
+            [productId]: { avgCost, unitOfMeasure, availableToSell, stockByWarehouse },
           }))
         }
         onPendingChange={setIsScanPending}

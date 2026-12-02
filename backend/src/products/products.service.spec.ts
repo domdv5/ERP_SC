@@ -69,6 +69,18 @@ describe('ProductsService disponible', () => {
     expect(result.availableToSell).toBe(1);
   });
 
+  it('por código trae el stock de cada bodega activa (traslados lo usan al pistolear)', async () => {
+    prisma.product.findFirst.mockResolvedValue(productWithStock);
+    mockWarehousesAndReservations();
+
+    const result = await service.findByCode('a1');
+
+    expect(result.stockByWarehouse).toEqual([
+      { warehouseId: 'w1', warehouseName: 'Almacén', quantity: 6 },
+      { warehouseId: 'w2', warehouseName: 'Bodega', quantity: 4 },
+    ]);
+  });
+
   it('el listado trae availableToSell solo del Almacén y availableStock total', async () => {
     prisma.product.findMany.mockResolvedValue([productWithStock]);
     prisma.product.count.mockResolvedValue(1);

@@ -56,6 +56,7 @@ export interface ProductDetail extends ProductRecord {
 
 // GET /products/by-code/:code (404 si no existe)
 export interface ProductByCode extends ProductDetail {
+  stockByWarehouse: StockByWarehouse[];
   // Misma regla que el listado; puede ser negativo
   availableStock: number;
   availableToSell: number;

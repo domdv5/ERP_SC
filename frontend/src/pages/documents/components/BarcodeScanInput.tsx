@@ -4,7 +4,7 @@ import { toast } from 'sonner'
 import type { UseFieldArrayAppend, UseFormGetValues, UseFormSetValue } from 'react-hook-form'
 import { getProductByCode } from '@/services/products.service'
 import { cn } from '@/lib/utils'
-import type { ProductByCode } from '@/types/product.types'
+import type { ProductByCode, StockByWarehouse } from '@/types/product.types'
 import type { DocumentType } from '@/types/document.types'
 import type { FormValues } from '@/pages/documents/document-form.schema'
 import { suggestedUnitCost } from '@/lib/suggested-unit-cost'
@@ -26,6 +26,7 @@ interface BarcodeScanInputProps {
     avgCost: number,
     unitOfMeasure: 'unidad' | 'docena',
     availableToSell: number,
+    stockByWarehouse: StockByWarehouse[],
   ) => void
   // true mientras haya lecturas en la fila; el documento no se guarda hasta que vuelva a false
   onPendingChange?: (hasPending: boolean) => void
@@ -125,7 +126,13 @@ export const BarcodeScanInput = forwardRef<BarcodeScanInputHandle, BarcodeScanIn
         // El foco se queda en el escaneo para poder pistolear seguido
         { shouldFocus: false },
       )
-      onProductScanned(product.id, avgCost, product.unitOfMeasure, product.availableToSell)
+      onProductScanned(
+        product.id,
+        avgCost,
+        product.unitOfMeasure,
+        product.availableToSell,
+        product.stockByWarehouse,
+      )
       toast.success(`${product.code} agregado`)
     }
 

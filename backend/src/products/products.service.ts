@@ -222,7 +222,7 @@ export class ProductsService {
       ]);
 
     const { inventoryRecords, ...rest } = product;
-    const { totalStock } = this.buildStockBreakdown(
+    const { stockByWarehouse, totalStock } = this.buildStockBreakdown(
       inventoryRecords,
       activeWarehouses,
     );
@@ -232,6 +232,7 @@ export class ProductsService {
 
     return matchByCodeContract({
       ...rest,
+      stockByWarehouse,
       availableStock: this.calculateAvailableStock(
         totalStock,
         reservedQuantity,
