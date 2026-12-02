@@ -21,7 +21,7 @@ export function createScanQueue(
   return { enqueue, idle: () => tail }
 }
 
-// onlyLastRow: solo cuenta la última fila (tipos que separan filas, ver row-grouping.ts)
+// onlyLastRow: solo cuenta la última fila (tipos que separan filas, ver row-grouping.rules.ts)
 export function findRowIndexByCode(
   rows: { productCode?: string }[],
   code: string,

@@ -2,7 +2,7 @@ import type { UseFormRegister } from 'react-hook-form'
 import { Info, Link2 } from 'lucide-react'
 import { docNumber } from '@/lib/format'
 import type { DocumentSourceRef } from '../../types'
-import type { FormValues } from '../../document-form.schema'
+import type { FormValues } from '../document-form.schema'
 
 interface OfficialInvoiceFieldsProps {
   register: UseFormRegister<FormValues>

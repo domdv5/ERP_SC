@@ -1,7 +1,7 @@
 import { Plus } from 'lucide-react'
 import type { UseFieldArrayAppend, UseFormGetValues, UseFormSetValue } from 'react-hook-form'
 import { BarcodeScanInput } from '../../components/BarcodeScanInput'
-import type { FormValues } from '../../document-form.schema'
+import type { FormValues } from '../document-form.schema'
 import { DocumentItemsTable } from './DocumentItemsTable'
 import type { DocumentItems } from '../hooks/useDocumentItems'
 

@@ -1,7 +1,7 @@
 import { Package } from 'lucide-react'
 import { Tooltip } from '@/components/shared'
 import { cn } from '@/lib/utils'
-import { getAvailableStockHint } from './available-stock'
+import { getAvailableStockHint } from './available-stock.rules'
 
 interface AvailableStockHintProps {
   available: number | null | undefined

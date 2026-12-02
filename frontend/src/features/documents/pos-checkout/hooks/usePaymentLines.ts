@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { calculatePaymentDifference, type PaymentLine } from '../checkout.utils'
+import { calculatePaymentDifference, type PaymentLine } from '../checkout.rules'
 
 export function usePaymentLines(totalToPay: number) {
   const [paymentRows, setPaymentRows] = useState<PaymentLine[]>([{ method: '', amount: undefined }])

@@ -4,8 +4,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { createDocument, updateDocument } from '../../api'
 import { invalidateAfterDocumentChange } from '@/lib/invalidation'
-import type { FormValues } from '../../document-form.schema'
-import { buildDocumentPayload } from '../buildDocumentPayload'
+import type { FormValues } from '../document-form.schema'
+import { buildDocumentPayload } from '../build-document-payload.rules'
 import { getApiErrorMessage } from '@/lib/api-error'
 
 interface UseSaveDocumentArgs {

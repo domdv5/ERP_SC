@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { getCreditLimit } from '../../api'
-import { parseCreditLimitError } from '../checkout.utils'
+import { parseCreditLimitError } from '../checkout.rules'
 import type { CreditLimitExceededDetail } from '../../types'
 import type { SaleMode } from './useSaleMode'
 import { findApiErrorMessage } from '@/lib/api-error'

@@ -9,8 +9,8 @@ import { getCustomerPaymentOpenItems, createCustomerPayment } from '../api'
 import {
   customerPaymentFormSchema,
   type CustomerPaymentFormValues,
-} from '../customer-payment-form.schema'
-import { calculateCreditPending } from '../customer-payment-totals'
+} from './customer-payment-form.schema'
+import { calculateCreditPending } from './customer-payment-totals.rules'
 import { canUseCredit, findCreditOverflowIndex } from '@/lib/credit-application'
 import type { CreateCustomerPaymentPayload, CustomerPaymentBranch } from '../types'
 import { todayInBogota } from '@/lib/format'

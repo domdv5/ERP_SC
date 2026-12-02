@@ -1,4 +1,4 @@
-import type { FormValues } from '../document-form.schema'
+import type { FormValues } from './document-form.schema'
 
 interface BuildDocumentPayloadOptions {
   needsCustomer: boolean

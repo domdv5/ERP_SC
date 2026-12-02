@@ -1,8 +1,8 @@
 import { ArrowLeft } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { DOC_TYPE_ACCENT } from '../../document.constants'
-import type { FormValues } from '../../document-form.schema'
-import { typeLabelFor } from '../documentTypeLabels'
+import type { FormValues } from '../document-form.schema'
+import { typeLabelFor } from '../document-type-labels.constants'
 
 interface DocumentFormHeaderProps {
   docType: FormValues['type']

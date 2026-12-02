@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { DOCUMENT_VOID_REASONS_BY_TYPE } from '../types'
-import { buildVoidPayload, getVoidReasonsForType } from './void-document.utils'
+import { buildVoidPayload, getVoidReasonsForType } from './void-document.rules'
 
 describe('motivos de anulación por tipo (espejo del backend)', () => {
   it('CM y DVC excluyen cliente_equivocado', () => {

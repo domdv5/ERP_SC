@@ -8,8 +8,8 @@ import {
 import { Info } from 'lucide-react'
 import { Combobox, CustomerBranchSelect } from '@/components/shared'
 import type { DocumentSourceRef } from '../../types'
-import type { FormValues } from '../../document-form.schema'
-import type { DocumentTypeFlags } from '../documentTypeFlags'
+import type { FormValues } from '../document-form.schema'
+import type { DocumentTypeFlags } from '../document-type-flags.rules'
 import type { DocumentParties } from '../hooks/useDocumentParties'
 
 interface PartyFieldsProps {

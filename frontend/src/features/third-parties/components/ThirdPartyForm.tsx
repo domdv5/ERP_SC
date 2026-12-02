@@ -7,7 +7,7 @@ import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 import { formatCityLabel } from '@/lib/format'
 import { getFirstErrorMessage } from '@/lib/form-errors'
-import { canAssignThirdPartyRole } from '../third-party-permissions'
+import { canAssignThirdPartyRole } from '../third-party-permissions.rules'
 import { useAuthStore } from '@/stores/auth.store'
 import { CityPicker, ThousandsInput } from '@/components/shared'
 import type {

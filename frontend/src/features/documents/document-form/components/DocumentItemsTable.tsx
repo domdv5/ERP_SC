@@ -8,10 +8,10 @@ import type {
 } from 'react-hook-form'
 import { cn } from '@/lib/utils'
 import { formatCOP } from '@/lib/format'
-import { computeOfficialTotals } from '../../tax'
+import { computeOfficialTotals } from '../../tax.rules'
 import { ProductRow } from '../../components/ProductRow'
-import type { FormValues } from '../../document-form.schema'
-import type { DocumentTypeFlags } from '../documentTypeFlags'
+import type { FormValues } from '../document-form.schema'
+import type { DocumentTypeFlags } from '../document-type-flags.rules'
 import type { ScannedProductInfo } from '../hooks/useDocumentItems'
 
 interface DocumentItemsTableProps {

@@ -14,9 +14,12 @@ import type { ComboboxOption } from '@/components/shared'
 import { formatCOP, docNumber, formatDateOnly } from '@/lib/format'
 import { getFirstErrorMessage } from '@/lib/form-errors'
 import { cn } from '@/lib/utils'
-import { useSupplierPaymentForm } from '../hooks/useSupplierPaymentForm'
-import { formatSupplierCreditDate, getExcessCreditLabel } from '../supplier-payment-form.utils'
-import { CREDITS_OVERFLOW_MESSAGE, SUPPLIER_PAYMENT_METHODS } from '../supplier-payment-form.schema'
+import { useSupplierPaymentForm } from '../form/useSupplierPaymentForm'
+import { formatSupplierCreditDate, getExcessCreditLabel } from '../form/supplier-payment-form.rules'
+import {
+  CREDITS_OVERFLOW_MESSAGE,
+  SUPPLIER_PAYMENT_METHODS,
+} from '../form/supplier-payment-form.schema'
 import { TREASURY_PAYMENT_METHOD_LABELS } from '@/lib/treasury'
 
 // ─── confirm dialog ───────────────────────────────────────────────────────────

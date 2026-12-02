@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { prefillsSalePrice } from './sale-price'
+import { prefillsSalePrice } from './sale-price.rules'
 
 describe('prefillsSalePrice', () => {
   it('al pistolear en REM y DVV se carga el precio de venta', () => {

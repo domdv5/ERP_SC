@@ -12,7 +12,7 @@ import {
   getPendingQuantity,
   hasPendingItems,
   parseMissingStockError,
-} from './pending-items'
+} from './pending-items.rules'
 
 const apiError = (data: unknown) => ({ response: { data } })
 

@@ -3,7 +3,7 @@ import {
   calculateAllocationCash,
   calculateCreditPending,
   sumAmounts,
-} from './customer-payment-totals'
+} from './customer-payment-totals.rules'
 
 describe('calculateAllocationCash', () => {
   it('resta saldo a favor y descuento de lo abonado', () => {

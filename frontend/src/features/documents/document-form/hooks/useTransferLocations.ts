@@ -7,7 +7,7 @@ import {
   type WarehouseListItem,
   type WarehouseDetail,
 } from '@/features/warehouses'
-import type { FormValues } from '../../document-form.schema'
+import type { FormValues } from '../document-form.schema'
 
 export function useTransferLocations(
   docType: FormValues['type'],

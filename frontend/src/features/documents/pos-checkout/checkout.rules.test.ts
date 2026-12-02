@@ -14,7 +14,7 @@ import {
   parseCreditLimitError,
   toNumericCredits,
   type PaymentLine,
-} from './checkout.utils'
+} from './checkout.rules'
 
 const apiError = (data: unknown) => ({ response: { data } })
 

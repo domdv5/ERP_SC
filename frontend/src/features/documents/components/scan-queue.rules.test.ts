@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createScanQueue, findRowIndexByCode } from './scan-queue'
+import { createScanQueue, findRowIndexByCode } from './scan-queue.rules'
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 

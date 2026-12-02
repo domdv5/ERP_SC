@@ -9,7 +9,7 @@ import {
   isCreditFullSale,
   isCreditOverLimit,
   type PaymentLine,
-} from '../checkout.utils'
+} from '../checkout.rules'
 import type { PaymentMethod } from '../../types'
 
 interface PaymentLinesFieldProps {

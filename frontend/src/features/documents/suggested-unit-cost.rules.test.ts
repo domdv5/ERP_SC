@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { suggestedUnitCost } from './suggested-unit-cost'
+import { suggestedUnitCost } from './suggested-unit-cost.rules'
 
 const product = { avgCost: '14558.285', lastCost: '15000' }
 

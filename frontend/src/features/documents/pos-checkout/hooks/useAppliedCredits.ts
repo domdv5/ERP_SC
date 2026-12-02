@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { getAvailableCustomerCredits } from '../../api'
 import { canUseCredit, suggestCreditAmounts } from '@/lib/credit-application'
-import { toNumericCredits, type SelectedCredit } from '../checkout.utils'
+import { toNumericCredits, type SelectedCredit } from '../checkout.rules'
 
 export const CREDITS_OVER_TOTAL_MESSAGE =
   'El saldo a favor es mayor que lo pendiente: aumenta el abono o desmárcalo'

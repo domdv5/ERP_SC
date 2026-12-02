@@ -14,7 +14,7 @@ vi.mock('@/hooks/useLocations', () => ({
   useDepartments: () => ({ data: [], isLoading: false }),
   useCities: () => ({ data: [], isLoading: false }),
 }))
-vi.mock('../third-party-permissions', () => ({
+vi.mock('../third-party-permissions.rules', () => ({
   canAssignThirdPartyRole: () => true,
 }))
 

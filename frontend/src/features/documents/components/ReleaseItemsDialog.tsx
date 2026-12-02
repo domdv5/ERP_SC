@@ -11,7 +11,7 @@ import { getFirstErrorMessage } from '@/lib/form-errors'
 import { invalidateAfterDocumentChange } from '@/lib/invalidation'
 import type { DocumentDetail, ReleaseItemsPayload } from '../types'
 import { getApiErrorMessage } from '@/lib/api-error'
-import { getPendingQuantity } from '../pending-items'
+import { getPendingQuantity } from '../pending-items.rules'
 
 // ─── schema ──────────────────────────────────────────────────────────────────
 

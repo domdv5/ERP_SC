@@ -7,10 +7,10 @@ import type {
   UseFormReturn,
 } from 'react-hook-form'
 import { toast } from 'sonner'
-import type { FormValues } from '../../document-form.schema'
+import type { FormValues } from '../../document-form/document-form.schema'
 import { BarcodeScanInput } from '../../components/BarcodeScanInput'
 import { POSCartLine } from '../../components/POSCartLine'
-import { findRowIndexToPick } from '../../components/row-grouping'
+import { findRowIndexToPick } from '../../components/row-grouping.rules'
 import type { DocumentType } from '../../types'
 import type { ProductListItem } from '@/features/products'
 

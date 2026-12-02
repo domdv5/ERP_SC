@@ -1,6 +1,6 @@
 import type { UseFormRegister } from 'react-hook-form'
 import { CREDIT_USABLE_IN_OPTIONS, DVV_REFUND_METHOD_OPTIONS } from '../../document.constants'
-import type { FormValues } from '../../document-form.schema'
+import type { FormValues } from '../document-form.schema'
 
 interface DocumentExtraFieldsProps {
   register: UseFormRegister<FormValues>

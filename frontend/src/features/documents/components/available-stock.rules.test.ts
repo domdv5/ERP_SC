@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getAvailableStockHint, takesStockOut } from './available-stock'
+import { getAvailableStockHint, takesStockOut } from './available-stock.rules'
 
 describe('getAvailableStockHint', () => {
   it('alcanza: disponible en verde', () => {

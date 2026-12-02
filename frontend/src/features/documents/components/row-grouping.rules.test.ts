@@ -4,7 +4,7 @@ import {
   findRowIndexToPick,
   separatesRows,
   sumQuantityByProduct,
-} from './row-grouping'
+} from './row-grouping.rules'
 
 const rows = [{ productId: 'A' }, { productId: 'B' }, { productId: '' }]
 

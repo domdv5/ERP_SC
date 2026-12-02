@@ -15,14 +15,14 @@ import { Combobox, HintText, ThousandsInput } from '@/components/shared'
 import type { ComboboxOption } from '@/components/shared'
 import { getProducts } from '@/features/products'
 import { formatCOP, formatDateTimeBogota } from '@/lib/format'
-import { suggestedUnitCost } from '../suggested-unit-cost'
-import { computeOfficialLineTax } from '../tax'
+import { suggestedUnitCost } from '../suggested-unit-cost.rules'
+import { computeOfficialLineTax } from '../tax.rules'
 import type { ProductListItem, StockByWarehouse } from '@/features/products'
 import type { DocumentType } from '../types'
-import type { FormValues } from '../document-form.schema'
+import type { FormValues } from '../document-form/document-form.schema'
 import { AvailableStockHint } from './AvailableStockHint'
-import { takesStockOut } from './available-stock'
-import { findRowIndexToPick, sumQuantityByProduct } from './row-grouping'
+import { takesStockOut } from './available-stock.rules'
+import { findRowIndexToPick, sumQuantityByProduct } from './row-grouping.rules'
 
 interface ProductRowProps {
   index: number
@@ -181,7 +181,7 @@ export function ProductRow({
               const existingIndex = findRowIndexToPick(currentItems, docType, id, index)
 
               if (existingIndex >= 0) {
-                // Se suma en la fila que corresponde según el tipo (ver row-grouping.ts) en vez de duplicar.
+                // Se suma en la fila que corresponde según el tipo (ver row-grouping.rules.ts) en vez de duplicar.
                 const currentRowQty = Number(currentItems[index].quantity) || 0
                 const existingQty = Number(currentItems[existingIndex].quantity) || 0
                 setValue(`items.${existingIndex}.quantity`, existingQty + currentRowQty)

@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth.store'
 import { operationFormTypes } from '../../document.constants'
-import type { FormValues } from '../../document-form.schema'
+import type { FormValues } from '../document-form.schema'
 
 export function useDocumentFormType(isEditing: boolean) {
   const navigate = useNavigate()

@@ -1,5 +1,5 @@
-import { splitOfficialPrice } from '../../tax'
-import type { FormValues } from '../../document-form.schema'
+import { splitOfficialPrice } from '../../tax.rules'
+import type { FormValues } from '../../document-form/document-form.schema'
 
 export function useSaleTotals(
   cartItems: FormValues['items'],

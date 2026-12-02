@@ -15,7 +15,7 @@ import {
 import type { CustomerBranchInput } from '../types'
 import { usePermission } from '@/hooks/usePermission'
 import { useAuthStore } from '@/stores/auth.store'
-import { canEditThirdParty } from '../third-party-permissions'
+import { canEditThirdParty } from '../third-party-permissions.rules'
 import { invalidateThirdParties } from '@/lib/invalidation'
 import { ThirdPartyForm } from '../components/ThirdPartyForm'
 import { DeleteConfirmDialog } from '../components/DeleteConfirmDialog'

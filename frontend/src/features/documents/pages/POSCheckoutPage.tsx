@@ -6,14 +6,14 @@ import { CalendarDays, User, UserCog } from 'lucide-react'
 import { Combobox, SegmentedToggle, CreditsPanel, CustomerBranchSelect } from '@/components/shared'
 import { cn } from '@/lib/utils'
 import { docNumber, todayInBogota } from '@/lib/format'
-import type { FormValues } from '../document-form.schema'
+import type { FormValues } from '../document-form/document-form.schema'
 import {
   canOfferCredit,
   getCreditAmount,
   hasCreditLine as hasCreditLineIn,
   isCreditFullSale,
   isCreditOverLimit,
-} from '../pos-checkout/checkout.utils'
+} from '../pos-checkout/checkout.rules'
 import { MissingStockDialog } from '../components/MissingStockDialog'
 import {
   CreditLimitPanel,
@@ -24,7 +24,7 @@ import { PendingConversionNotice } from '../pos-checkout/components/PendingConve
 import { SaleCart } from '../pos-checkout/components/SaleCart'
 import { SaleHeader } from '../pos-checkout/components/SaleHeader'
 import { SaleSummary } from '../pos-checkout/components/SaleSummary'
-import { findMissingItems } from '../pos-checkout/findMissingItems'
+import { findMissingItems } from '../pos-checkout/find-missing-items.rules'
 import {
   useAppliedCredits,
   CREDITS_OVER_TOTAL_MESSAGE,

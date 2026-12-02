@@ -4,7 +4,7 @@ import {
   computeOfficialTotals,
   removeOfficialTax,
   splitOfficialPrice,
-} from './tax'
+} from './tax.rules'
 
 describe('computeOfficialLineTax', () => {
   it('devuelve 0 con subtotal 0', () => {

@@ -6,7 +6,7 @@ import type { UseFormReset } from 'react-hook-form'
 import { getDocument } from '../../api'
 import { todayInBogota } from '@/lib/format'
 import type { DocumentSourceRef } from '../../types'
-import type { FormValues } from '../../document-form.schema'
+import type { FormValues } from '../document-form.schema'
 import type { DocumentParties } from './useDocumentParties'
 import type { ScannedProductInfo } from './useDocumentItems'
 

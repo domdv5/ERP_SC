@@ -1,6 +1,6 @@
 import { DOC_TYPE_ACCENT } from '../document.constants'
-import type { FormValues } from '../document-form.schema'
-import { FIXED_TYPE_LABEL } from './documentTypeLabels'
+import type { FormValues } from './document-form.schema'
+import { FIXED_TYPE_LABEL } from './document-type-labels.constants'
 
 export function getDocumentTypeFlags(docType: FormValues['type']) {
   // Ícono y color de acento del encabezado; se recalculan en vivo al cambiar el tipo de operación.

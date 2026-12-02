@@ -5,9 +5,9 @@ import { toast } from 'sonner'
 import { createDocument, updateDocument, confirmDocument } from '../../api'
 import { docNumber, todayInBogota } from '@/lib/format'
 import { invalidateAfterDocumentChange } from '@/lib/invalidation'
-import type { FormValues } from '../../document-form.schema'
-import { parseMissingStockError } from '../../pending-items'
-import type { PaymentLine, SelectedCredit } from '../checkout.utils'
+import type { FormValues } from '../../document-form/document-form.schema'
+import { parseMissingStockError } from '../../pending-items.rules'
+import type { PaymentLine, SelectedCredit } from '../checkout.rules'
 import type {
   DocumentDetail,
   DocumentType,

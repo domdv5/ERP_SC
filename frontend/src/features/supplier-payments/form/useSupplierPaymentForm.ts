@@ -9,12 +9,12 @@ import { getSupplierPaymentOpenItems, createSupplierPayment } from '../api'
 import {
   supplierPaymentFormSchema,
   type SupplierPaymentFormValues,
-} from '../supplier-payment-form.schema'
+} from './supplier-payment-form.schema'
 import {
   calculateAmountToPay,
   calculateCreditPending,
   limitPayableAmount,
-} from '../supplier-payment-form.utils'
+} from './supplier-payment-form.rules'
 import type { CreateSupplierPaymentPayload } from '../types'
 import { canUseCredit, findCreditOverflowIndex } from '@/lib/credit-application'
 import { todayInBogota } from '@/lib/format'

@@ -13,7 +13,7 @@ import { SUPPLIER_PAYMENT_VOID_REASON_LABELS } from '../types'
 import { TREASURY_PAYMENT_METHOD_LABELS } from '@/lib/treasury'
 import type { SupplierPaymentVoidReason } from '../types'
 import { VoidSupplierPaymentDialog } from '../components/VoidSupplierPaymentDialog'
-import { getExcessCreditLabel } from '../supplier-payment-form.utils'
+import { getExcessCreditLabel } from '../form/supplier-payment-form.rules'
 
 const VOID_INVALIDATE_KEYS = [
   'supplier-payments',

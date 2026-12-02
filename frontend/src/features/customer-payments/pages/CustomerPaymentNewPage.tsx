@@ -18,13 +18,13 @@ import type { ComboboxOption } from '@/components/shared'
 import { formatCOP, docNumber, formatDateOnly } from '@/lib/format'
 import { getFirstErrorMessage } from '@/lib/form-errors'
 import { cn } from '@/lib/utils'
-import { useCustomerPaymentForm, NO_BRANCH } from '../hooks/useCustomerPaymentForm'
+import { useCustomerPaymentForm, NO_BRANCH } from '../form/useCustomerPaymentForm'
 import {
   CREDITS_OVERFLOW_MESSAGE,
   CUSTOMER_PAYMENT_METHODS,
   CUSTOMER_PAYMENT_DISCOUNT_REASONS,
   CUSTOMER_PAYMENT_DISCOUNT_REASON_LABELS,
-} from '../customer-payment-form.schema'
+} from '../form/customer-payment-form.schema'
 import { TREASURY_PAYMENT_METHOD_LABELS } from '@/lib/treasury'
 import type { CustomerPaymentOpenCredit } from '../types'
 

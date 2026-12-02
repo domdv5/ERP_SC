@@ -3,7 +3,7 @@ import {
   calculateCreditPending,
   formatSupplierCreditDate,
   getExcessCreditLabel,
-} from './supplier-payment-form.utils'
+} from './supplier-payment-form.rules'
 
 describe('calculateCreditPending', () => {
   it('sin otros saldos marcados, lo pendiente son todos los abonos', () => {

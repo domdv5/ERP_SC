@@ -6,8 +6,8 @@ import {
 } from 'react-hook-form'
 import { cn } from '@/lib/utils'
 import type { operationFormTypes } from '../../document.constants'
-import type { FormValues } from '../../document-form.schema'
-import type { DocumentTypeFlags } from '../documentTypeFlags'
+import type { FormValues } from '../document-form.schema'
+import type { DocumentTypeFlags } from '../document-type-flags.rules'
 
 interface DocumentTypeFieldProps {
   control: Control<FormValues>

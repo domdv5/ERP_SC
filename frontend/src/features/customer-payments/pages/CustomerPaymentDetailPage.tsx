@@ -24,8 +24,8 @@ import { TREASURY_PAYMENT_METHOD_LABELS } from '@/lib/treasury'
 import { CUSTOMER_PAYMENT_VOID_REASON_LABELS } from '../types'
 import type { CustomerPaymentVoidReason } from '../types'
 import { VoidCustomerPaymentDialog } from '../components/VoidCustomerPaymentDialog'
-import { CUSTOMER_PAYMENT_DISCOUNT_REASON_LABELS } from '../customer-payment-form.schema'
-import { calculateAllocationCash, sumAmounts } from '../customer-payment-totals'
+import { CUSTOMER_PAYMENT_DISCOUNT_REASON_LABELS } from '../form/customer-payment-form.schema'
+import { calculateAllocationCash, sumAmounts } from '../form/customer-payment-totals.rules'
 
 export default function CustomerPaymentDetailPage() {
   const { id } = useParams<{ id: string }>()

@@ -61,7 +61,7 @@ import {
 import { DOC_TYPE_BADGE, DOC_STATUS_BADGE } from '@/lib/document-badges'
 import { ReleaseItemsDialog } from '../components/ReleaseItemsDialog'
 import { MissingStockDialog } from '../components/MissingStockDialog'
-import { getPendingQuantity, hasPendingItems, parseMissingStockError } from '../pending-items'
+import { getPendingQuantity, hasPendingItems, parseMissingStockError } from '../pending-items.rules'
 import { getApiErrorMessage } from '@/lib/api-error'
 
 // ─── label maps ──────────────────────────────────────────────────────────────

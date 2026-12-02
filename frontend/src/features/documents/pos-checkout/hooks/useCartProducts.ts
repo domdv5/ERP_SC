@@ -1,8 +1,8 @@
 import { useMemo } from 'react'
 import { useQueries } from '@tanstack/react-query'
 import { getProductByCode } from '@/features/products'
-import { findPriceFloorViolations } from '../checkout.utils'
-import type { FormValues } from '../../document-form.schema'
+import { findPriceFloorViolations } from '../checkout.rules'
+import type { FormValues } from '../../document-form/document-form.schema'
 
 // El escaneo no trae precio mínimo ni producto completo; se pide el detalle de cada código del carrito aparte.
 export function useCartProducts(cartItems: FormValues['items']) {
