@@ -100,11 +100,8 @@ export async function assertSufficientStock(
       item.productId,
       warehouseId,
       quantity,
-      ({ available, reserved, requestedQty }) => {
-        const reservedNote =
-          reserved > 0 ? ` (${reserved} ya reservadas por preventas)` : '';
-        return `No hay stock suficiente de ${item.product.code} para esta operación: quedan ${available} unidades disponibles${reservedNote}, pero se necesitan ${requestedQty}.`;
-      },
+      ({ available, requestedQty }) =>
+        `Stock insuficiente de ${item.product.code}: hay ${available} disponibles y ${requestedQty} solicitadas.`,
     );
     return;
   }
