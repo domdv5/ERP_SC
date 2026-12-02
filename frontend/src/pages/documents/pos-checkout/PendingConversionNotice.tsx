@@ -36,7 +36,7 @@ export function PendingConversionNotice({
           {cartItemCount > 0 &&
             ` Esto reemplazará los ${cartItemCount} producto(s) ya agregados al carrito.`}
         </p>
-        <div className="flex items-center gap-3 mt-3">
+        <div className="flex flex-wrap items-center gap-3 mt-3">
           <button
             type="button"
             onClick={onConvert}

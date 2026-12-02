@@ -317,7 +317,7 @@ export function ProductForm({
                   </span>
                 )}
               </p>
-              <div className="grid grid-cols-4 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <CatalogComboboxField
                   control={control}
                   name="brandId"
@@ -358,7 +358,7 @@ export function ProductForm({
               <p className="text-xs font-semibold text-content-faint uppercase tracking-wider mb-3">
                 Precios
               </p>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Field label="Precio de venta">
                   <Controller
                     control={control}

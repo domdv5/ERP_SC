@@ -244,7 +244,7 @@ export default function ThirdPartiesPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl text-content">Terceros</h1>
           <p className="text-content-muted text-sm mt-0.5 font-accent">
@@ -284,7 +284,7 @@ export default function ThirdPartiesPage() {
             total={total}
             onRefresh={refetch}
           />
-          <div className="px-5 pb-4 flex gap-3">
+          <div className="px-5 pb-4 flex flex-wrap gap-3">
             <select
               value={roleFilter}
               onChange={(e) =>
@@ -292,7 +292,7 @@ export default function ThirdPartiesPage() {
                   e.target.value as 'all' | 'customer' | 'supplier' | 'seller' | 'receiver',
                 )
               }
-              className="input-hard text-sm px-3 py-1.5"
+              className="input-hard text-sm px-3 py-1.5 max-w-full"
             >
               <option value="all">Todos los roles</option>
               <option value="customer">Clientes</option>

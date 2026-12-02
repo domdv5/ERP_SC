@@ -340,7 +340,7 @@ export function ProductRow({
           <button
             type="button"
             onClick={onRemove}
-            className="p-1.5 rounded-lg text-content-faint hover:text-red-500 hover:bg-red-500/10 transition-colors opacity-0 group-hover:opacity-100"
+            className="p-1.5 rounded-lg text-content-faint hover:text-red-500 hover:bg-red-500/10 transition-colors lg:opacity-0 lg:group-hover:opacity-100"
           >
             <Trash2 className="w-4 h-4" />
           </button>

@@ -17,7 +17,7 @@ Tres etapas, un PR por etapa. Tablas: scroll horizontal (sin tarjetas).
 ## Tasks
 
 - T1 (S1, S4, S6): Etapa 1 — layout shell + componentes compartidos + regla. Route: react-code-crafter. Branch: feat/responsive-shell. Commit: (este)
-- T2 (S7): Etapa 2 — pantallas de operación. Route: react-code-crafter. Commit: —
+- T2 (S7): Etapa 2 — pantallas de operación. Route: react-code-crafter. Commit: (siguiente en feat/responsive-shell)
 - T3 (S8): Etapa 3 — resto de pantallas. Route: react-code-crafter. Commit: —
 
 ## Log
@@ -26,3 +26,4 @@ Tres etapas, un PR por etapa. Tablas: scroll horizontal (sin tarjetas).
 - L2: Auditoría (2026-12-02): sidebar w-64 fijo sin drawer (Sidebar.tsx:188, AppLayout.tsx:19), main p-6; StatsGrid grid-cols-3 fijo (11 listados); TableToolbar/TablePagination sin wrap; 37/37 tablas con overflow-x-auto; formularios de terceros/productos con grid-cols-2/3/4 sin breakpoint; sin regla responsive en frontend/CLAUDE.md.
 - L3: Dueño eligió "Dale, Etapa 1" y "Scroll horizontal (Recomendado)".
 - L4: Etapa 1 verificada con Playwright (375/768/1280): sin desborde horizontal en /documents, /products, /documents/new; drawer abre con ☰. Pendiente detectado: la fila de filtros de los listados (selects, armada en cada página) se corta a 375px → Etapas 2/3.
+- L5: Etapa 2 verificada con Playwright (375/768/1280) en /documents, /documents/new, /documents/pos/new, /stock-lookup, /customer-payments, /third-parties: sin elementos fuera del borde (chequeo excluyendo scroll horizontal, sin contar <main>). Para Etapa 3: botones de quitar opacity-0 group-hover en tablas de CxC/CxP/recibos/egresos, CustomerPaymentNewPage/SupplierPaymentNewPage/OfficialLedgerProductPage sin wrap, RegisterExcessPanel.tsx:248 grid-cols-2 fijo. Candidato a componente: FilterRow (fila de filtros repetida en ~10 listados).

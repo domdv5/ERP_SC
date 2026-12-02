@@ -29,7 +29,7 @@ export function CreditLimitPanel({
       {isLoading ? (
         <p className="text-sm text-content-muted mt-2 font-accent">Consultando cupo...</p>
       ) : creditData ? (
-        <div className="grid grid-cols-3 gap-3 mt-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-3">
           <div>
             <p className="text-[11px] text-content-faint font-accent uppercase tracking-wide">
               Límite

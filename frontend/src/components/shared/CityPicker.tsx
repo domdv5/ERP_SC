@@ -66,7 +66,7 @@ export function CityPicker({ value, onChange, showLabels = false, className }: C
 
   if (!showLabels) {
     return (
-      <div className={cn('grid grid-cols-2 gap-2', className)}>
+      <div className={cn('grid grid-cols-1 sm:grid-cols-2 gap-2', className)}>
         {departmentSelect}
         {citySelect}
       </div>
@@ -74,7 +74,7 @@ export function CityPicker({ value, onChange, showLabels = false, className }: C
   }
 
   return (
-    <div className={cn('grid grid-cols-2 gap-4', className)}>
+    <div className={cn('grid grid-cols-1 sm:grid-cols-2 gap-4', className)}>
       <div>
         <label className="block text-sm font-medium text-content-secondary mb-1">
           Departamento

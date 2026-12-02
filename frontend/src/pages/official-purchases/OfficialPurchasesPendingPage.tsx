@@ -132,7 +132,7 @@ export default function OfficialPurchasesPendingPage() {
             onRefresh={refetch}
           />
           <div className="px-5 py-4 flex flex-wrap items-center gap-3">
-            <div className="w-64">
+            <div className="w-full sm:w-64">
               <Combobox
                 value={supplierId}
                 onChange={(id, option) => {

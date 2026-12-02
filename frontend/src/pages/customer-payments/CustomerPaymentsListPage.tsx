@@ -121,7 +121,7 @@ export default function CustomerPaymentsListPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl text-content">Recibos de caja</h1>
           <p className="text-content-muted text-sm mt-0.5 font-accent">
@@ -152,7 +152,7 @@ export default function CustomerPaymentsListPage() {
             onRefresh={refetch}
           />
           <div className="px-5 pb-4 flex flex-wrap items-center gap-3">
-            <div className="w-56">
+            <div className="w-full sm:w-56">
               <Combobox
                 value={clientId}
                 onChange={(id, option) => {

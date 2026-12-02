@@ -118,7 +118,7 @@ export default function StockLookupPage() {
         <label className="block text-xs font-semibold text-content-faint uppercase tracking-wider mb-1.5">
           Código de producto
         </label>
-        <div className="relative max-w-sm">
+        <div className="relative w-full sm:max-w-sm">
           <ScanLine className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-content-faint pointer-events-none" />
           <input
             ref={inputRef}
@@ -128,7 +128,7 @@ export default function StockLookupPage() {
             placeholder="Escanear o escribir código..."
             autoComplete="off"
             className={cn(
-              'input-hard w-full pl-9 pr-3 py-2 text-sm placeholder:text-content-faint',
+              'input-hard w-full pl-9 pr-3 py-2.5 sm:py-2 text-sm placeholder:text-content-faint',
             )}
           />
         </div>
