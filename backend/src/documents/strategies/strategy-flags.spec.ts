@@ -82,6 +82,7 @@ describe('usesTodayDate', () => {
     PosEffectStrategy,
     PosoEffectStrategy,
     CotEffectStrategy,
+    TransferEffectStrategy,
   ])('%p siempre lleva la fecha de hoy', (Strategy) => {
     expect(new Strategy(prisma).usesTodayDate).toBe(true);
   });
