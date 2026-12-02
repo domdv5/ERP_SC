@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate, useParams, Link } from 'react-router-dom'
-import { BackLink } from '@/components/shared'
+import { BackLink, DetailField } from '@/components/shared'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import {
@@ -170,45 +170,34 @@ export default function CustomerPaymentDetailPage() {
         <div
           className={`mt-6 grid grid-cols-1 sm:grid-cols-2 ${hasDiscount ? 'lg:grid-cols-3' : ''} gap-5 border-t border-ui-divide pt-5`}
         >
-          <div className="flex items-start gap-3">
-            <div className="w-8 h-8 rounded-lg bg-surface-raised flex items-center justify-center shrink-0">
-              <Banknote className="w-4 h-4 text-content-muted" />
-            </div>
-            <div>
-              <p className="text-xs text-content-faint">Dinero recibido</p>
-              <p className="text-sm text-content font-medium">
-                {formatCOP(Number(customerPayment.total))}
-              </p>
-            </div>
-          </div>
+          <DetailField
+            icon={Banknote}
+            label="Dinero recibido"
+            value={formatCOP(Number(customerPayment.total))}
+            money
+          />
 
-          <div className="flex items-start gap-3">
-            <div className="w-8 h-8 rounded-lg bg-surface-raised flex items-center justify-center shrink-0">
-              <HandCoins className="w-4 h-4 text-content-muted" />
-            </div>
-            <div>
-              <p className="text-xs text-content-faint">Saldo a favor</p>
-              <p className="text-sm text-content font-medium">{formatCOP(totalCredits)}</p>
-            </div>
-          </div>
+          <DetailField
+            icon={HandCoins}
+            label="Saldo a favor"
+            value={formatCOP(totalCredits)}
+            money
+          />
 
           {hasDiscount && (
-            <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-lg bg-surface-raised flex items-center justify-center shrink-0">
-                <Percent className="w-4 h-4 text-amber-700 dark:text-amber-400" />
-              </div>
-              <div>
-                <p className="text-xs text-content-faint">Descuento</p>
-                <p className="text-sm text-amber-700 dark:text-amber-400 font-medium">
-                  {formatCOP(Number(customerPayment.discountAmount))}
-                </p>
-                {customerPayment.discountReason && (
-                  <span className="pill-stamp mt-1 inline-block bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-400">
-                    {CUSTOMER_PAYMENT_DISCOUNT_REASON_LABELS[customerPayment.discountReason]}
-                  </span>
-                )}
-              </div>
-            </div>
+            <DetailField
+              icon={Percent}
+              label="Descuento"
+              value={formatCOP(Number(customerPayment.discountAmount))}
+              tone="warning"
+              money
+            >
+              {customerPayment.discountReason && (
+                <span className="pill-stamp mt-1 inline-block bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-400">
+                  {CUSTOMER_PAYMENT_DISCOUNT_REASON_LABELS[customerPayment.discountReason]}
+                </span>
+              )}
+            </DetailField>
           )}
         </div>
       </div>

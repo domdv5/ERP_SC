@@ -1,10 +1,9 @@
 import { useGoBack } from '@/hooks/useGoBack'
-import { BackLink } from '@/components/shared'
+import { BackLink, DetailField } from '@/components/shared'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { Wallet, CreditCard, FileText, PiggyBank } from 'lucide-react'
 import { getSupplierStatement } from '@/services/accounts-payable.service'
-import { cn } from '@/lib/utils'
 import { formatCOP, docNumber } from '@/lib/format'
 import { StatusBadge } from './components/StatusBadge'
 import { PaymentDaysCell } from '../accounts-receivable/components/PaymentDaysCell'
@@ -95,52 +94,24 @@ export default function AccountsPayableSupplierStatementPage() {
 
         {/* Totals grid */}
         <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-5 border-t border-ui-divide pt-5">
-          <div className="flex items-start gap-3">
-            <div className="w-8 h-8 rounded-lg bg-surface-raised flex items-center justify-center shrink-0">
-              <Wallet className="w-4 h-4 text-content-muted" />
-            </div>
-            <div>
-              <p className="text-xs text-content-faint">Total debido</p>
-              <p className="text-sm text-content font-medium">{formatCOP(totalDebt)}</p>
-            </div>
-          </div>
+          <DetailField icon={Wallet} label="Total debido" value={formatCOP(totalDebt)} money />
 
-          <div className="flex items-start gap-3">
-            <div className="w-8 h-8 rounded-lg bg-surface-raised flex items-center justify-center shrink-0">
-              <CreditCard className="w-4 h-4 text-content-muted" />
-            </div>
-            <div>
-              <p className="text-xs text-content-faint">Total pagado</p>
-              <p className="text-sm text-content font-medium">{formatCOP(totalPaid)}</p>
-            </div>
-          </div>
+          <DetailField icon={CreditCard} label="Total pagado" value={formatCOP(totalPaid)} money />
 
-          <div className="flex items-start gap-3">
-            <div className="w-8 h-8 rounded-lg bg-surface-raised flex items-center justify-center shrink-0">
-              <FileText className="w-4 h-4 text-content-muted" />
-            </div>
-            <div>
-              <p className="text-xs text-content-faint">Saldo pendiente</p>
-              <p
-                className={cn(
-                  'text-sm font-medium',
-                  totalBalance > 0 ? 'text-content' : 'text-brand-secondary',
-                )}
-              >
-                {formatCOP(totalBalance)}
-              </p>
-            </div>
-          </div>
+          <DetailField
+            icon={FileText}
+            label="Saldo pendiente"
+            value={formatCOP(totalBalance)}
+            tone={totalBalance > 0 ? 'default' : 'success'}
+            money
+          />
 
-          <div className="flex items-start gap-3">
-            <div className="w-8 h-8 rounded-lg bg-surface-raised flex items-center justify-center shrink-0">
-              <PiggyBank className="w-4 h-4 text-content-muted" />
-            </div>
-            <div>
-              <p className="text-xs text-content-faint">Saldo a favor disponible</p>
-              <p className="text-sm text-content font-medium">{formatCOP(availableCredit)}</p>
-            </div>
-          </div>
+          <DetailField
+            icon={PiggyBank}
+            label="Saldo a favor disponible"
+            value={formatCOP(availableCredit)}
+            money
+          />
         </div>
       </div>
 
