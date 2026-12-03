@@ -179,6 +179,42 @@ describe('DocumentsService.void: stock por tipo', () => {
       expect(tx.supplierCredit.deleteMany).not.toHaveBeenCalled();
     });
 
+    it('DVC sin nota crédito (total $0): anula, devuelve el stock y no toca créditos', async () => {
+      loadDocument(DocumentType.DVC, {
+        inventoryMovements: [makeMovement({ quantity: -4 })],
+        supplierCredits: [],
+      });
+
+      await service.void('doc-1', fullUser);
+
+      expect(applyStockChange).toHaveBeenCalledWith(tx, {
+        productId: 'p1',
+        warehouseId: 'w1',
+        delta: 4,
+      });
+      expect(tx.supplierCredit.findUnique).not.toHaveBeenCalled();
+      expect(tx.supplierCredit.deleteMany).not.toHaveBeenCalled();
+      expect(tx.document.updateMany).toHaveBeenCalledTimes(1);
+    });
+
+    it('DVV sin saldo a favor (total $0): anula, quita el stock y no toca créditos', async () => {
+      loadDocument(DocumentType.DVV, {
+        inventoryMovements: [makeMovement({ quantity: 2 })],
+        customerCredits: [],
+      });
+
+      await service.void('doc-1', fullUser);
+
+      expect(applyStockChange).toHaveBeenCalledWith(tx, {
+        productId: 'p1',
+        warehouseId: 'w1',
+        delta: -2,
+      });
+      expect(tx.customerCredit.deleteMany).not.toHaveBeenCalled();
+      expect(tx.customerCreditApplication.deleteMany).not.toHaveBeenCalled();
+      expect(tx.document.updateMany).toHaveBeenCalledTimes(1);
+    });
+
     it('DVV en bodega tienda valida reservas antes de quitar el stock', async () => {
       loadDocument(DocumentType.DVV, {
         inventoryMovements: [makeMovement({ quantity: 2 })],

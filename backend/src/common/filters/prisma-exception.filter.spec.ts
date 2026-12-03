@@ -37,8 +37,59 @@ describe('PrismaExceptionFilter', () => {
     });
   });
 
-  it('violación de CHECK en query cruda (P2010 + 23514) responde 400 genérico', () => {
+  it('violación de CHECK en query cruda (P2010 + driverAdapterError 23514) responde 400 genérico', () => {
+    filter.catch(
+      buildError('P2010', {
+        driverAdapterError: { cause: { code: '23514' } },
+      }),
+      host,
+    );
+    expect(status).toHaveBeenCalledWith(400);
+    expect(json).toHaveBeenCalledWith({
+      statusCode: 400,
+      message: 'La operación dejaría datos inválidos',
+    });
+  });
+
+  it('P2010 con meta.code 23514 (forma que Prisma 7 no produce) ya no cuenta como CHECK', () => {
     filter.catch(buildError('P2010', { code: '23514' }), host);
+    expect(status).toHaveBeenCalledWith(500);
+  });
+
+  it('violación de CHECK se registra como error con el nombre del CHECK', () => {
+    const error = jest.spyOn(Logger.prototype, 'error').mockImplementation();
+    const warn = jest.spyOn(Logger.prototype, 'warn').mockImplementation();
+    filter.catch(
+      buildError('P2039', {
+        driverAdapterError: {
+          cause: {
+            code: '23514',
+            message:
+              'new row for relation "inventory" violates check constraint "inventory_quantity_non_negative_chk"',
+          },
+        },
+      }),
+      host,
+    );
+    expect(error).toHaveBeenCalledWith(
+      expect.stringContaining('inventory_quantity_non_negative_chk'),
+    );
+    expect(warn).not.toHaveBeenCalled();
+    expect(json).toHaveBeenCalledWith({
+      statusCode: 400,
+      message: 'La operación dejaría datos inválidos',
+    });
+  });
+
+  it('violación de CHECK sin nombre disponible igual se registra como error', () => {
+    const error = jest.spyOn(Logger.prototype, 'error').mockImplementation();
+    filter.catch(
+      buildError('P2039', {
+        driverAdapterError: { cause: { code: '23514' } },
+      }),
+      host,
+    );
+    expect(error).toHaveBeenCalledTimes(1);
     expect(status).toHaveBeenCalledWith(400);
   });
 

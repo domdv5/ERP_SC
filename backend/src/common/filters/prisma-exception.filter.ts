@@ -8,17 +8,20 @@ import {
 import { Prisma } from '@prisma/client';
 import { Response } from 'express';
 
-// Postgres 23514 llega como P2039 (adapter) o P2010 (query cruda); ambos traen el SQLSTATE en meta.
+type CheckViolationMeta = {
+  driverAdapterError?: { cause?: { code?: string; message?: string } };
+};
+
+// Postgres 23514 llega como P2039 (adapter) o P2010 (query cruda); en ambos el SQLSTATE va en driverAdapterError.cause.code.
 function isCheckViolation(exception: Prisma.PrismaClientKnownRequestError) {
-  const meta = exception.meta as
-    | {
-        code?: string;
-        driverAdapterError?: { cause?: { code?: string } };
-      }
-    | undefined;
-  return (
-    meta?.driverAdapterError?.cause?.code === '23514' || meta?.code === '23514'
-  );
+  const meta = exception.meta as CheckViolationMeta | undefined;
+  return meta?.driverAdapterError?.cause?.code === '23514';
+}
+
+function findCheckName(exception: Prisma.PrismaClientKnownRequestError) {
+  const meta = exception.meta as CheckViolationMeta | undefined;
+  const text = `${meta?.driverAdapterError?.cause?.message ?? ''} ${exception.message}`;
+  return /check constraint "([^"]+)"/.exec(text)?.[1];
 }
 
 @Catch(Prisma.PrismaClientKnownRequestError, Prisma.PrismaClientValidationError)
@@ -62,7 +65,12 @@ export class PrismaExceptionFilter implements ExceptionFilter {
           });
         default:
           if (isCheckViolation(exception)) {
-            this.logger.warn(exception.message);
+            const checkName = findCheckName(exception);
+            this.logger.error(
+              checkName
+                ? `Violación de CHECK "${checkName}": ${exception.message}`
+                : `Violación de CHECK: ${exception.message}`,
+            );
             return response.status(HttpStatus.BAD_REQUEST).json({
               statusCode: 400,
               message: 'La operación dejaría datos inválidos',
