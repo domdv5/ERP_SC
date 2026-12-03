@@ -181,7 +181,11 @@ export async function calculateAvgCostAfterVoid(
   if (denominator === 0) return 0;
   if (denominator < 0) return currentAvgCost;
 
-  return (globalStock * currentAvgCost - quantity * unitCost) / denominator;
+  const avgCost =
+    (globalStock * currentAvgCost - quantity * unitCost) / denominator;
+
+  // Un negativo es un artefacto de redondeo: el costo nunca baja de 0.
+  return Math.max(avgCost, 0);
 }
 
 /** Nuevo "último costo" tras anular una compra (`undefined` si no hay que tocarlo); busca la compra viva anterior más reciente, o 0. */

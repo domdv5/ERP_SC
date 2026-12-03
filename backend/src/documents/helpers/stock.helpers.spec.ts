@@ -137,4 +137,34 @@ describe('calculateAvgCostAfterVoid', () => {
 
     expect(result).toBe(120);
   });
+
+  it('si el cálculo da un negativo por redondeo devuelve 0', async () => {
+    const { tx } = fakeTx(15);
+
+    // (15 * 100 - 5 * 300.00002) / 10 = -0.0001
+    const result = await calculateAvgCostAfterVoid(
+      tx,
+      'prod-1',
+      100,
+      5,
+      300.01,
+    );
+
+    expect(result).toBe(0);
+  });
+
+  it('un negativo menor a la mitad del último decimal también devuelve 0', async () => {
+    const { tx } = fakeTx(3);
+
+    // 2 unidades a $0 + compra de 1 a $1000 (promedio 333.3333); al anular: (3 * 333.3333 - 1000) / 2 = -0.00005
+    const result = await calculateAvgCostAfterVoid(
+      tx,
+      'prod-1',
+      333.3333,
+      1,
+      1000,
+    );
+
+    expect(result).toBe(0);
+  });
 });

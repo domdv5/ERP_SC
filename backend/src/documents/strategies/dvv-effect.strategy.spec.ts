@@ -106,6 +106,30 @@ describe('DvvEffectStrategy: destino del saldo a favor', () => {
     expect(tx.customerCredit.create).not.toHaveBeenCalled();
   });
 
+  it('total que redondea a $0 confirma sin crear saldo', async () => {
+    await confirm(
+      buildDocument({
+        total: new Prisma.Decimal(0.4),
+        creditUsableIn: 'facturacion',
+      }),
+    );
+    expect(tx.customerCredit.create).not.toHaveBeenCalled();
+  });
+
+  it('total mayor a $0 sí crea el saldo', async () => {
+    await confirm(
+      buildDocument({
+        total: new Prisma.Decimal(0.6),
+        creditUsableIn: 'facturacion',
+      }),
+    );
+    expect(tx.customerCredit.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ amount: 1, balance: 1 }) as unknown,
+      }),
+    );
+  });
+
   it('validateCreate rechaza saldo_a_favor sin destino', async () => {
     await expect(
       strategy.validateCreate({

@@ -8,14 +8,26 @@ import {
 import { Prisma } from '@prisma/client';
 import { Response } from 'express';
 
+// Postgres 23514 llega como P2039 (adapter) o P2010 (query cruda); ambos traen el SQLSTATE en meta.
+function isCheckViolation(exception: Prisma.PrismaClientKnownRequestError) {
+  const meta = exception.meta as
+    | {
+        code?: string;
+        driverAdapterError?: { cause?: { code?: string } };
+      }
+    | undefined;
+  return (
+    meta?.driverAdapterError?.cause?.code === '23514' || meta?.code === '23514'
+  );
+}
+
 @Catch(Prisma.PrismaClientKnownRequestError, Prisma.PrismaClientValidationError)
 export class PrismaExceptionFilter implements ExceptionFilter {
   private readonly logger = new Logger(PrismaExceptionFilter.name);
 
   catch(
     exception:
-      | Prisma.PrismaClientKnownRequestError
-      | Prisma.PrismaClientValidationError,
+      Prisma.PrismaClientKnownRequestError | Prisma.PrismaClientValidationError,
     host: ArgumentsHost,
   ) {
     const ctx = host.switchToHttp();
@@ -49,6 +61,13 @@ export class PrismaExceptionFilter implements ExceptionFilter {
             message: 'Formato de datos inválido',
           });
         default:
+          if (isCheckViolation(exception)) {
+            this.logger.warn(exception.message);
+            return response.status(HttpStatus.BAD_REQUEST).json({
+              statusCode: 400,
+              message: 'La operación dejaría datos inválidos',
+            });
+          }
           this.logger.error(exception);
           return response.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
             statusCode: 500,

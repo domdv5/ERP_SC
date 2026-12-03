@@ -70,6 +70,8 @@ export class DvcEffectStrategy extends BaseEffectStrategy {
 
     // Nota crédito de proveedor, aplicable a mano contra cualquier CxP pendiente; redondeada a pesos enteros (hasta ~1 peso de diferencia con el total).
     const amount = Math.round(Number(document.total));
+    // Un saldo de $0 no se crea: la devolución se confirma igual.
+    if (amount === 0) return;
     await tx.supplierCredit.create({
       data: {
         supplierId: supplier.id,

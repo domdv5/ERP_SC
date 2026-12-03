@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import {
   CreateProductDto,
@@ -325,7 +329,22 @@ export class ProductsService {
     });
   }
 
+  private assertMinPriceNotAboveSalePrice(
+    salePrice: number,
+    minSalePrice: number,
+  ) {
+    if (minSalePrice > salePrice) {
+      throw new BadRequestException(
+        'El precio mínimo no puede ser mayor que el precio de venta',
+      );
+    }
+  }
+
   async create(createProductDto: CreateProductDto) {
+    this.assertMinPriceNotAboveSalePrice(
+      createProductDto.salePrice,
+      createProductDto.minSalePrice,
+    );
     return matchRecordContract(
       await this.prisma.product.create({ data: { ...createProductDto } }),
     );
@@ -341,6 +360,20 @@ export class ProductsService {
   }
 
   async update(id: string, updateProductDto: UpdateProductDto) {
+    const { salePrice, minSalePrice } = updateProductDto;
+    if (salePrice !== undefined || minSalePrice !== undefined) {
+      const stored =
+        salePrice !== undefined && minSalePrice !== undefined
+          ? null
+          : await this.prisma.product.findUnique({
+              where: { id },
+              select: { salePrice: true, minSalePrice: true },
+            });
+      this.assertMinPriceNotAboveSalePrice(
+        salePrice ?? Number(stored?.salePrice),
+        minSalePrice ?? Number(stored?.minSalePrice),
+      );
+    }
     return matchRecordContract(
       await this.prisma.product.update({
         where: { id },

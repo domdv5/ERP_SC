@@ -14,10 +14,16 @@ Una migración que agrega CHECKs donde hoy la base no protege nada (tesorería y
 - S8 — Fuera de alcance (decidido): invariante BinStock = Inventory por trigger (Safety Rule, complejidad y bloqueos; se propone auditoría periódica aparte) y "confirmado/anulado ⇒ quién y cuándo" (31 documentos viejos lo violan).
 - S9 — Verificación: antes de migrar, re-medir que 0 filas violen; `prisma migrate deploy` local OK; `prisma generate`; jest completo; `tsc --noEmit`; en la base, un INSERT/UPDATE malo por regla es rechazado con el nombre del CHECK (dentro de una transacción con ROLLBACK). `backend/CLAUDE.md` con una línea sobre los CHECKs nuevos. Los nombres siguen el patrón existente `<tabla>_<regla>_chk`.
 
+- S10 — Devolución DVC/DVV con total que redondea a $0: "No crear saldo a favor si es $0" — la devolución se confirma normal (mueve stock) y no genera saldo a favor.
+- S11 — Costo promedio al anular compra: "Sí, nunca menor a 0" — si el cálculo da un negativo mínimo por redondeo, se guarda 0.
+- S12 — Producto: "Sí, 400 con mensaje claro" — al crear/editar, `minSalePrice > salePrice` → 400 "El precio mínimo no puede ser mayor que el precio de venta".
+- S13 — PrismaExceptionFilter (Safety Rule, confirmada por el dueño): "Sí, 400 genérico en español" — una violación de CHECK responde 400 "La operación dejaría datos inválidos" en vez de 500.
+
 ## Tasks
 
-- T1 — S1-S7, S9 — prisma-db-architect — migración + verificación — commit: (este commit)
-- T2 — S1-S9 — gentle-ai-verify — verificación independiente (Risk: item 1) — commit: n/a
+- T1 — S1-S7, S9 — prisma-db-architect — migración + verificación — commit: 26203a0
+- T3 — S10-S13 — nestjs-code-crafter — arreglos de código que destaparon los CHECKs — commit: (este commit)
+- T2 — S1-S13 — gentle-ai-verify — verificación independiente (Risk: item 1) — commit: n/a
 
 ## Log
 
@@ -26,3 +32,6 @@ Una migración que agrega CHECKs donde hoy la base no protege nada (tesorería y
 - L3 (dueño): "pero ese del iva amyor a 0 como se comporta en una compra normal donde no lo hay?" → IVA vacío en CM/POS (71/67 documentos NULL), CHECK `IS NULL OR >= 0`.
 - L4 (dueño): "dale".
 - L5 (T1): migración 20261203120000_stock_documents_checks aplicada en local: 25 CHECKs (23 → 48), 0 filas violaban antes, cada CHECK rechazado en transacción con ROLLBACK (md5 de 12 tablas igual antes/después), casos válidos (IVA NULL, bin_stock 0, cupo/descuento NULL) pasan. tsc OK; jest 936/937: la falla es `route-access.spec.ts` por un `TestModule` ajeno (backend/src/test/ creado 12:39:55 + import en app.module.ts, sin commitear, no es de esta tarea; no se incluye). Hallazgos de código que ahora darían 500: DVC/DVV con total < 0.5 crea saldo a favor de 0 (dvc-effect.strategy.ts:72, dvv-effect.strategy.ts:91); `calculateAvgCostAfterVoid` puede redondear a −0.0001; nada valida `minSalePrice <= salePrice` en productos. Pendiente decisión del dueño.
+- L6 (dueño, respuestas): devolución $0 → "No crear saldo a favor si es $0 (Recomendado)"; costo promedio → "Sí, nunca menor a 0 (Recomendado)"; precio mínimo → "Sí, 400 con mensaje claro (Recomendado)"; error 500 → "Sí, 400 genérico en español (Recomendado)" (confirma tocar PrismaExceptionFilter).
+- L7 (T3): writer implementó S10-S13 con pruebas y mutaciones (950 tests). Revisión del parent: el clamp de S11 usaba `Math.round(x*10000)/10000 < 0`, que en JS da `-0` para −0.00005 (`Math.round(-0.5) === -0`) y dejaba pasar justo el caso hallado (Postgres lo guarda como −0.0001 y el CHECK lo rechaza). RED con prueba del caso exacto (2 unidades a $0 + compra 1 a $1000 → anular = −0.00005), fix `Math.max(avgCost, 0)`, GREEN: jest 90/951, tsc OK. TestModule ajeno borrado por pedido del dueño ("borralo").
+- L8 (base real, app): DVV-000029 con precio $0 confirmó sin saldo a favor y movió stock (2 u a costo 0); CM-000076 (1 a $1000) dejó promedio 333.3333 y al anularla volvió a 0.0000 sin error; PATCH /products con mínimo > venta, solo venta por debajo del mínimo guardado o ambos mal → 400 "El precio mínimo no puede ser mayor que el precio de venta"; válido → 200. S13 no alcanzable desde la app (todas las rutas ya validan antes); se probó con el error real de Prisma (P2039 + 23514) en transacción y con pruebas.
