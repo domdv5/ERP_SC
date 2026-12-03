@@ -25,7 +25,7 @@ Una migración que agrega CHECKs donde hoy la base no protege nada (tesorería y
 
 - T1 — S1-S7, S9 — prisma-db-architect — migración + verificación — commit: 26203a0
 - T3 — S10-S13 — nestjs-code-crafter — arreglos de código que destaparon los CHECKs — commit: 4a05292
-- T4 — S14 — nestjs-code-crafter — avisos de Judgment Day — commit: (este commit)
+- T4 — S14 — nestjs-code-crafter — avisos de Judgment Day — commit: 18ce9f5
 - T2 — S1-S13 — gentle-ai-verify — verificación independiente (Risk: item 1) — commit: n/a — S1-S13 pasan, sin bloqueantes
 
 ## Log
