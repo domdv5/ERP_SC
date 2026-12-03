@@ -1,0 +1,101 @@
+import { useEffect } from 'react'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { toast } from 'sonner'
+import { X } from 'lucide-react'
+import { getFirstErrorMessage } from '@/lib/form-errors'
+import { FormField, FormInput } from '@/components/shared'
+import type { Bin, Zone } from '../types'
+import { binFormSchema } from './bin-form.schema'
+import type { BinFormValues } from './bin-form.schema'
+import { mapBinToFormValues } from './bin-form.utils'
+
+interface BinFormProps {
+  open: boolean
+  onClose: () => void
+  onSubmit: (data: BinFormValues) => void
+  isPending: boolean
+  /** Zona a la que pertenece el bulto; solo se usa para dar contexto en el encabezado. */
+  zone?: Zone
+  defaultValues?: Bin
+}
+
+export function BinForm({ open, onClose, onSubmit, isPending, zone, defaultValues }: BinFormProps) {
+  const isEdit = !!defaultValues
+
+  const { register, handleSubmit, reset } = useForm<BinFormValues>({
+    resolver: zodResolver(binFormSchema) as never,
+    defaultValues: {
+      code: 1,
+    },
+  })
+
+  useEffect(() => {
+    if (open) {
+      reset(mapBinToFormValues(defaultValues))
+    }
+  }, [open, defaultValues, reset])
+
+  if (!open) return null
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <div className="absolute inset-0 bg-black/60" onClick={onClose} />
+
+      <div className="relative bg-surface rounded-2xl border-2 border-ui-border-medium shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto flex flex-col">
+        {/* Header */}
+        <div className="flex items-center justify-between px-6 py-4 border-b border-ui-border gradient-dark">
+          <div>
+            <h2 className="text-white font-semibold">{isEdit ? 'Editar bulto' : 'Nuevo bulto'}</h2>
+            <p className="text-white/50 text-xs mt-0.5 font-accent">
+              {zone
+                ? `Zona ${zone.name}`
+                : isEdit
+                  ? 'Modifica la información del bulto'
+                  : 'Completa la información del bulto'}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="text-white/50 hover:text-white transition-colors"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Body + Footer */}
+        <form
+          onSubmit={handleSubmit(onSubmit, (formErrors) =>
+            toast.error(getFirstErrorMessage(formErrors)),
+          )}
+          noValidate
+          className="flex flex-col"
+        >
+          <div className="px-6 py-5 space-y-4">
+            <FormField label="Número de bulto">
+              <FormInput
+                {...register('code')}
+                type="number"
+                min={1}
+                step={1}
+                placeholder="Ej: 1"
+                autoFocus
+              />
+            </FormField>
+          </div>
+
+          {/* Footer */}
+          <div className="px-6 py-4 border-t-2 border-ui-border-medium flex justify-end gap-3 bg-surface-raised">
+            <button type="button" onClick={onClose} className="btn-secondary px-4 py-2 text-sm">
+              Cancelar
+            </button>
+            <button type="submit" disabled={isPending} className="btn-primary px-5 py-2 text-sm">
+              {isPending ? 'Guardando...' : isEdit ? 'Guardar cambios' : 'Crear bulto'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  )
+}

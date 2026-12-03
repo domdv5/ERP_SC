@@ -4,7 +4,7 @@ import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { PermissionGuard } from './PermissionGuard'
 import { useAuthStore } from '@/stores/auth.store'
-import type { User } from '@/types'
+import type { User } from '@/lib/session'
 
 function loginWith(permissions: string[]) {
   useAuthStore.setState({

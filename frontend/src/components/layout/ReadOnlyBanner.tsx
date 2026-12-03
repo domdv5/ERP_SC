@@ -1,5 +1,5 @@
 import { Lock } from 'lucide-react'
-import type { SystemStatusActivatedBy } from '@/types'
+import type { SystemStatusActivatedBy } from '@/lib/system'
 
 interface ReadOnlyBannerProps {
   activatedBy: SystemStatusActivatedBy | null

@@ -102,7 +102,7 @@ Use only these token classes. **Never use hardcoded hex values.**
 - Always type props with explicit interfaces (not `type` for props — prefer `interface`)
 - Avoid `any`; use `unknown` and narrow properly
 - Type API responses with generics: `ApiResponse<T>`
-- Export shared types from `src/types/`
+- Module types live in `src/features/<module>/types.ts` (types declared in `api.ts` go there too); common types (API response shape, session, locations, system) in `src/lib/`
 
 ### Hooks
 - Extract complex logic into custom hooks (`useXxx`)
@@ -136,7 +136,7 @@ const { register, handleSubmit, formState: { errors } } = useForm<FormData>({
 ## Workflow
 
 1. **Analyze the request**: Understand what UI/logic needs to be built
-2. **Identify the file structure**: Determine which files to create/modify (`pages/`, `components/`, `services/`, `types/`, `hooks/`)
+2. **Identify the file structure**: Determine which files to create/modify (new modules go in `src/features/<module>/` following the "Estructura por módulos (features/)" standard in `frontend/CLAUDE.md`: `api.ts` (requests only), `types.ts`, `index.ts`, `<module>.constants.ts`, `<topic>.rules.ts`, `<module>.utils.ts`, `pages/` (route screens only), `components/` (one exported component per file), `hooks/`, and `form/` whenever the module has a form (`<name>-form.schema.ts`, `<name>-form.utils.ts`, `<name>-form.rules.ts`, `use<Name>Form.ts`); shared code in `components/shared/`, `hooks/` (shared hooks only) or `lib/`, only once a second screen uses it)
 3. **Plan the data flow**: API calls → service → query hook → component
 4. **Generate complete code**: Every file, fully implemented — no TODOs, no placeholders
 5. **Verify conventions**: Check design tokens, typography rules, Spanish text, query patterns

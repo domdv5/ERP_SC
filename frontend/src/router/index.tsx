@@ -7,69 +7,69 @@ import { PageLoader } from '@/components/shared/PageLoader'
 import { ErrorPage } from '@/components/shared/ErrorPage'
 import { HomeRedirect } from '@/components/layout/HomeRedirect'
 
-const LoginPage = lazy(() => import('@/pages/auth/LoginPage'))
-const ThirdPartiesPage = lazy(() => import('@/pages/third-parties/ThirdPartiesPage'))
-const ProductsPage = lazy(() => import('@/pages/products/ProductsPage'))
-const WarehousesPage = lazy(() => import('@/pages/warehouses/WarehousesPage'))
-const DocumentsPage = lazy(() => import('@/pages/documents/DocumentsPage'))
-const DocumentFormPage = lazy(() => import('@/pages/documents/DocumentFormPage'))
-const DocumentDetailPage = lazy(() => import('@/pages/documents/DocumentDetailPage'))
-const POSCheckoutPage = lazy(() => import('@/pages/documents/POSCheckoutPage'))
-const UsersPage = lazy(() => import('@/pages/users/UsersPage'))
+const LoginPage = lazy(() => import('@/features/auth/pages/LoginPage'))
+const ThirdPartiesPage = lazy(() => import('@/features/third-parties/pages/ThirdPartiesPage'))
+const ProductsPage = lazy(() => import('@/features/products/pages/ProductsPage'))
+const WarehousesPage = lazy(() => import('@/features/warehouses/pages/WarehousesPage'))
+const DocumentsPage = lazy(() => import('@/features/documents/pages/DocumentsPage'))
+const DocumentFormPage = lazy(() => import('@/features/documents/pages/DocumentFormPage'))
+const DocumentDetailPage = lazy(() => import('@/features/documents/pages/DocumentDetailPage'))
+const POSCheckoutPage = lazy(() => import('@/features/documents/pages/POSCheckoutPage'))
+const UsersPage = lazy(() => import('@/features/users/pages/UsersPage'))
 const AccountsReceivableListPage = lazy(
-  () => import('@/pages/accounts-receivable/AccountsReceivableListPage'),
+  () => import('@/features/accounts-receivable/pages/AccountsReceivableListPage'),
 )
 const AccountsReceivableClientStatementPage = lazy(
-  () => import('@/pages/accounts-receivable/AccountsReceivableClientStatementPage'),
+  () => import('@/features/accounts-receivable/pages/AccountsReceivableClientStatementPage'),
 )
 const AccountsReceivableDetailPage = lazy(
-  () => import('@/pages/accounts-receivable/AccountsReceivableDetailPage'),
+  () => import('@/features/accounts-receivable/pages/AccountsReceivableDetailPage'),
 )
 const AccountsPayableListPage = lazy(
-  () => import('@/pages/accounts-payable/AccountsPayableListPage'),
+  () => import('@/features/accounts-payable/pages/AccountsPayableListPage'),
 )
 const AccountsPayableDetailPage = lazy(
-  () => import('@/pages/accounts-payable/AccountsPayableDetailPage'),
+  () => import('@/features/accounts-payable/pages/AccountsPayableDetailPage'),
 )
 const AccountsPayableSupplierStatementPage = lazy(
-  () => import('@/pages/accounts-payable/AccountsPayableSupplierStatementPage'),
+  () => import('@/features/accounts-payable/pages/AccountsPayableSupplierStatementPage'),
 )
-const CreditsListPage = lazy(() => import('@/pages/credits/CreditsListPage'))
-const CreditsDetailPage = lazy(() => import('@/pages/credits/CreditsDetailPage'))
-const ReportsPage = lazy(() => import('@/pages/reports/ReportsPage'))
-const StockLookupPage = lazy(() => import('@/pages/stock-lookup/StockLookupPage'))
+const CreditsListPage = lazy(() => import('@/features/credits/pages/CreditsListPage'))
+const CreditsDetailPage = lazy(() => import('@/features/credits/pages/CreditsDetailPage'))
+const ReportsPage = lazy(() => import('@/features/reports/pages/ReportsPage'))
+const StockLookupPage = lazy(() => import('@/features/stock-lookup/pages/StockLookupPage'))
 const SupplierPaymentsListPage = lazy(
-  () => import('@/pages/supplier-payments/SupplierPaymentsListPage'),
+  () => import('@/features/supplier-payments/pages/SupplierPaymentsListPage'),
 )
 const SupplierPaymentDetailPage = lazy(
-  () => import('@/pages/supplier-payments/SupplierPaymentDetailPage'),
+  () => import('@/features/supplier-payments/pages/SupplierPaymentDetailPage'),
 )
 const SupplierPaymentNewPage = lazy(
-  () => import('@/pages/supplier-payments/SupplierPaymentNewPage'),
+  () => import('@/features/supplier-payments/pages/SupplierPaymentNewPage'),
 )
 const CustomerPaymentsListPage = lazy(
-  () => import('@/pages/customer-payments/CustomerPaymentsListPage'),
+  () => import('@/features/customer-payments/pages/CustomerPaymentsListPage'),
 )
 const CustomerPaymentDetailPage = lazy(
-  () => import('@/pages/customer-payments/CustomerPaymentDetailPage'),
+  () => import('@/features/customer-payments/pages/CustomerPaymentDetailPage'),
 )
 const CustomerPaymentNewPage = lazy(
-  () => import('@/pages/customer-payments/CustomerPaymentNewPage'),
+  () => import('@/features/customer-payments/pages/CustomerPaymentNewPage'),
 )
-const ExcessesPage = lazy(() => import('@/pages/excesses/ExcessesPage'))
+const ExcessesPage = lazy(() => import('@/features/excesses/pages/ExcessesPage'))
 const OfficialPurchasesPendingPage = lazy(
-  () => import('@/pages/official-purchases/OfficialPurchasesPendingPage'),
+  () => import('@/features/official-purchases/pages/OfficialPurchasesPendingPage'),
 )
-const OfficialLedgerPage = lazy(() => import('@/pages/official-ledger/OfficialLedgerPage'))
+const OfficialLedgerPage = lazy(() => import('@/features/official-ledger/pages/OfficialLedgerPage'))
 const OfficialLedgerProductPage = lazy(
-  () => import('@/pages/official-ledger/OfficialLedgerProductPage'),
+  () => import('@/features/official-ledger/pages/OfficialLedgerProductPage'),
 )
-const InventoryCasesPage = lazy(() => import('@/pages/inventory-cases/InventoryCasesPage'))
+const InventoryCasesPage = lazy(() => import('@/features/inventory-cases/pages/InventoryCasesPage'))
 const InventoryCasesReportPage = lazy(
-  () => import('@/pages/inventory-cases/InventoryCasesReportPage'),
+  () => import('@/features/inventory-cases/pages/InventoryCasesReportPage'),
 )
 const InventoryCaseDetailPage = lazy(
-  () => import('@/pages/inventory-cases/InventoryCaseDetailPage'),
+  () => import('@/features/inventory-cases/pages/InventoryCaseDetailPage'),
 )
 
 // Delay de 200ms antes del loader de pantalla completa: un chunk ya cacheado no llega a mostrarlo, evita el parpadeo en cada click.

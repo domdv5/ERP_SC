@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { getThirdParty } from '@/services/third-parties.service'
-import type { CustomerBranch } from '@/types'
+import { getThirdParty, type CustomerBranch } from '@/features/third-parties'
 
 const NO_BRANCHES: CustomerBranch[] = []
 

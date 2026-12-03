@@ -1,4 +1,4 @@
-import type { CustomerBranch } from '@/types'
+import type { CustomerBranch } from '@/features/third-parties'
 
 interface CustomerBranchSelectProps {
   branches: Pick<CustomerBranch, 'id' | 'name'>[]

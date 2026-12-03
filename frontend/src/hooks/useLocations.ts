@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { getCities, getDepartments } from '@/services/locations.service'
+import { getCities, getDepartments } from '@/lib/locations'
 
 // Catálogo DIVIPOLA: no cambia durante la sesión
 export function useDepartments() {

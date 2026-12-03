@@ -1,0 +1,604 @@
+import { useState } from 'react'
+import { BackLink } from '@/components/shared'
+import { useNavigate } from 'react-router-dom'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useDebounce } from 'use-debounce'
+import { Controller } from 'react-hook-form'
+import { toast } from 'sonner'
+import { Plus, Trash2, Loader2, HandCoins } from 'lucide-react'
+import { getThirdParties, type ThirdPartyDetail } from '@/features/third-parties'
+import { getSupplierPaymentOpenItems } from '../api'
+import { Combobox, ConfirmDialog, ThousandsInput, UseCreditButton } from '@/components/shared'
+import type { ComboboxOption } from '@/components/shared'
+import { formatCOP, docNumber, formatDateOnly } from '@/lib/format'
+import { getFirstErrorMessage } from '@/lib/form-errors'
+import { cn } from '@/lib/utils'
+import { useSupplierPaymentForm } from '../form/useSupplierPaymentForm'
+import { formatSupplierCreditDate, getExcessCreditLabel } from '../form/supplier-payment-form.utils'
+import {
+  CREDITS_OVERFLOW_MESSAGE,
+  SUPPLIER_PAYMENT_METHODS,
+  SUPPLIER_PAYMENT_PAYABLES_TABLE_COLUMNS,
+  SUPPLIER_PAYMENT_CREDITS_TABLE_COLUMNS,
+} from '../supplier-payments.constants'
+import { TREASURY_PAYMENT_METHOD_LABELS } from '@/lib/treasury'
+
+export default function SupplierPaymentNewPage() {
+  const navigate = useNavigate()
+  const queryClient = useQueryClient()
+
+  const {
+    control,
+    register,
+    watch,
+    handleSubmit,
+    payablesFields,
+    creditsFields,
+    paymentsArray,
+    setPayableAmount,
+    togglePayable,
+    toggleCredit,
+    canUseCreditAt,
+    creditOverflowIndex,
+    errors,
+    totalAbonos,
+    totalCreditsApplied,
+    dineroAPagar,
+    totalPayments,
+    cuadraOk,
+    isLoadingOpenItems,
+    hasSupplier,
+    submitSupplierPayment,
+    isSubmitting,
+  } = useSupplierPaymentForm()
+  const missingPayment = Math.round(dineroAPagar) - Math.round(totalPayments)
+
+  const [confirmOpen, setConfirmOpen] = useState(false)
+  // Diferido hasta que se cierre el diálogo de confirmación, para no repoblar la tabla detrás de él
+  const [needsOpenItemsRefetch, setNeedsOpenItemsRefetch] = useState(false)
+
+  const [supplierSearch, setSupplierSearch] = useState('')
+  const [debouncedSupplierSearch] = useDebounce(supplierSearch, 400)
+  const [supplierSelectedName, setSupplierSelectedName] = useState('')
+
+  const supplierId = watch('supplierId')
+
+  const hasSupplierSearch = debouncedSupplierSearch.length >= 1
+  const { data: supplierData, isLoading: isLoadingSuppliers } = useQuery({
+    queryKey: ['third-parties-search-suppliers', debouncedSupplierSearch],
+    queryFn: () =>
+      getThirdParties({
+        search: debouncedSupplierSearch || undefined,
+        page: 1,
+        limit: 30,
+        isSupplier: true,
+      }),
+    staleTime: 2 * 60 * 1000,
+    enabled: hasSupplierSearch,
+  })
+
+  const supplierOptions: ComboboxOption[] = (supplierData?.items ?? []).map(
+    (thirdParty: ThirdPartyDetail) => ({
+      id: thirdParty.id,
+      label: thirdParty.name,
+    }),
+  )
+  const supplierDisplayOptions: ComboboxOption[] =
+    supplierId && !debouncedSupplierSearch
+      ? [
+          { id: supplierId, label: supplierSelectedName },
+          ...supplierOptions.filter((supplierOption) => supplierOption.id !== supplierId),
+        ]
+      : supplierOptions
+
+  // Mismo queryKey que useSupplierPaymentForm — TanStack comparte caché, no dispara una segunda request
+  const { data: openItems } = useQuery({
+    queryKey: ['supplier-payments-open-items', supplierId],
+    queryFn: () => getSupplierPaymentOpenItems(supplierId),
+    enabled: Boolean(supplierId),
+    staleTime: 30 * 1000,
+  })
+
+  const payableById = new Map((openItems?.payables ?? []).map((payable) => [payable.id, payable]))
+  const creditById = new Map((openItems?.credits ?? []).map((credit) => [credit.id, credit]))
+
+  const watchedPayables = watch('payables')
+  const watchedCredits = watch('credits')
+
+  const hasSelectedPayable = watchedPayables.some((watchedPayable) => watchedPayable.selected)
+
+  const openConfirm = handleSubmit(
+    () => setConfirmOpen(true),
+    (formErrors) => toast.error(getFirstErrorMessage(formErrors)),
+  )
+
+  const confirmAndSubmit = handleSubmit(
+    async (values) => {
+      try {
+        await submitSupplierPayment(values)
+        setConfirmOpen(false)
+      } catch {
+        // El hook ya mostró el toast; el diálogo se deja abierto y el refetch queda pendiente hasta cerrarlo (ver onCancel)
+        setNeedsOpenItemsRefetch(true)
+      }
+    },
+    (formErrors) => {
+      setConfirmOpen(false)
+      toast.error(getFirstErrorMessage(formErrors))
+    },
+  )
+
+  function closeConfirmDialog() {
+    setConfirmOpen(false)
+    if (needsOpenItemsRefetch) {
+      setNeedsOpenItemsRefetch(false)
+      queryClient.invalidateQueries({ queryKey: ['supplier-payments-open-items', supplierId] })
+    }
+  }
+
+  return (
+    <div className="space-y-6 pb-10">
+      {/* Back */}
+      <BackLink to="/supplier-payments" />
+
+      <div>
+        <h1 className="text-2xl text-content">Nuevo egreso</h1>
+        <p className="text-content-muted text-sm mt-0.5 font-accent">
+          Registra el pago de una o varias cuentas por pagar de un proveedor
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+        <div className="lg:col-span-2 space-y-6">
+          {/* Proveedor + fecha */}
+          <div className="card-hard p-4 sm:p-6 space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <label className="block text-sm font-medium text-content-secondary">
+                  Proveedor <span className="text-red-500">*</span>
+                </label>
+                <Controller
+                  name="supplierId"
+                  control={control}
+                  render={({ field }) => (
+                    <Combobox
+                      value={field.value}
+                      onChange={(id, option) => {
+                        field.onChange(id)
+                        setSupplierSelectedName(option.label)
+                      }}
+                      options={supplierDisplayOptions}
+                      isLoading={isLoadingSuppliers}
+                      placeholder="Selecciona un proveedor..."
+                      searchValue={supplierSearch}
+                      onSearchChange={setSupplierSearch}
+                    />
+                  )}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="block text-sm font-medium text-content-secondary">
+                  Fecha <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="date"
+                  {...register('date')}
+                  className="input-hard w-full px-3 py-2 text-sm text-content transition-all border-ui-border-medium"
+                />
+              </div>
+            </div>
+          </div>
+
+          {!hasSupplier && (
+            <div className="card-hard">
+              <div className="flex flex-col items-center justify-center py-16 text-center">
+                <div className="w-14 h-14 rounded-2xl flex items-center justify-center mb-3 gradient-dark">
+                  <HandCoins className="w-7 h-7 text-white/60" />
+                </div>
+                <p className="text-content-muted text-sm font-medium">
+                  Elige un proveedor para ver sus cuentas por pagar
+                </p>
+                <p className="text-content-faint text-xs mt-1 font-accent">
+                  Se mostrarán las cuentas abiertas y el saldo a favor disponible
+                </p>
+              </div>
+            </div>
+          )}
+
+          {hasSupplier && isLoadingOpenItems && (
+            <div className="card-hard p-4 sm:p-6 space-y-3">
+              {[...Array(3)].map((_, index) => (
+                <div key={index} className="h-12 rounded-lg bg-surface-hover animate-pulse" />
+              ))}
+            </div>
+          )}
+
+          {hasSupplier && !isLoadingOpenItems && (
+            <>
+              {/* Cuentas por pagar abiertas */}
+              <div className="card-hard overflow-hidden">
+                <div className="px-4 sm:px-6 py-4 border-b border-ui-border">
+                  <h2 className="text-content font-semibold">Cuentas por pagar abiertas</h2>
+                  <p className="text-content-muted text-xs mt-0.5 font-accent">
+                    Selecciona las que va a cubrir este egreso y ajusta el abono de cada una
+                  </p>
+                </div>
+
+                {payablesFields.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center py-12 text-center">
+                    <p className="text-content-muted text-sm font-medium">
+                      Este proveedor no tiene cuentas por pagar abiertas
+                    </p>
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-sm">
+                      <thead>
+                        <tr className="border-b border-ui-border">
+                          {SUPPLIER_PAYMENT_PAYABLES_TABLE_COLUMNS.map((label) => (
+                            <th
+                              key={label}
+                              className="text-left text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3"
+                            >
+                              {label}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-ui-divide">
+                        {payablesFields.map((field, index) => {
+                          const row = watchedPayables[index]
+                          const openPayable = payableById.get(field.accountPayableId)
+                          return (
+                            <tr
+                              key={field.id}
+                              className={cn('transition-colors', !row?.selected && 'opacity-60')}
+                            >
+                              <td className="px-5 py-3">
+                                <input
+                                  type="checkbox"
+                                  checked={row?.selected ?? false}
+                                  onChange={(event) =>
+                                    togglePayable(field.accountPayableId, event.target.checked)
+                                  }
+                                  className="w-4 h-4 rounded border-ui-border-medium text-brand-secondary focus:ring-brand-secondary/30"
+                                />
+                              </td>
+                              <td className="px-5 py-3">
+                                {openPayable ? (
+                                  <span className="font-mono text-xs font-medium text-content">
+                                    {docNumber(
+                                      openPayable.document.type,
+                                      openPayable.document.number,
+                                    )}
+                                  </span>
+                                ) : (
+                                  '—'
+                                )}
+                              </td>
+                              <td className="px-5 py-3 text-content-muted text-xs whitespace-nowrap">
+                                {openPayable ? formatDateOnly(openPayable.document.date) : '—'}
+                              </td>
+                              <td className="px-5 py-3 text-content-secondary text-xs whitespace-nowrap">
+                                {formatCOP(row?.balance ?? 0)}
+                              </td>
+                              <td className="px-5 py-3">
+                                <ThousandsInput
+                                  value={row?.amount}
+                                  onChange={(value) =>
+                                    setPayableAmount(field.accountPayableId, value ?? 0)
+                                  }
+                                  disabled={!row?.selected}
+                                  className="w-32 py-1.5"
+                                />
+                                {errors.payables?.[index]?.amount && (
+                                  <p className="text-xs text-red-500 font-accent mt-1">
+                                    {errors.payables[index].amount.message}
+                                  </p>
+                                )}
+                              </td>
+                            </tr>
+                          )
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+
+              {/* Saldo a favor del proveedor */}
+              {creditsFields.length > 0 && (
+                <div className="card-hard overflow-hidden">
+                  <div className="px-4 sm:px-6 py-4 border-b border-ui-border">
+                    <h2 className="text-content font-semibold">Saldo a favor del proveedor</h2>
+                    <p className="text-content-muted text-xs mt-0.5 font-accent">
+                      Lo que uses se resta del dinero a pagar
+                    </p>
+                  </div>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-sm">
+                      <thead>
+                        <tr className="border-b border-ui-border">
+                          {SUPPLIER_PAYMENT_CREDITS_TABLE_COLUMNS.map((label) => (
+                            <th
+                              key={label}
+                              className="text-left text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3"
+                            >
+                              {label}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-ui-divide">
+                        {creditsFields.map((field, index) => {
+                          const row = watchedCredits[index]
+                          const openCredit = creditById.get(field.supplierCreditId)
+                          const rowError =
+                            errors.credits?.[index]?.amount?.message ??
+                            (index === creditOverflowIndex ? CREDITS_OVERFLOW_MESSAGE : undefined)
+                          return (
+                            <tr key={field.id}>
+                              <td className="px-5 py-3 text-content-muted text-xs whitespace-nowrap">
+                                {openCredit ? formatSupplierCreditDate(openCredit) : '—'}
+                              </td>
+                              <td className="px-5 py-3 text-content-secondary text-xs whitespace-nowrap">
+                                {openCredit && getExcessCreditLabel(openCredit)
+                                  ? `Excedente ${getExcessCreditLabel(openCredit)}`
+                                  : openCredit?.sourceDocument
+                                    ? docNumber(
+                                        openCredit.sourceDocument.type,
+                                        openCredit.sourceDocument.number,
+                                      )
+                                    : 'Sin documento de origen'}
+                              </td>
+                              <td className="px-5 py-3 text-content-secondary text-xs whitespace-nowrap">
+                                {formatCOP(row?.balance ?? 0)}
+                              </td>
+                              <td className="px-5 py-3">
+                                <UseCreditButton
+                                  checked={(row?.amount ?? 0) > 0}
+                                  canUse={canUseCreditAt(index)}
+                                  onChange={(used) => toggleCredit(index, used)}
+                                />
+                                {rowError && (
+                                  <p className="text-xs text-red-500 font-accent mt-1">
+                                    {rowError}
+                                  </p>
+                                )}
+                              </td>
+                            </tr>
+                          )
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                  {errors.credits?.message && (
+                    <p className="px-4 sm:px-6 py-3 text-xs text-red-500 font-accent">
+                      {errors.credits.message}
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {/* Formas de pago */}
+              <div className="card-hard overflow-hidden">
+                <div className="px-4 sm:px-6 py-4 border-b border-ui-border flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="text-content font-semibold">Formas de pago</h2>
+                    <p className="text-content-muted text-xs mt-0.5 font-accent">
+                      {dineroAPagar === 0
+                        ? 'El saldo a favor cubre el total — no hace falta forma de pago'
+                        : `Deben sumar ${formatCOP(dineroAPagar)}`}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      paymentsArray.append({
+                        method: 'efectivo_oficina',
+                        amount: 0,
+                        reference: '',
+                        bank: '',
+                      })
+                    }
+                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-brand-secondary border border-brand-secondary/30 rounded-lg hover:bg-brand-secondary/10 transition-colors"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    Agregar forma de pago
+                  </button>
+                </div>
+
+                {paymentsArray.fields.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center py-10 text-center">
+                    <p className="text-content-muted text-sm">
+                      Sin formas de pago agregadas todavía
+                    </p>
+                  </div>
+                ) : (
+                  <div className="p-4 sm:p-6 space-y-4">
+                    {paymentsArray.fields.map((field, index) => (
+                      <div
+                        key={field.id}
+                        className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-[1.4fr_1fr_1fr_1fr_auto] gap-3 items-start"
+                      >
+                        <div className="space-y-1">
+                          <label className="block text-xs font-medium text-content-secondary">
+                            Método
+                          </label>
+                          <select
+                            {...register(`payments.${index}.method`)}
+                            className="input-hard w-full px-3 py-2 text-sm text-content transition-all border-ui-border-medium"
+                          >
+                            <option value="">Selecciona...</option>
+                            {SUPPLIER_PAYMENT_METHODS.map((value) => (
+                              <option key={value} value={value}>
+                                {TREASURY_PAYMENT_METHOD_LABELS[value]}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <div className="space-y-1">
+                          <label className="block text-xs font-medium text-content-secondary">
+                            Monto
+                          </label>
+                          <Controller
+                            name={`payments.${index}.amount`}
+                            control={control}
+                            render={({ field: amountField }) => (
+                              <ThousandsInput
+                                name={amountField.name}
+                                value={amountField.value}
+                                onChange={amountField.onChange}
+                                onBlur={amountField.onBlur}
+                                ref={amountField.ref}
+                                placeholder="0"
+                              />
+                            )}
+                          />
+                          {errors.payments?.[index]?.amount && (
+                            <p className="text-xs text-red-500 font-accent">
+                              {errors.payments[index].amount.message}
+                            </p>
+                          )}
+                        </div>
+
+                        <div className="space-y-1">
+                          <label className="block text-xs font-medium text-content-secondary">
+                            Referencia
+                          </label>
+                          <input
+                            {...register(`payments.${index}.reference`)}
+                            placeholder="Opcional"
+                            className="input-hard w-full px-3 py-2 text-sm text-content placeholder:text-content-faint transition-all border-ui-border-medium"
+                          />
+                        </div>
+
+                        <div className="space-y-1">
+                          <label className="block text-xs font-medium text-content-secondary">
+                            Banco
+                          </label>
+                          <input
+                            {...register(`payments.${index}.bank`)}
+                            placeholder="Opcional"
+                            className="input-hard w-full px-3 py-2 text-sm text-content placeholder:text-content-faint transition-all border-ui-border-medium"
+                          />
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => paymentsArray.remove(index)}
+                          className="p-2 sm:col-span-2 xl:col-span-1 xl:mt-5 justify-self-end rounded-lg text-content-faint hover:text-red-500 hover:bg-red-500/10 transition-colors"
+                          title="Quitar forma de pago"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Notas */}
+              <div className="card-hard p-4 sm:p-6 space-y-1.5">
+                <label className="block text-sm font-medium text-content-secondary">Notas</label>
+                <textarea
+                  {...register('notes')}
+                  rows={3}
+                  placeholder="Observaciones opcionales sobre este egreso..."
+                  className="input-hard w-full px-3 py-2 text-sm text-content placeholder:text-content-faint transition-all border-ui-border-medium resize-none"
+                />
+              </div>
+            </>
+          )}
+        </div>
+
+        <div className="lg:sticky lg:top-6 space-y-4">
+          <div className="card-hard p-4 sm:p-6 space-y-4">
+            <div>
+              <p className="text-xs text-content-faint font-accent uppercase tracking-wider">
+                Dinero a pagar
+              </p>
+              <p className="text-4xl text-content mt-1 font-display tabular-nums">
+                {formatCOP(dineroAPagar)}
+              </p>
+              <div className="mt-2 space-y-0.5 text-xs font-accent">
+                <div className="flex items-center justify-between text-content-muted">
+                  <span>Total abonos</span>
+                  <span className="font-mono">{formatCOP(totalAbonos)}</span>
+                </div>
+                {totalCreditsApplied > 0 && (
+                  <div className="flex items-center justify-between text-emerald-600 dark:text-emerald-400">
+                    <span>Saldo a favor aplicado</span>
+                    <span className="font-mono">− {formatCOP(totalCreditsApplied)}</span>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="border-t border-ui-divide pt-4 space-y-1.5">
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-content-secondary">Formas de pago</span>
+                <span
+                  className={cn(
+                    'font-mono font-medium',
+                    cuadraOk ? 'text-content' : 'text-red-500',
+                  )}
+                >
+                  {formatCOP(totalPayments)}
+                </span>
+              </div>
+              {missingPayment !== 0 && (
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-red-500 font-medium">
+                    {missingPayment > 0 ? 'Falta por pagar' : 'Sobra'}
+                  </span>
+                  <span className="font-mono font-medium text-red-500">
+                    {formatCOP(Math.abs(missingPayment))}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                void openConfirm()
+              }}
+              disabled={!cuadraOk || !hasSelectedPayable || isSubmitting}
+              className="btn-primary w-full flex items-center justify-center gap-2 px-5 py-3 text-sm disabled:opacity-50"
+            >
+              {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
+              Registrar egreso
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('/supplier-payments')}
+              className="btn-secondary w-full px-4 py-2 text-sm"
+            >
+              Cancelar
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <ConfirmDialog
+        open={confirmOpen}
+        title="Registrar egreso"
+        description={`Se registrará el pago por ${formatCOP(dineroAPagar)} en dinero${totalCreditsApplied > 0 ? ` y ${formatCOP(totalCreditsApplied)} en saldo a favor` : ''} a las cuentas por pagar seleccionadas. Esta acción no se puede deshacer.`}
+        confirmLabel="Confirmar y registrar"
+        icon={
+          <div className="w-10 h-10 rounded-xl flex items-center justify-center selected-ink shrink-0 mt-0.5">
+            <HandCoins className="w-5 h-5" />
+          </div>
+        }
+        isPending={isSubmitting}
+        onConfirm={() => {
+          void confirmAndSubmit()
+        }}
+        onCancel={closeConfirmDialog}
+      />
+    </div>
+  )
+}
