@@ -1,4 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '@/prisma/prisma.service';
 import { CreateWarehouseDto, UpdateWarehouseDto } from './dto/index';
@@ -79,6 +83,22 @@ export class WarehousesService {
   }
 
   async update(id: string, updateWarehouseDto: UpdateWarehouseDto) {
+    const current = await this.prisma.warehouse.findUnique({
+      where: { id },
+      select: { type: true },
+    });
+
+    if (!current) {
+      throw new NotFoundException('Bodega no encontrada');
+    }
+
+    // Cambiar tienda ↔ bodega dejaría el POS sin tienda
+    if (updateWarehouseDto.type && updateWarehouseDto.type !== current.type) {
+      throw new BadRequestException(
+        'El tipo de una bodega no se puede cambiar después de crearla',
+      );
+    }
+
     return matchRecordContract(
       await this.prisma.warehouse.update({
         where: { id },

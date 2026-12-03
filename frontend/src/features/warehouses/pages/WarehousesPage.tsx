@@ -16,6 +16,7 @@ import {
 import { usePermission } from '@/hooks/usePermission'
 import { WarehouseForm } from '../form/WarehouseForm'
 import type { WarehouseFormValues } from '../form/warehouse-form.schema'
+import { buildWarehouseUpdatePayload } from '../form/warehouse-form.utils'
 import { DetailPanel } from '../components/DetailPanel'
 import { ZoneForm } from '../form/ZoneForm'
 import type { ZoneFormValues } from '../form/zone-form.schema'
@@ -116,7 +117,7 @@ export default function WarehousesPage() {
 
   const { mutate: update, isPending: isUpdating } = useMutation({
     mutationFn: ({ id, payload }: { id: string; payload: WarehouseFormValues }) =>
-      updateWarehouse(id, { name: payload.name, type: payload.type }),
+      updateWarehouse(id, buildWarehouseUpdatePayload(payload)),
     onSuccess: () => {
       invalidateList()
       invalidateDetail()

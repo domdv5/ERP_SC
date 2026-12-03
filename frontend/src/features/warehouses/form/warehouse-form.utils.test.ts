@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { warehouseFormSchema } from './warehouse-form.schema'
-import { mapWarehouseToFormValues } from './warehouse-form.utils'
+import { buildWarehouseUpdatePayload, mapWarehouseToFormValues } from './warehouse-form.utils'
 
 const warehouse = {
   id: 'w1',
@@ -16,5 +16,11 @@ describe('formulario de bodega al editar', () => {
     const values = mapWarehouseToFormValues(warehouse)
     expect(values).toEqual({ name: 'Principal', type: 'warehouse' })
     expect(warehouseFormSchema.parse({ ...values, active: true })).not.toHaveProperty('active')
+  })
+})
+
+describe('payload de edición de bodega', () => {
+  it('solo envía el nombre, nunca el tipo', () => {
+    expect(buildWarehouseUpdatePayload({ name: 'Nueva', type: 'store' })).toEqual({ name: 'Nueva' })
   })
 })

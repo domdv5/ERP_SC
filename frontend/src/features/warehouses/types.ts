@@ -17,7 +17,6 @@ export interface CreateWarehousePayload {
 
 export interface UpdateWarehousePayload {
   name?: string
-  type?: WarehouseType
 }
 
 export interface CreateZonePayload {
