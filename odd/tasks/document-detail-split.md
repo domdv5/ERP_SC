@@ -11,8 +11,8 @@
 
 ## Tasks
 
-- T1 — S2 — inline (lógica de dinero) — `document-detail.rules.ts` + pruebas; pruebas de `calculateItemSubtotal`/`calculateItemUnitCost` — commit: pendiente
-- T2 — S1, S4 — react-code-crafter — hook `useDocumentActions` + componentes, sin cambiar lógica — commit: pendiente
+- T1 — S2 — inline (lógica de dinero) — `document-detail.rules.ts` + pruebas; pruebas de `calculateItemSubtotal`/`calculateItemUnitCost` — commit: b863d89
+- T2 — S1, S4 — react-code-crafter — hook `useDocumentActions` + componentes, sin cambiar lógica — commit: (este commit)
 - T3 — S3, S4 — react-code-crafter — tabla de configuración por tipo para la grilla y los botones — commit: pendiente
 - T4 — S4 — inline — verificación: comparación de lógica main vs rama y navegador con un documento de cada tipo — commit: pendiente (evidencia)
 
@@ -23,3 +23,4 @@
 - L3 (dueño): "eso se supuede solcuinar cona lgun patron de diseno?" → se explicó tabla de configuración (table-driven) vs Strategy; recomendación: tabla + composición (Strategy repetiría encabezado/tabla/botones en 13 tipos).
 - L4 (dueño): "dale" — aprueba el plan: 1) cálculos con pruebas, 2) partir sin cambiar nada, 3) `if` → tabla en commit aparte, 4) verificación por tipo en navegador.
 - L5: hallazgo — `calculateItemSubtotal`/`calculateItemUnitCost` (documents.rules.ts) no tienen pruebas; entran en T1.
+- L6: T2 — mutaciones renombradas a `confirmCurrentDocument`/`voidCurrentDocument`/`deleteCurrentDocument`/`duplicateCurrentDocument`/`printCurrentDocument` (el writer había puesto `voidIt`/`deleteIt`, nombres vagos). Hallazgo previo en backend: duplicar CM falla por falta de `receiverId` en la validación (fuera de alcance; se reporta al dueño).
