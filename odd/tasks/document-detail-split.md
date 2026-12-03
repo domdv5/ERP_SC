@@ -12,9 +12,9 @@
 ## Tasks
 
 - T1 — S2 — inline (lógica de dinero) — `document-detail.rules.ts` + pruebas; pruebas de `calculateItemSubtotal`/`calculateItemUnitCost` — commit: b863d89
-- T2 — S1, S4 — react-code-crafter — hook `useDocumentActions` + componentes, sin cambiar lógica — commit: (este commit)
-- T3 — S3, S4 — react-code-crafter — tabla de configuración por tipo para la grilla y los botones — commit: pendiente
-- T4 — S4 — inline — verificación: comparación de lógica main vs rama y navegador con un documento de cada tipo — commit: pendiente (evidencia)
+- T2 — S1, S4 — react-code-crafter — hook `useDocumentActions` + componentes, sin cambiar lógica — commit: 1dbdbf8
+- T3 — S3, S4 — react-code-crafter — tabla de configuración por tipo para la grilla y los botones — commit: (este commit)
+- T4 — S4 — inline — verificación: comparación de lógica main vs rama y navegador con un documento de cada tipo — commit: (este commit, evidencia)
 
 ## Log
 

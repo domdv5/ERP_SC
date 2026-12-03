@@ -28,3 +28,13 @@ Navegador (base de desarrollo): POS-000080 (total $50.000, saldo aplicado −$50
 - Comparación en pantalla antes/después (git stash): 36 documentos (3 por tipo: CM, CMO, DVC, EAI, SAJ, T, PV, REM, POS, POSO, COT, DVV) — texto y botones IDÉNTICOS, 0 errores.
 - Acciones con el hook nuevo: imprimir (abre PDF), confirmar y anular (EAI-000031), eliminar borrador (PV-000023), 409 sin lista de faltantes → aviso (igual que antes).
 - Hallazgo previo (backend, no lo causa este cambio): duplicar una CM siempre falla con 400 "La compra requiere indicar quién recibió la mercancía" — `document-conversion.service.ts` valida con `validateCreateDto` sin `receiverId`.
+
+## T3 — tabla de configuración por tipo (S3, S4)
+
+- `document-detail.constants.ts`: `DOCUMENT_DETAIL_BY_TYPE: Record<DocumentType, DocumentDetailConfig>` (partyLabel, metaSections en orden, canDuplicate, editsInCheckout); 9 secciones en `components/meta-sections/`. Estados y permisos siguen como antes.
+- vitest 44/301, `tsc` OK, prettier OK.
+
+## T4 — verificación (S4)
+
+- Pantalla antes (página original, T1) vs después de T3: 36 documentos, 3 por cada uno de los 12 tipos con datos (CM, CMO, DVC, EAI, SAJ, T, PV, REM, POS, POSO, COT, DVV): texto y botones IDÉNTICOS, 0 errores.
+- RMDVC y PE: sin documentos en la base de desarrollo; su fila usa el mismo comportamiento por defecto que tenían (Tercero, pagos + bodega), verificado leyendo las condiciones originales.

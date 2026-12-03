@@ -18,6 +18,7 @@ import { useAuthStore } from '@/stores/auth.store'
 import { PRINTABLE_TYPES } from '../../documents.constants'
 import { hasPendingItems } from '../../pending-items.rules'
 import { isReservationType as isReservationDocumentType } from '../document-detail.rules'
+import { DOCUMENT_DETAIL_BY_TYPE } from '../document-detail.constants'
 import { getPresaleState } from '../document-detail.utils'
 import { useCanSeeDocumentType } from '../hooks/useCanSeeDocumentType'
 import type { DocumentActions } from '../hooks/useDocumentActions'
@@ -43,7 +44,7 @@ export function DocumentActionButtons({ doc, actions }: DocumentActionButtonsPro
   const canRelease = doc.type === 'PV' ? canReleasePV : doc.type === 'REM' ? canReleaseREM : false
   const canConvert = doc.type === 'PV' ? canConvertPV : doc.type === 'REM' ? canConvertREM : false
   const { activeDerived: pvActiveDerived } = getPresaleState(doc)
-  const isSaleType = doc.type === 'POS' || doc.type === 'COT' || doc.type === 'POSO'
+  const config = DOCUMENT_DETAIL_BY_TYPE[doc.type]
 
   return (
     <div className="flex items-center gap-2 shrink-0">
@@ -52,7 +53,9 @@ export function DocumentActionButtons({ doc, actions }: DocumentActionButtonsPro
           <button
             onClick={() =>
               navigate(
-                isSaleType ? `/documents/pos/new?draft=${doc.id}` : `/documents/${doc.id}/edit`,
+                config.editsInCheckout
+                  ? `/documents/pos/new?draft=${doc.id}`
+                  : `/documents/${doc.id}/edit`,
               )
             }
             className="btn-secondary flex items-center gap-2 px-3 py-2 text-sm"
@@ -76,7 +79,7 @@ export function DocumentActionButtons({ doc, actions }: DocumentActionButtonsPro
           </button>
         </>
       )}
-      {doc.type === 'CM' && canDuplicateCM && (
+      {config.canDuplicate && canDuplicateCM && (
         <button
           onClick={() => actions.duplicateCurrentDocument()}
           disabled={actions.isDuplicating}
