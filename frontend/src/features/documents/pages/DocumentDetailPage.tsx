@@ -54,7 +54,6 @@ import {
   DOCUMENT_VOID_REASON_LABELS,
   PRINTABLE_TYPES,
   PV_CONVERSION_BADGE,
-  SALE_PRICE_TYPES,
 } from '../documents.constants'
 import { calculateItemSubtotal, calculateItemUnitCost } from '../documents.rules'
 import {
@@ -70,6 +69,16 @@ import { ReleaseItemsDialog } from '../form/ReleaseItemsDialog'
 import { MissingStockDialog } from '../components/MissingStockDialog'
 import { getPendingQuantity, hasPendingItems } from '../pending-items.rules'
 import { getApiErrorMessage } from '@/lib/api-error'
+import {
+  calculateCreditsApplied,
+  calculateItemsTotal,
+  calculateNetPaid,
+  calculateTaxTotal,
+  getFooterSkipColumns,
+  getItemTableColumns,
+  isOfficialType as isOfficialDocumentType,
+  isReservationType as isReservationDocumentType,
+} from '../document-detail/document-detail.rules'
 
 export default function DocumentDetailPage() {
   const { id } = useParams<{ id: string }>()
@@ -110,8 +119,7 @@ export default function DocumentDetailPage() {
   })
   const missingStockByProduct = new Map(missingStock.map((item) => [item.productId, item]))
 
-  // CMO: valores sin IVA; POSO: precio con IVA y subtotal/IVA separados por línea; IVA 19% guardado aparte; no mueven inventario ni cuentas.
-  const isOfficialType = doc?.type === 'CMO' || doc?.type === 'POSO'
+  const isOfficialType = doc ? isOfficialDocumentType(doc.type) : false
 
   const invalidate = () => invalidateAfterDocumentChange(queryClient, [id, doc?.sourceDocument?.id])
 
@@ -247,8 +255,7 @@ export default function DocumentDetailPage() {
       ? doc.voidReasonOther
       : doc.voidReason && DOCUMENT_VOID_REASON_LABELS[doc.voidReason]
 
-  // PV/REM comparten mecánica de reserva/conversión: columnas Liberado/Pendiente, panel "Liberar Stock", chip de conversión.
-  const isReservationType = doc.type === 'PV' || doc.type === 'REM'
+  const isReservationType = isReservationDocumentType(doc.type)
   const canRelease = doc.type === 'PV' ? canReleasePV : doc.type === 'REM' ? canReleaseREM : false
   const canConvert = doc.type === 'PV' ? canConvertPV : doc.type === 'REM' ? canConvertREM : false
   // Bloque de estado de conversión que arma el backend; solo llega en preventas y remisiones, y aun así puede venir vacío.
@@ -263,7 +270,6 @@ export default function DocumentDetailPage() {
     isReservationType && isConfirmed && pvConversion?.status === 'none'
       ? formatDaysSince(daysSince(doc.createdAt))
       : null
-  const isPriceBasedType = SALE_PRICE_TYPES.includes(doc.type)
   const isSaleType = doc.type === 'POS' || doc.type === 'COT' || doc.type === 'POSO'
   const itemTax = (item: (typeof doc.documentItems)[number]) => Number(item.taxAmount ?? 0)
   const itemUnitCost = (item: (typeof doc.documentItems)[number]) =>
@@ -271,35 +277,13 @@ export default function DocumentDetailPage() {
   const itemSubtotal = (item: (typeof doc.documentItems)[number]) =>
     calculateItemSubtotal(item, doc.type)
 
-  // El subtotal llega como texto; sin Number(), desde la 2ª línea la suma concatena en vez de sumar.
-  const itemsTotal = doc.documentItems.reduce((sum, item) => sum + Number(itemSubtotal(item)), 0)
-  // Nota de talla por línea: solo traslados, donde un mismo producto se reparte en varios bultos.
+  const itemsTotal = calculateItemsTotal(doc.documentItems, doc.type)
   const showObservaciones = doc.type === 'T'
-  const costHeaderLabel = isPriceBasedType ? 'Precio unit.' : 'Costo unit.'
-  const baseItemHeaders = showObservaciones
-    ? ['Código', 'Descripción', 'Cantidad', 'Observaciones', costHeaderLabel, 'Subtotal']
-    : isReservationType
-      ? [
-          'Código',
-          'Descripción',
-          'Cantidad',
-          'Liberado',
-          'Convertido',
-          'Pendiente',
-          costHeaderLabel,
-          'Subtotal',
-        ]
-      : ['Código', 'Descripción', 'Cantidad', costHeaderLabel, 'Subtotal']
-  const itemHeaders = isOfficialType ? [...baseItemHeaders, 'IVA 19%'] : baseItemHeaders
-  const taxTotal = isOfficialType ? Number(doc.taxTotal ?? 0) : 0
-  // Cuántas celdas vacías dejar en el pie de la tabla antes del "Total", para que quede
-  // alineado bajo la columna de costo aunque haya columnas extra (Observaciones, o Liberado/Convertido/Pendiente).
-  const footerSkipCols = showObservaciones ? 4 : isReservationType ? 6 : 3
-
-  // Cuánto de itemsTotal se cubrió con saldo a favor; sin saldo aplicado, appliedCustomerCredits llega vacío y queda en 0.
-  const creditsApplied =
-    doc.appliedCustomerCredits?.reduce((sum, credit) => sum + Number(credit.amount), 0) ?? 0
-  const netPaid = Math.max(itemsTotal - creditsApplied, 0)
+  const itemHeaders = getItemTableColumns(doc.type)
+  const taxTotal = calculateTaxTotal(doc.type, doc.taxTotal)
+  const footerSkipCols = getFooterSkipColumns(doc.type)
+  const creditsApplied = calculateCreditsApplied(doc.appliedCustomerCredits)
+  const netPaid = calculateNetPaid(itemsTotal, creditsApplied)
 
   return (
     <div className="space-y-6 pb-10">
