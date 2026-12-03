@@ -14,6 +14,25 @@ describe('DvvEffectStrategy: destino del saldo a favor', () => {
   const tx = {
     customerCredit: { create: jest.fn() },
   };
+  const moveStock = jest.fn();
+  const buildItems = () => [
+    {
+      id: 'item-1',
+      productId: 'prod-1',
+      quantity: 3,
+      product: { avgCost: new Prisma.Decimal(0.1) },
+    },
+  ];
+  const expectedStockCall = {
+    productId: 'prod-1',
+    warehouseId: 'w1',
+    movementType: 'return',
+    quantity: 3,
+    unitCost: 0.1,
+    documentId: 'dvv1',
+    documentItemId: 'item-1',
+    userId: 'u1',
+  };
 
   const buildDocument = (overrides: object = {}) =>
     ({
@@ -24,7 +43,7 @@ describe('DvvEffectStrategy: destino del saldo a favor', () => {
       total: new Prisma.Decimal(50000),
       refundMethod: 'saldo_a_favor',
       creditUsableIn: null,
-      documentItems: [],
+      documentItems: buildItems(),
       ...overrides,
     }) as unknown as DocumentWithItems;
 
@@ -46,6 +65,9 @@ describe('DvvEffectStrategy: destino del saldo a favor', () => {
         'assertValidCustomerBranch',
       )
       .mockResolvedValue();
+    jest
+      .spyOn(internals as { moveStock: () => Promise<void> }, 'moveStock')
+      .mockImplementation(moveStock);
   });
 
   it('cambio_producto crea el saldo en facturación y sin sucursal', async () => {
@@ -104,6 +126,53 @@ describe('DvvEffectStrategy: destino del saldo a favor', () => {
   it('devolucion_dinero no crea saldo', async () => {
     await confirm(buildDocument({ refundMethod: 'devolucion_dinero' }));
     expect(tx.customerCredit.create).not.toHaveBeenCalled();
+  });
+
+  it('total que redondea a $0 confirma sin crear saldo', async () => {
+    await confirm(
+      buildDocument({
+        total: new Prisma.Decimal(0.4),
+        creditUsableIn: 'facturacion',
+      }),
+    );
+    expect(tx.customerCredit.create).not.toHaveBeenCalled();
+  });
+
+  it('total mayor a $0 sí crea el saldo', async () => {
+    await confirm(
+      buildDocument({
+        total: new Prisma.Decimal(0.6),
+        creditUsableIn: 'facturacion',
+      }),
+    );
+    expect(tx.customerCredit.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ amount: 1, balance: 1 }) as unknown,
+      }),
+    );
+  });
+
+  it('total que redondea a $0 con ítems reales entra el stock igual y no crea saldo', async () => {
+    await confirm(
+      buildDocument({
+        total: new Prisma.Decimal(0.3),
+        creditUsableIn: 'facturacion',
+      }),
+    );
+    expect(moveStock).toHaveBeenCalledTimes(1);
+    expect(moveStock).toHaveBeenCalledWith(tx, expectedStockCall);
+    expect(tx.customerCredit.create).not.toHaveBeenCalled();
+  });
+
+  it('total mayor a $0 con ítems reales entra el stock con la misma llamada', async () => {
+    await confirm(
+      buildDocument({
+        total: new Prisma.Decimal(50000),
+        creditUsableIn: 'facturacion',
+      }),
+    );
+    expect(moveStock).toHaveBeenCalledTimes(1);
+    expect(moveStock).toHaveBeenCalledWith(tx, expectedStockCall);
   });
 
   it('validateCreate rechaza saldo_a_favor sin destino', async () => {

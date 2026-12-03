@@ -89,6 +89,8 @@ export class DvvEffectStrategy extends BaseEffectStrategy {
 
     // Redondeado a pesos enteros (hasta ~1 peso de diferencia con el total): un saldo con decimales nunca se podría aplicar.
     const amount = Math.round(Number(document.total));
+    // Un saldo de $0 no se crea: la devolución se confirma igual.
+    if (amount === 0) return;
     await tx.customerCredit.create({
       data: {
         customerId: document.thirdPartyId,

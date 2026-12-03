@@ -1,8 +1,10 @@
-import { ConflictException } from '@nestjs/common';
+import { ConflictException, Logger } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { DocumentStatus, MovementType } from '@/common/enums';
 import type { DocumentWithItems } from '@/documents/strategies/document-effect.strategy';
 import { assertAvailableForReservation } from './reservation.helpers';
+
+const logger = new Logger('StockHelpers');
 
 /** Suma `delta` al inventario en una sola sentencia (sin leer y luego escribir): la propia sentencia bloquea la fila, evitando que dos confirmaciones a la vez se pisen. */
 export async function applyStockChange(
@@ -181,7 +183,16 @@ export async function calculateAvgCostAfterVoid(
   if (denominator === 0) return 0;
   if (denominator < 0) return currentAvgCost;
 
-  return (globalStock * currentAvgCost - quantity * unitCost) / denominator;
+  const avgCost =
+    (globalStock * currentAvgCost - quantity * unitCost) / denominator;
+
+  // Un negativo es un artefacto de redondeo: el costo nunca baja de 0.
+  if (avgCost < -0.0001) {
+    logger.warn(
+      `Costo promedio negativo al anular (producto ${productId}): ${avgCost}; se guarda 0`,
+    );
+  }
+  return Math.max(avgCost, 0);
 }
 
 /** Nuevo "último costo" tras anular una compra (`undefined` si no hay que tocarlo); busca la compra viva anterior más reciente, o 0. */

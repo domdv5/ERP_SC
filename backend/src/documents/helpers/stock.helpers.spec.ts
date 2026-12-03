@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { computeNewAvgCost, calculateAvgCostAfterVoid } from './stock.helpers';
 
@@ -64,6 +65,8 @@ describe('computeNewAvgCost', () => {
 });
 
 describe('calculateAvgCostAfterVoid', () => {
+  afterEach(() => jest.restoreAllMocks());
+
   it('deshace la entrada: con 15 a $120 tras comprar 5 a $160 vuelve a $100', async () => {
     const { tx } = fakeTx(15);
 
@@ -136,5 +139,41 @@ describe('calculateAvgCostAfterVoid', () => {
     const result = await calculateAvgCostAfterVoid(tx, 'prod-1', 120, 5, 160);
 
     expect(result).toBe(120);
+  });
+
+  it('si el cálculo da un negativo por redondeo devuelve 0', async () => {
+    const warn = jest.spyOn(Logger.prototype, 'warn').mockImplementation();
+    const { tx } = fakeTx(15);
+
+    // (15 * 100 - 5 * 300.01) / 10 = -0.005
+    const result = await calculateAvgCostAfterVoid(
+      tx,
+      'prod-1',
+      100,
+      5,
+      300.01,
+    );
+
+    expect(result).toBe(0);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('prod-1'));
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('-0.00499'));
+  });
+
+  it('un negativo menor a la mitad del último decimal también devuelve 0 sin aviso', async () => {
+    const warn = jest.spyOn(Logger.prototype, 'warn').mockImplementation();
+    const { tx } = fakeTx(3);
+
+    // 2 unidades a $0 + compra de 1 a $1000 (promedio 333.3333); al anular: (3 * 333.3333 - 1000) / 2 = -0.00005
+    const result = await calculateAvgCostAfterVoid(
+      tx,
+      'prod-1',
+      333.3333,
+      1,
+      1000,
+    );
+
+    expect(result).toBe(0);
+    expect(warn).not.toHaveBeenCalled();
   });
 });

@@ -1,4 +1,4 @@
-import { NotFoundException } from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '@/prisma/prisma.service';
 import { DocumentType } from '@/common/enums';
 import { getReservedByProduct } from '@/documents/helpers/reservation.helpers';
@@ -138,5 +138,65 @@ describe('ProductsService disponible', () => {
     await expect(service.findByCode('nope')).rejects.toBeInstanceOf(
       NotFoundException,
     );
+  });
+});
+
+describe('ProductsService: precio mínimo vs precio de venta', () => {
+  const prisma = {
+    product: { create: jest.fn(), update: jest.fn(), findUnique: jest.fn() },
+  };
+  const service = new ProductsService(prisma as unknown as PrismaService);
+  const message = 'El precio mínimo no puede ser mayor que el precio de venta';
+
+  beforeEach(() => {
+    jest.resetAllMocks();
+  });
+
+  it('create rechaza mínimo mayor que venta y no escribe', async () => {
+    await expect(
+      service.create({ salePrice: 100, minSalePrice: 101 } as never),
+    ).rejects.toThrow(new BadRequestException(message));
+    expect(prisma.product.create).not.toHaveBeenCalled();
+  });
+
+  it('create acepta mínimo igual a venta', async () => {
+    prisma.product.create.mockResolvedValue({});
+    await service.create({ salePrice: 100, minSalePrice: 100 } as never);
+    expect(prisma.product.create).toHaveBeenCalled();
+  });
+
+  it('update rechaza mínimo mayor que venta y no escribe', async () => {
+    await expect(
+      service.update('p1', { salePrice: 100, minSalePrice: 150 }),
+    ).rejects.toThrow(new BadRequestException(message));
+    expect(prisma.product.update).not.toHaveBeenCalled();
+  });
+
+  it('update rechaza bajar solo la venta por debajo del mínimo guardado', async () => {
+    prisma.product.findUnique.mockResolvedValue({
+      salePrice: 200,
+      minSalePrice: 150,
+    });
+    await expect(service.update('p1', { salePrice: 100 })).rejects.toThrow(
+      new BadRequestException(message),
+    );
+    expect(prisma.product.update).not.toHaveBeenCalled();
+  });
+
+  it('update rechaza subir solo el mínimo por encima de la venta guardada', async () => {
+    prisma.product.findUnique.mockResolvedValue({
+      salePrice: 200,
+      minSalePrice: 150,
+    });
+    await expect(service.update('p1', { minSalePrice: 250 })).rejects.toThrow(
+      new BadRequestException(message),
+    );
+  });
+
+  it('update sin precios no consulta ni valida', async () => {
+    prisma.product.update.mockResolvedValue({});
+    await service.update('p1', { description: 'Nueva' });
+    expect(prisma.product.findUnique).not.toHaveBeenCalled();
+    expect(prisma.product.update).toHaveBeenCalled();
   });
 });
