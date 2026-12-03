@@ -1,10 +1,10 @@
+import { getReservationState } from '../document-detail.rules'
 import type { ComponentType } from 'react'
 import { User, Calendar, Clock } from 'lucide-react'
 import { DetailField } from '@/components/shared'
 import type { DocumentDetail } from '../../types'
 import { formatDateOnlyLong } from '@/lib/format'
 import { DOCUMENT_DETAIL_BY_TYPE, type DocumentMetaSection } from '../document-detail.constants'
-import { getPresaleState } from '../document-detail.utils'
 import { OfficialPurchasesSection } from './meta-sections/OfficialPurchasesSection'
 import { PaymentsSection } from './meta-sections/PaymentsSection'
 import { ReceiverSection } from './meta-sections/ReceiverSection'
@@ -35,7 +35,7 @@ const META_SECTION_COMPONENTS: Record<
 }
 
 export function DocumentMetaGrid({ doc }: DocumentMetaGridProps) {
-  const { ageLabel: presaleAgeLabel } = getPresaleState(doc)
+  const { ageLabel } = getReservationState(doc)
   const config = DOCUMENT_DETAIL_BY_TYPE[doc.type]
 
   return (
@@ -45,7 +45,7 @@ export function DocumentMetaGrid({ doc }: DocumentMetaGridProps) {
         <DetailField icon={Calendar} label="Fecha" value={formatDateOnlyLong(doc.date)} />
 
         {/* Antigüedad — solo mientras la PV sigue abierta (confirmada, sin conversión) */}
-        {presaleAgeLabel && <DetailField icon={Clock} label="Antigüedad" value={presaleAgeLabel} />}
+        {ageLabel && <DetailField icon={Clock} label="Antigüedad" value={ageLabel} />}
 
         {doc.thirdParty && (
           <DetailField icon={User} label={config.partyLabel} value={doc.thirdParty.name}>

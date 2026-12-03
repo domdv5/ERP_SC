@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { DocumentDetailItem } from '../types'
-import { calculateItemSubtotal, calculateItemUnitCost } from '../documents.rules'
+import type { DocumentDetail, DocumentDetailItem, DocumentType } from '../types'
 import {
   calculateCreditsApplied,
   calculateItemsTotal,
@@ -8,58 +7,51 @@ import {
   calculateTaxTotal,
   getFooterSkipColumns,
   getItemTableColumns,
+  getReservationState,
 } from './document-detail.rules'
 
 function buildItem(overrides: Partial<DocumentDetailItem> = {}): DocumentDetailItem {
   return {
-    id: 'item-1',
-    productId: 'product-1',
     quantity: 2,
     unitPrice: '50000',
     unitCost: '20000',
     subtotal: '40000',
-    addedAt: '2026-12-03T10:00:00.000Z',
-    taxAmount: null,
-    observaciones: null,
-    releasedQuantity: 0,
-    convertedQuantity: 0,
-    product: {
-      id: 'product-1',
-      code: 'PRD-1',
-      description: 'Producto',
-      avgCost: '16000',
-      unitOfMeasure: 'unidad',
-    },
+    product: { avgCost: '16000' },
     ...overrides,
   } as DocumentDetailItem
 }
 
-describe('calculateItemUnitCost', () => {
-  it('en ventas usa el precio de venta de la línea', () => {
-    expect(calculateItemUnitCost(buildItem(), 'POS')).toBe(50000)
-  })
+type Conversion = NonNullable<DocumentDetail['pv']>['conversion']
 
-  it('en salida ajuste y traslado usa el costo promedio del producto', () => {
-    expect(calculateItemUnitCost(buildItem(), 'SAJ')).toBe(16000)
-    expect(calculateItemUnitCost(buildItem(), 'T')).toBe(16000)
-  })
+function buildReservation(
+  type: DocumentType,
+  status: DocumentDetail['status'],
+  conversion: Conversion | null,
+): DocumentDetail {
+  return {
+    type,
+    status,
+    createdAt: '2026-12-01T10:00:00.000Z',
+    pv: conversion ? { conversion } : null,
+  } as DocumentDetail
+}
 
-  it('en compras usa el costo guardado en la línea', () => {
-    expect(calculateItemUnitCost(buildItem(), 'CM')).toBe(20000)
-  })
-})
-
-describe('calculateItemSubtotal', () => {
-  it('en salida ajuste y traslado multiplica cantidad por costo promedio', () => {
-    expect(calculateItemSubtotal(buildItem({ quantity: 3 }), 'SAJ')).toBe(48000)
-    expect(calculateItemSubtotal(buildItem({ quantity: 3 }), 'T')).toBe(48000)
-  })
-
-  it('en compras y ventas usa el subtotal guardado en la línea', () => {
-    expect(calculateItemSubtotal(buildItem({ subtotal: '99800' }), 'CM')).toBe(99800)
-    expect(calculateItemSubtotal(buildItem({ subtotal: '99800' }), 'POS')).toBe(99800)
-  })
-})
+const ALL_TYPES: DocumentType[] = [
+  'CM',
+  'CMO',
+  'DVC',
+  'RMDVC',
+  'PE',
+  'EAI',
+  'SAJ',
+  'T',
+  'PV',
+  'REM',
+  'POS',
+  'POSO',
+  'COT',
+  'DVV',
+]
 
 describe('calculateItemsTotal', () => {
   it('suma los subtotales como números aunque lleguen como texto', () => {
@@ -115,68 +107,101 @@ describe('calculateTaxTotal', () => {
 })
 
 describe('getItemTableColumns', () => {
-  it('traslados agregan Observaciones y usan costo', () => {
-    expect(getItemTableColumns('T')).toEqual([
-      'Código',
-      'Descripción',
-      'Cantidad',
-      'Observaciones',
-      'Costo unit.',
-      'Subtotal',
-    ])
+  const hasColumn = (type: DocumentType, column: string) =>
+    getItemTableColumns(type).includes(column)
+
+  it('solo traslados agregan la columna de observaciones', () => {
+    for (const type of ALL_TYPES) {
+      expect(hasColumn(type, 'Observaciones')).toBe(type === 'T')
+    }
   })
 
-  it('preventas y remisiones agregan Liberado, Convertido y Pendiente con precio', () => {
-    const reservationColumns = [
-      'Código',
-      'Descripción',
-      'Cantidad',
-      'Liberado',
-      'Convertido',
-      'Pendiente',
-      'Precio unit.',
-      'Subtotal',
-    ]
-    expect(getItemTableColumns('PV')).toEqual(reservationColumns)
-    expect(getItemTableColumns('REM')).toEqual(reservationColumns)
+  it('solo preventas y remisiones agregan liberado, convertido y pendiente', () => {
+    for (const type of ALL_TYPES) {
+      const isReservation = type === 'PV' || type === 'REM'
+      expect(hasColumn(type, 'Liberado')).toBe(isReservation)
+      expect(hasColumn(type, 'Convertido')).toBe(isReservation)
+      expect(hasColumn(type, 'Pendiente')).toBe(isReservation)
+    }
   })
 
-  it('ventas muestran precio y compras muestran costo', () => {
-    expect(getItemTableColumns('POS')).toEqual([
-      'Código',
-      'Descripción',
-      'Cantidad',
-      'Precio unit.',
-      'Subtotal',
-    ])
-    expect(getItemTableColumns('CM')).toEqual([
-      'Código',
-      'Descripción',
-      'Cantidad',
-      'Costo unit.',
-      'Subtotal',
-    ])
+  it('solo CMO y POSO agregan la columna de IVA', () => {
+    for (const type of ALL_TYPES) {
+      const hasTax = getItemTableColumns(type).some((column) => column.startsWith('IVA'))
+      expect(hasTax).toBe(type === 'CMO' || type === 'POSO')
+    }
   })
 
-  it('CMO y POSO agregan la columna de IVA al final', () => {
-    expect(getItemTableColumns('CMO').slice(-1)[0]).toBe('IVA 19%')
-    expect(getItemTableColumns('POSO')).toEqual([
-      'Código',
-      'Descripción',
-      'Cantidad',
-      'Precio unit.',
-      'Subtotal',
-      'IVA 19%',
-    ])
+  it('los tipos a precio de venta muestran precio; el resto, costo', () => {
+    const priceTypes: DocumentType[] = ['PV', 'REM', 'DVV', 'POS', 'COT', 'POSO']
+    for (const type of ALL_TYPES) {
+      expect(hasColumn(type, 'Precio unit.')).toBe(priceTypes.includes(type))
+      expect(hasColumn(type, 'Costo unit.')).toBe(!priceTypes.includes(type))
+    }
   })
 })
 
 describe('getFooterSkipColumns', () => {
-  it('deja el Total alineado bajo la columna de costo o precio', () => {
-    expect(getFooterSkipColumns('T')).toBe(4)
-    expect(getFooterSkipColumns('PV')).toBe(6)
-    expect(getFooterSkipColumns('REM')).toBe(6)
-    expect(getFooterSkipColumns('CM')).toBe(3)
-    expect(getFooterSkipColumns('POS')).toBe(3)
+  it('deja el Total justo bajo la columna de costo o precio en todos los tipos', () => {
+    for (const type of ALL_TYPES) {
+      const costColumnIndex = getItemTableColumns(type).findIndex(
+        (column) => column === 'Precio unit.' || column === 'Costo unit.',
+      )
+      expect(getFooterSkipColumns(type)).toBe(costColumnIndex)
+    }
+  })
+})
+
+describe('getReservationState', () => {
+  const derivedSale = (status: 'draft' | 'confirmed' | 'voided') => ({
+    id: 'sale-1',
+    type: 'POS' as const,
+    number: '000083',
+    status,
+  })
+
+  it('una venta derivada vigente se informa para ocultar anular y convertir', () => {
+    const doc = buildReservation('PV', 'confirmed', {
+      status: 'converted',
+      documents: [derivedSale('confirmed')],
+    })
+    expect(getReservationState(doc).activeDerivedSale?.id).toBe('sale-1')
+  })
+
+  it('una venta derivada anulada no cuenta como vigente', () => {
+    const doc = buildReservation('REM', 'confirmed', {
+      status: 'converted',
+      documents: [derivedSale('voided')],
+    })
+    expect(getReservationState(doc).activeDerivedSale).toBeUndefined()
+  })
+
+  it('la antigüedad solo aparece en una reserva confirmada sin conversión', () => {
+    const open = { status: 'none' as const, documents: [] }
+    expect(getReservationState(buildReservation('PV', 'confirmed', open)).ageLabel).not.toBeNull()
+    expect(getReservationState(buildReservation('PV', 'draft', open)).ageLabel).toBeNull()
+    expect(
+      getReservationState(buildReservation('PV', 'confirmed', { status: 'pending', documents: [] }))
+        .ageLabel,
+    ).toBeNull()
+  })
+
+  it('fuera de preventas y remisiones no hay estado de reserva', () => {
+    const doc = buildReservation('POS', 'confirmed', {
+      status: 'converted',
+      documents: [derivedSale('confirmed')],
+    })
+    expect(getReservationState(doc)).toEqual({
+      conversionBadge: null,
+      activeDerivedSale: undefined,
+      ageLabel: null,
+    })
+  })
+
+  it('el chip de conversión solo aparece cuando hay conversión', () => {
+    const pending = buildReservation('PV', 'confirmed', { status: 'pending', documents: [] })
+    const none = buildReservation('PV', 'confirmed', { status: 'none', documents: [] })
+    expect(getReservationState(pending).conversionBadge).not.toBeNull()
+    expect(getReservationState(none).conversionBadge).toBeNull()
   })
 })

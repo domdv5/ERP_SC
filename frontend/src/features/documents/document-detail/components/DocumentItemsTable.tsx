@@ -10,8 +10,8 @@ import {
   calculateTaxTotal,
   getFooterSkipColumns,
   getItemTableColumns,
-  isOfficialType as isOfficialDocumentType,
-  isReservationType as isReservationDocumentType,
+  isOfficialType,
+  isReservationType,
 } from '../document-detail.rules'
 
 interface DocumentItemsTableProps {
@@ -21,8 +21,6 @@ interface DocumentItemsTableProps {
 
 export function DocumentItemsTable({ doc, missingStock }: DocumentItemsTableProps) {
   const missingStockByProduct = new Map(missingStock.map((item) => [item.productId, item]))
-  const isOfficialType = isOfficialDocumentType(doc.type)
-  const isReservationType = isReservationDocumentType(doc.type)
   const itemTax = (item: (typeof doc.documentItems)[number]) => Number(item.taxAmount ?? 0)
   const itemUnitCost = (item: (typeof doc.documentItems)[number]) =>
     calculateItemUnitCost(item, doc.type)
@@ -95,7 +93,7 @@ export function DocumentItemsTable({ doc, missingStock }: DocumentItemsTableProp
                         <span className="truncate block">{item.observaciones || '—'}</span>
                       </td>
                     )}
-                    {isReservationType && (
+                    {isReservationType(doc.type) && (
                       <>
                         <td className="px-5 py-3.5 text-content">
                           {(item.releasedQuantity ?? 0).toLocaleString('es-CO')}
@@ -121,7 +119,7 @@ export function DocumentItemsTable({ doc, missingStock }: DocumentItemsTableProp
                     <td className="px-5 py-3.5 text-content font-semibold">
                       {itemSubtotal(item) > 0 ? formatCOP(itemSubtotal(item)) : '—'}
                     </td>
-                    {isOfficialType && (
+                    {isOfficialType(doc.type) && (
                       <td className="px-5 py-3.5 text-content font-semibold">
                         {itemTax(item) > 0 ? formatCOP(itemTax(item)) : '—'}
                       </td>
@@ -131,7 +129,7 @@ export function DocumentItemsTable({ doc, missingStock }: DocumentItemsTableProp
               })}
             </tbody>
             <tfoot>
-              {isOfficialType ? (
+              {isOfficialType(doc.type) ? (
                 <>
                   <tr className="border-t border-ui-border bg-surface-raised">
                     <td colSpan={footerSkipCols} />

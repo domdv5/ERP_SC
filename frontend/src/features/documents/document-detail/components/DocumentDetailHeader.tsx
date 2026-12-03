@@ -5,8 +5,7 @@ import { cn } from '@/lib/utils'
 import { docNumber, formatBogotaDateLong } from '@/lib/format'
 import { DOC_TYPE_ACCENT, DOCUMENT_VOID_REASON_LABELS } from '../../documents.constants'
 import { DOC_TYPE_BADGE, DOC_STATUS_BADGE } from '@/lib/document-badges'
-import { isOfficialType as isOfficialDocumentType } from '../document-detail.rules'
-import { getPresaleState } from '../document-detail.utils'
+import { isOfficialType, getReservationState } from '../document-detail.rules'
 import type { DocumentActions } from '../hooks/useDocumentActions'
 import { DocumentActionButtons } from './DocumentActionButtons'
 
@@ -29,12 +28,11 @@ export function DocumentDetailHeader({
   const statusInfo = DOC_STATUS_BADGE[doc.status]
   const isDraft = doc.status === 'draft'
   const isVoided = doc.status === 'voided'
-  const isOfficialType = isOfficialDocumentType(doc.type)
   const voidReasonText =
     doc.voidReason === 'otro'
       ? doc.voidReasonOther
       : doc.voidReason && DOCUMENT_VOID_REASON_LABELS[doc.voidReason]
-  const { conversionBadge: presaleConversionBadge } = getPresaleState(doc)
+  const { conversionBadge } = getReservationState(doc)
 
   return (
     <>
@@ -43,7 +41,7 @@ export function DocumentDetailHeader({
         <div className="flex items-center gap-3 px-5 py-4 rounded-2xl bg-red-500/10 border-2 border-red-500/40">
           <XCircle className="w-5 h-5 text-red-500 shrink-0" />
           <p className="text-sm text-red-600 dark:text-red-400 font-medium">
-            {isOfficialType
+            {isOfficialType(doc.type)
               ? 'Esta operación fue anulada. Ya no cuenta en el libro de facturas.'
               : 'Esta operación fue anulada. Los movimientos de inventario fueron revertidos.'}
           </p>
@@ -82,9 +80,9 @@ export function DocumentDetailHeader({
                     Con factura
                   </span>
                 )}
-                {presaleConversionBadge && (
-                  <span className={cn('pill-stamp', presaleConversionBadge.className)}>
-                    {presaleConversionBadge.label}
+                {conversionBadge && (
+                  <span className={cn('pill-stamp', conversionBadge.className)}>
+                    {conversionBadge.label}
                   </span>
                 )}
               </div>

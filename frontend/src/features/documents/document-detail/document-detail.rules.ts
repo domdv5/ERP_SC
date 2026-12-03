@@ -1,6 +1,7 @@
-import { SALE_PRICE_TYPES } from '../documents.constants'
+import { PV_CONVERSION_BADGE, SALE_PRICE_TYPES } from '../documents.constants'
 import { calculateItemSubtotal } from '../documents.rules'
-import type { DocumentDetailItem, DocumentType } from '../types'
+import type { DocumentDetail, DocumentDetailItem, DocumentType } from '../types'
+import { daysSince, formatDaysSince } from '@/lib/utils'
 
 // CMO: valores sin IVA; POSO: precio con IVA y subtotal/IVA separados por línea; IVA 19% guardado aparte; no mueven inventario ni cuentas.
 export function isOfficialType(docType: DocumentType) {
@@ -53,4 +54,20 @@ export function getItemTableColumns(docType: DocumentType) {
 // Celdas vacías del pie antes del "Total", para alinearlo bajo la columna de costo o precio.
 export function getFooterSkipColumns(docType: DocumentType) {
   return docType === 'T' ? 4 : isReservationType(docType) ? 6 : 3
+}
+
+export function getReservationState(doc: DocumentDetail) {
+  const isReservation = isReservationType(doc.type)
+  // Bloque de estado de conversión que arma el backend; solo llega en preventas y remisiones, y aun así puede venir vacío.
+  const conversion = isReservation ? doc.pv?.conversion : undefined
+  const conversionBadge =
+    conversion && conversion.status !== 'none' ? PV_CONVERSION_BADGE[conversion.status] : null
+  // Mientras haya una venta derivada vigente no se puede anular ni volver a convertir.
+  const activeDerivedSale = conversion?.documents.find((derived) => derived.status !== 'voided')
+  // Antigüedad solo mientras la reserva sigue abierta: confirmada y sin conversión en curso ni hecha.
+  const ageLabel =
+    isReservation && doc.status === 'confirmed' && conversion?.status === 'none'
+      ? formatDaysSince(daysSince(doc.createdAt))
+      : null
+  return { conversionBadge, activeDerivedSale, ageLabel }
 }

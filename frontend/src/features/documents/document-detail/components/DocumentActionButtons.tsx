@@ -17,9 +17,8 @@ import { canChangeDocument, canVoidDocument } from '@/lib/document-permissions'
 import { useAuthStore } from '@/stores/auth.store'
 import { PRINTABLE_TYPES } from '../../documents.constants'
 import { hasPendingItems } from '../../pending-items.rules'
-import { isReservationType as isReservationDocumentType } from '../document-detail.rules'
+import { isReservationType, getReservationState } from '../document-detail.rules'
 import { DOCUMENT_DETAIL_BY_TYPE } from '../document-detail.constants'
-import { getPresaleState } from '../document-detail.utils'
 import { useCanSeeDocumentType } from '../hooks/useCanSeeDocumentType'
 import type { DocumentActions } from '../hooks/useDocumentActions'
 
@@ -34,16 +33,16 @@ export function DocumentActionButtons({ doc, actions }: DocumentActionButtonsPro
   const canConvertPV = usePermission('document.convert.PV')
   const canReleaseREM = usePermission('document.release.REM')
   const canConvertREM = usePermission('document.convert.REM')
-  const canDuplicateCM = usePermission('document.create.CM')
+  // Duplicar crea un documento nuevo del mismo tipo: exige el permiso de crear ese tipo.
+  const canCreateSameType = usePermission(`document.create.${doc.type}`)
   const userPermissions = useAuthStore((state) => state.user?.permissions)
   const canSeeType = useCanSeeDocumentType()
 
   const isDraft = doc.status === 'draft'
   const isConfirmed = doc.status === 'confirmed'
-  const isReservationType = isReservationDocumentType(doc.type)
   const canRelease = doc.type === 'PV' ? canReleasePV : doc.type === 'REM' ? canReleaseREM : false
   const canConvert = doc.type === 'PV' ? canConvertPV : doc.type === 'REM' ? canConvertREM : false
-  const { activeDerived: pvActiveDerived } = getPresaleState(doc)
+  const { activeDerivedSale } = getReservationState(doc)
   const config = DOCUMENT_DETAIL_BY_TYPE[doc.type]
 
   return (
@@ -79,7 +78,7 @@ export function DocumentActionButtons({ doc, actions }: DocumentActionButtonsPro
           </button>
         </>
       )}
-      {config.canDuplicate && canDuplicateCM && (
+      {config.canDuplicate && canCreateSameType && (
         <button
           onClick={() => actions.duplicateCurrentDocument()}
           disabled={actions.isDuplicating}
@@ -93,7 +92,7 @@ export function DocumentActionButtons({ doc, actions }: DocumentActionButtonsPro
           Duplicar
         </button>
       )}
-      {isConfirmed && isReservationType && canRelease && (
+      {isConfirmed && isReservationType(doc.type) && canRelease && (
         <button
           onClick={() => actions.setReleaseOpen(true)}
           className="btn-secondary flex items-center gap-2 px-3 py-2 text-sm"
@@ -102,7 +101,7 @@ export function DocumentActionButtons({ doc, actions }: DocumentActionButtonsPro
           Liberar Stock
         </button>
       )}
-      {isConfirmed && isReservationType && canConvert && !pvActiveDerived && (
+      {isConfirmed && isReservationType(doc.type) && canConvert && !activeDerivedSale && (
         // La conversión real ocurre en el checkout, precargado con este documento; se deshabilita sin cantidad pendiente.
         <button
           type="button"
@@ -121,23 +120,23 @@ export function DocumentActionButtons({ doc, actions }: DocumentActionButtonsPro
           Convertir a venta
         </button>
       )}
-      {isReservationType &&
-        pvActiveDerived &&
+      {isReservationType(doc.type) &&
+        activeDerivedSale &&
         // Ya hay una venta derivada vigente (borrador o confirmada): en vez de anular o
         // convertir, se ofrece ir directo a esa venta. El backend igual lo rechaza si se intenta.
-        (canSeeType(pvActiveDerived.type) ? (
+        (canSeeType(activeDerivedSale.type) ? (
           <button
             type="button"
-            onClick={() => navigate(`/documents/${pvActiveDerived.id}`)}
+            onClick={() => navigate(`/documents/${activeDerivedSale.id}`)}
             className="btn-secondary flex items-center gap-2 px-3 py-2 text-sm"
           >
             <ShoppingCart className="w-4 h-4" />
-            Ver venta {docNumber(pvActiveDerived.type, pvActiveDerived.number)}
+            Ver venta {docNumber(activeDerivedSale.type, activeDerivedSale.number)}
           </button>
         ) : (
           <span className="flex items-center gap-2 px-3 py-2 text-sm text-content-muted">
             <ShoppingCart className="w-4 h-4" />
-            Venta {docNumber(pvActiveDerived.type, pvActiveDerived.number)}
+            Venta {docNumber(activeDerivedSale.type, activeDerivedSale.number)}
           </span>
         ))}
       {isConfirmed && PRINTABLE_TYPES.has(doc.type) && (
@@ -154,7 +153,7 @@ export function DocumentActionButtons({ doc, actions }: DocumentActionButtonsPro
           Imprimir
         </button>
       )}
-      {isConfirmed && !pvActiveDerived && canVoidDocument(doc.type, userPermissions ?? []) && (
+      {isConfirmed && !activeDerivedSale && canVoidDocument(doc.type, userPermissions ?? []) && (
         <button
           onClick={() => actions.setVoidOpen(true)}
           className="btn-secondary flex items-center gap-2 px-3 py-2 text-sm text-red-600 dark:text-red-400"

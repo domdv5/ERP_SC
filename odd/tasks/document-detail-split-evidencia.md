@@ -38,3 +38,15 @@ Navegador (base de desarrollo): POS-000080 (total $50.000, saldo aplicado −$50
 
 - Pantalla antes (página original, T1) vs después de T3: 36 documentos, 3 por cada uno de los 12 tipos con datos (CM, CMO, DVC, EAI, SAJ, T, PV, REM, POS, POSO, COT, DVV): texto y botones IDÉNTICOS, 0 errores.
 - RMDVC y PE: sin documentos en la base de desarrollo; su fila usa el mismo comportamiento por defecto que tenían (Tercero, pagos + bodega), verificado leyendo las condiciones originales.
+
+## Diálogo de faltantes (pedido del dueño, 2026-12-03)
+
+- Venta POS de 999 × PRD-1009 (disponible 8): la pantalla de venta crea el borrador POS-000084 y muestra "Stock insuficiente" (disponible 8 / solicitado 999 / falta 991).
+- Detalle de POS-000084 (página partida): chip "1 SIN STOCK"; "Confirmar" → backend 409 con `missingStock` → se abre `MissingStockDialog` con la misma fila. "Entendido" lo cierra. Borrador eliminado después.
+
+## Judgment Day (2026-12-03) y avisos corregidos
+
+- JD sobre 081c778: 2 jueces ciegos, 0 BLOCKER/CRITICAL → JUDGMENT: APPROVED (vitest 44/301, tsc, build OK). Avisos informativos JD-A-001..004, JD-B-001..004.
+- Corregidos a pedido del dueño ("si"): CLAUDE.md actualizado (JD-B-001); pruebas de columnas sin comparar rótulos, prueban la regla por tipo y que el Total quede bajo la columna de costo/precio (JD-A-001, JD-B-003); `getPresaleState` (.utils) → `getReservationState` en `.rules.ts` con pruebas (JD-A-002, JD-B-002); pruebas de costo/subtotal por ítem movidas a `documents.rules.test.ts` (JD-A-003); "Duplicar" usa `document.create.<tipo>` (JD-A-004, JD-B-004); alias `isReservationDocumentType`/`pvActiveDerived`/etc. eliminados (JD-B-004).
+- vitest 45/306, tsc OK. Mutaciones nuevas: M8 venta anulada cuenta como vigente, M9 antigüedad en borradores, M5 pie desalineado, M10 IVA en todos → todas DETECTADAS y restauradas.
+- Pantalla: 36 documentos idénticos a la versión original, 0 errores.

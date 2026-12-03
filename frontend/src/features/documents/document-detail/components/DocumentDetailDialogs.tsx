@@ -5,10 +5,7 @@ import { VoidDocumentDialog } from '../../components/VoidDocumentDialog'
 import { MissingStockDialog } from '../../components/MissingStockDialog'
 import { ReleaseItemsDialog } from '../../form/ReleaseItemsDialog'
 import { docNumber } from '@/lib/format'
-import {
-  isOfficialType as isOfficialDocumentType,
-  isReservationType as isReservationDocumentType,
-} from '../document-detail.rules'
+import { isOfficialType, isReservationType } from '../document-detail.rules'
 import type { DocumentActions } from '../hooks/useDocumentActions'
 
 interface DocumentDetailDialogsProps {
@@ -19,8 +16,6 @@ interface DocumentDetailDialogsProps {
 
 export function DocumentDetailDialogs({ doc, missingStock, actions }: DocumentDetailDialogsProps) {
   const docRef = docNumber(doc.type, doc.number)
-  const isOfficialType = isOfficialDocumentType(doc.type)
-  const isReservationType = isReservationDocumentType(doc.type)
 
   return (
     <>
@@ -28,7 +23,7 @@ export function DocumentDetailDialogs({ doc, missingStock, actions }: DocumentDe
       <ConfirmDialog
         open={actions.confirmOpen}
         title="Confirmar operación"
-        description={`Al confirmar ${docRef}, ${isOfficialType ? 'quedará registrada en el libro de facturas; no se mueve inventario ni cuentas.' : 'se ejecutarán los movimientos de inventario correspondientes.'} Esta acción no se puede deshacer directamente (solo anulando la operación después).`}
+        description={`Al confirmar ${docRef}, ${isOfficialType(doc.type) ? 'quedará registrada en el libro de facturas; no se mueve inventario ni cuentas.' : 'se ejecutarán los movimientos de inventario correspondientes.'} Esta acción no se puede deshacer directamente (solo anulando la operación después).`}
         confirmLabel="Confirmar operación"
         confirmClass="btn-primary"
         isPending={actions.isConfirming}
@@ -48,7 +43,7 @@ export function DocumentDetailDialogs({ doc, missingStock, actions }: DocumentDe
         open={actions.voidOpen}
         type={doc.type}
         description={
-          isOfficialType
+          isOfficialType(doc.type)
             ? `Al anular ${docRef}, dejará de contar en el libro de facturas. Esta acción no se puede deshacer.`
             : `Al anular ${docRef}, todos los movimientos de inventario generados por esta operación serán revertidos. Esta acción afecta el stock y no se puede deshacer.`
         }
@@ -77,7 +72,7 @@ export function DocumentDetailDialogs({ doc, missingStock, actions }: DocumentDe
       />
 
       {/* Release reserved items — preventas (PV) y remisiones (REM) confirmadas */}
-      {isReservationType && (
+      {isReservationType(doc.type) && (
         <ReleaseItemsDialog
           open={actions.releaseOpen}
           doc={doc}
