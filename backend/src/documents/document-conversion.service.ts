@@ -55,6 +55,7 @@ export class DocumentConversionService {
       type: DocumentType.CM,
       date: new Date().toISOString(),
       thirdPartyId: source.thirdPartyId ?? undefined,
+      receiverId: source.receiverId ?? undefined,
       items: source.documentItems.map((item) => ({
         productId: item.productId,
         quantity: item.quantity,
@@ -84,6 +85,7 @@ export class DocumentConversionService {
           // tienda activa cambió, el duplicado apunta a la bodega vieja (aceptado por ahora).
           warehouseId: source.warehouseId,
           thirdPartyId: source.thirdPartyId,
+          receiverId: source.receiverId,
           notes: source.notes,
           documentItems: {
             create: items.map((item) => ({

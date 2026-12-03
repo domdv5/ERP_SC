@@ -88,7 +88,9 @@ export function WarehouseForm({
             </FormField>
 
             <FormField label="Tipo">
-              <FormSelect {...register('type')}>
+              <FormSelect
+                {...(isEdit ? { value: defaultValues.type, disabled: true } : register('type'))}
+              >
                 <option value="warehouse">Bodega</option>
                 <option value="store">Almacén</option>
               </FormSelect>
