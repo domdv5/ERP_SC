@@ -18,7 +18,6 @@ export interface CreateWarehousePayload {
 export interface UpdateWarehousePayload {
   name?: string
   type?: WarehouseType
-  active?: boolean
 }
 
 export interface CreateZonePayload {
@@ -26,7 +25,6 @@ export interface CreateZonePayload {
 }
 export interface UpdateZonePayload {
   name?: string
-  active?: boolean
 }
 
 export interface CreateBinPayload {
@@ -34,7 +32,6 @@ export interface CreateBinPayload {
 }
 export interface UpdateBinPayload {
   code?: number
-  active?: boolean
 }
 
 export type SelectionKind = 'warehouse' | 'zone' | 'bin'

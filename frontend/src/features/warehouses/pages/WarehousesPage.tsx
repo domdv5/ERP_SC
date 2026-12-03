@@ -116,7 +116,7 @@ export default function WarehousesPage() {
 
   const { mutate: update, isPending: isUpdating } = useMutation({
     mutationFn: ({ id, payload }: { id: string; payload: WarehouseFormValues }) =>
-      updateWarehouse(id, { name: payload.name, type: payload.type, active: payload.active }),
+      updateWarehouse(id, { name: payload.name, type: payload.type }),
     onSuccess: () => {
       invalidateList()
       invalidateDetail()
@@ -146,7 +146,7 @@ export default function WarehousesPage() {
       warehouseId: string
       zoneId: string
       payload: ZoneFormValues
-    }) => updateZone(warehouseId, zoneId, payload),
+    }) => updateZone(warehouseId, zoneId, { name: payload.name }),
     onSuccess: () => {
       invalidateAllWarehouses()
       setZoneModal(null)
@@ -184,7 +184,7 @@ export default function WarehousesPage() {
       zoneId: string
       binId: string
       payload: BinFormValues
-    }) => updateBin(warehouseId, zoneId, binId, payload),
+    }) => updateBin(warehouseId, zoneId, binId, { code: payload.code }),
     onSuccess: () => {
       invalidateAllWarehouses()
       setBinModal(null)

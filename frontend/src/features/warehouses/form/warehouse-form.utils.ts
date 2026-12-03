@@ -5,6 +5,5 @@ export function mapWarehouseToFormValues(warehouse?: WarehouseListItem): Warehou
   return {
     name: warehouse?.name ?? '',
     type: warehouse?.type ?? 'warehouse',
-    active: warehouse?.active ?? true,
   }
 }

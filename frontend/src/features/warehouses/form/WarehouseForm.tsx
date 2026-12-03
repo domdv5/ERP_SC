@@ -32,7 +32,6 @@ export function WarehouseForm({
     defaultValues: {
       name: '',
       type: 'warehouse',
-      active: true,
     },
   })
 
@@ -94,19 +93,6 @@ export function WarehouseForm({
                 <option value="store">Almacén</option>
               </FormSelect>
             </FormField>
-
-            {isEdit && (
-              <FormField label="Estado">
-                <label className="flex items-center gap-3 cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    {...register('active')}
-                    className="w-4 h-4 rounded border-ui-border-medium accent-brand-secondary"
-                  />
-                  <span className="text-sm text-content-secondary">Activa</span>
-                </label>
-              </FormField>
-            )}
           </div>
 
           {/* Footer */}
