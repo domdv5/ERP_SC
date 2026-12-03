@@ -22,8 +22,8 @@ Una migración que agrega CHECKs donde hoy la base no protege nada (tesorería y
 ## Tasks
 
 - T1 — S1-S7, S9 — prisma-db-architect — migración + verificación — commit: 26203a0
-- T3 — S10-S13 — nestjs-code-crafter — arreglos de código que destaparon los CHECKs — commit: (este commit)
-- T2 — S1-S13 — gentle-ai-verify — verificación independiente (Risk: item 1) — commit: n/a
+- T3 — S10-S13 — nestjs-code-crafter — arreglos de código que destaparon los CHECKs — commit: 4a05292
+- T2 — S1-S13 — gentle-ai-verify — verificación independiente (Risk: item 1) — commit: n/a — S1-S13 pasan, sin bloqueantes
 
 ## Log
 
@@ -35,3 +35,4 @@ Una migración que agrega CHECKs donde hoy la base no protege nada (tesorería y
 - L6 (dueño, respuestas): devolución $0 → "No crear saldo a favor si es $0 (Recomendado)"; costo promedio → "Sí, nunca menor a 0 (Recomendado)"; precio mínimo → "Sí, 400 con mensaje claro (Recomendado)"; error 500 → "Sí, 400 genérico en español (Recomendado)" (confirma tocar PrismaExceptionFilter).
 - L7 (T3): writer implementó S10-S13 con pruebas y mutaciones (950 tests). Revisión del parent: el clamp de S11 usaba `Math.round(x*10000)/10000 < 0`, que en JS da `-0` para −0.00005 (`Math.round(-0.5) === -0`) y dejaba pasar justo el caso hallado (Postgres lo guarda como −0.0001 y el CHECK lo rechaza). RED con prueba del caso exacto (2 unidades a $0 + compra 1 a $1000 → anular = −0.00005), fix `Math.max(avgCost, 0)`, GREEN: jest 90/951, tsc OK. TestModule ajeno borrado por pedido del dueño ("borralo").
 - L8 (base real, app): DVV-000029 con precio $0 confirmó sin saldo a favor y movió stock (2 u a costo 0); CM-000076 (1 a $1000) dejó promedio 333.3333 y al anularla volvió a 0.0000 sin error; PATCH /products con mínimo > venta, solo venta por debajo del mínimo guardado o ambos mal → 400 "El precio mínimo no puede ser mayor que el precio de venta"; válido → 200. S13 no alcanzable desde la app (todas las rutas ya validan antes); se probó con el error real de Prisma (P2039 + 23514) en transacción y con pruebas.
+- L9 (T2, gentle-ai-verify): S1-S13 pasan, sin bloqueantes. 25 CHECKs en la base con 0 violaciones; schema.prisma sin cambios, sin triggers, sin tocar mutación de BinStock/Inventory; filtro: solo cambia la rama de CHECK, P2002/P2025/P2003/P2007/500/ValidationError idénticos. Ninguna escritura de flujo normal viola un CHECK (DTOs con @IsPositive/@Min). No bloqueantes: rechazos con ROLLBACK no re-ejecutados por el verificador (evidencia L5/L8); si algún día hay descuento a nivel de documento, revisar `document.total >= 0`; `update` de producto con precio `null` toma el guardado. jest 90/951, tsc OK.
