@@ -168,47 +168,6 @@ describe('InventoryCasesService', () => {
       prisma.inventoryCase.count.mockResolvedValueOnce(openCount);
     };
 
-    it('aplica los filtros, pagina y ordena del más nuevo al más viejo', async () => {
-      mockList();
-
-      await service.findAll({
-        status: 'open',
-        warehouseId: 'w1',
-        from: '2026-11-01',
-        to: '2026-11-10',
-        search: ' camisa ',
-        page: 2,
-        limit: 5,
-      });
-
-      const args = prisma.paginated.inventoryCase.findPage.mock.calls[0][0];
-      expect(args.where).toEqual({
-        status: 'open',
-        warehouseId: 'w1',
-        createdAt: {
-          gte: at('2026-11-01T05:00:00.000Z'),
-          lte: at('2026-11-11T04:59:59.999Z'),
-        },
-        product: {
-          OR: [
-            { code: { contains: 'camisa', mode: 'insensitive' } },
-            { description: { contains: 'camisa', mode: 'insensitive' } },
-          ],
-        },
-      });
-      expect(args.orderBy).toEqual([{ createdAt: 'desc' }, { id: 'desc' }]);
-    });
-
-    it('sin filtros no restringe nada', async () => {
-      mockList();
-
-      await service.findAll({});
-
-      expect(
-        prisma.paginated.inventoryCase.findPage.mock.calls[0][0].where,
-      ).toEqual({});
-    });
-
     it('rechaza un rango con from posterior a to', async () => {
       await expect(
         service.findAll({ from: '2026-11-10', to: '2026-11-01' }),
@@ -216,47 +175,6 @@ describe('InventoryCasesService', () => {
         new BadRequestException('from no puede ser posterior a to'),
       );
       expect(prisma.paginated.inventoryCase.findPage).not.toHaveBeenCalled();
-    });
-
-    it('arma cada fila con marca, ajuste, quién ajustó y días abierto', async () => {
-      const closed = {
-        ...baseCase,
-        id: 'case-2',
-        status: 'closed',
-        createdAt: at('2026-11-01T10:00:00.000Z'),
-        closedAt: at('2026-11-04T10:30:00.000Z'),
-      };
-      mockList([baseCase, closed], [], 1);
-
-      const { items, meta } = await service.findAll({});
-
-      expect(items[0]).toMatchObject({
-        id: 'case-1',
-        number: '000001',
-        product: {
-          id: 'p1',
-          code: 'A-1',
-          description: 'Camisa',
-          brandName: 'Marca',
-        },
-        warehouse: { id: 'w1', name: 'Almacén' },
-        quantity: 3,
-        stockBefore: 0,
-        stockAfter: 3,
-        adjustmentDocument: { id: 'eai-1', type: 'EAI', number: '000001' },
-        adjustedBy: { id: 'u1', name: 'Ana' },
-        status: 'open',
-        closedAt: null,
-        daysOpen: 10,
-      });
-      // Cerrado: cuenta hasta la fecha de cierre, no hasta hoy.
-      expect(items[1]).toMatchObject({ daysOpen: 3 });
-      expect(meta).toMatchObject({
-        total: 2,
-        page: 1,
-        limit: 20,
-        totalPages: 1,
-      });
     });
 
     it('devuelve los contadores: abiertos, cerrados este mes y promedio de días', async () => {

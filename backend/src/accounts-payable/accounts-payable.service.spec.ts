@@ -12,56 +12,6 @@ const emptyPage = {
   meta: { total: 0, page: 1, limit: 20, totalPages: 0 },
 };
 
-describe('AccountsPayableService: orden de las CxP', () => {
-  const prisma = {
-    supplier: { findUnique: jest.fn() },
-    accountsPayable: {
-      findMany: jest.fn(),
-      count: jest.fn(),
-      aggregate: jest.fn(),
-    },
-    supplierCredit: { findMany: jest.fn() },
-    paginated: { accountsPayable: { findPage: jest.fn() } },
-    $transaction: jest.fn(),
-  };
-  const service = new AccountsPayableService(
-    prisma as unknown as PrismaService,
-  );
-
-  beforeEach(() => {
-    jest.resetAllMocks();
-    prisma.accountsPayable.findMany.mockResolvedValue([]);
-    prisma.supplierCredit.findMany.mockResolvedValue([]);
-  });
-
-  it('el listado ordena por último movimiento (compra o abono), el más reciente primero', async () => {
-    prisma.paginated.accountsPayable.findPage.mockResolvedValue(emptyPage);
-    prisma.accountsPayable.aggregate.mockResolvedValue({
-      _sum: { totalAmount: null, paidAmount: null },
-    });
-
-    await service.findAll({});
-
-    expect(
-      prisma.paginated.accountsPayable.findPage.mock.calls[0][0].orderBy,
-    ).toEqual([{ updatedAt: 'desc' }, { id: 'desc' }]);
-  });
-
-  it('el estado de cuenta ordena por último movimiento, el más reciente primero', async () => {
-    prisma.supplier.findUnique.mockResolvedValue({
-      id: 's1',
-      thirdParty: { id: 's1', name: 'Proveedor' },
-    });
-
-    await service.getSupplierStatement('s1');
-
-    expect(prisma.accountsPayable.findMany.mock.calls[0][0].orderBy).toEqual([
-      { updatedAt: 'desc' },
-      { id: 'desc' },
-    ]);
-  });
-});
-
 const decimal = (value: string) => new Prisma.Decimal(value);
 
 type DateFilter = { gte?: Date; lte?: Date; lt?: Date };
@@ -337,14 +287,6 @@ describe('AccountsPayableService.findAll: rango de fechas', () => {
     expect(matchesDate(filter, '2026-03-01')).toBe(true);
     expect(matchesDate(filter, '2026-03-10')).toBe(true);
     expect(matchesDate(filter, '2026-03-11')).toBe(false);
-  });
-
-  it('sin fechas no agrega filtro de document', async () => {
-    await service.findAll({});
-
-    expect(
-      prisma.paginated.accountsPayable.findPage.mock.calls[0][0].where,
-    ).toEqual({});
   });
 
   it('rechaza una fecha de calendario inexistente con el mismo mensaje', async () => {

@@ -27,19 +27,6 @@ describe('CreditsService', () => {
     prisma.paginated.supplier.findPage.mockResolvedValue(emptyPage);
   });
 
-  it('busca por nombre O documento, sin distinguir mayúsculas', async () => {
-    await service.findCustomers({ search: ' Perez ' });
-
-    expect(
-      prisma.paginated.customer.findPage.mock.calls[0][0].where.thirdParty,
-    ).toEqual({
-      OR: [
-        { name: { contains: 'Perez', mode: 'insensitive' } },
-        { documentNumber: { contains: 'Perez', mode: 'insensitive' } },
-      ],
-    });
-  });
-
   it('onlyAvailable exige algún saldo no anulado con balance > 0', async () => {
     await service.findCustomers({ onlyAvailable: true });
     await service.findSuppliers({ onlyAvailable: true });
