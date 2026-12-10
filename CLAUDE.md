@@ -217,8 +217,10 @@ El dueño del repo diseña y decide; la IA ejecuta. Objetivo: que el dueño enti
    y explica mejoras sin reescribirla. Sin "modo práctica", rige la regla TODO(human) de Routing Rules.
 7. **Qué lleva prueba (desde 2026-11-13)** — se prueba lo que, si se rompe, cuesta caro y no se ve a
    simple vista: reglas de dinero y stock (topes, cuadres, saldos), permisos, validaciones que bloquean
-   u obligan, cálculos con casos borde, y cada bug arreglado (una prueba que lo reproduce). No se
-   prueban textos, rótulos, nombres u orden de columnas, layout ni estilos, ni código que solo mueve
+   u obligan, cálculos con casos borde, y cada bug arreglado (una prueba que lo reproduce). Los
+   cálculos y los bugs arreglados también pasan por el filtro de "cuesta caro y no se ve": un bug de
+   orden de filas o un cálculo que solo se muestra en pantalla (ej. días abierto) no lleva prueba
+   (dueño, 2026-12-10). No se prueban textos, rótulos, nombres u orden de columnas, layout ni estilos, ni código que solo mueve
    datos sin decidir nada. Al delegar, el prompt pide pruebas solo de esa lista, nunca de copy o markup.
 
 ## graphify
