@@ -281,8 +281,8 @@ export class DocumentsQueryService {
       }),
     };
 
-    const { items, meta } = await this.prisma.paginated.document.findPage(
-      {
+    const [items, total] = await this.prisma.$transaction([
+      this.prisma.document.findMany({
         where,
         select: {
           id: true,
@@ -301,11 +301,16 @@ export class DocumentsQueryService {
           },
         },
         orderBy: [{ date: 'desc' }, { createdAt: 'desc' }],
-      },
-      { page, limit },
-    );
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      this.prisma.document.count({ where }),
+    ]);
 
-    return matchPendingContract({ items, meta });
+    return matchPendingContract({
+      items,
+      meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
+    });
   }
 
   /** Detalle pedido por un usuario: además del documento, valida que su rol pueda ver ese tipo. */

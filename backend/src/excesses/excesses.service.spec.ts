@@ -51,15 +51,15 @@ describe('ExcessesService', () => {
   const prisma = {
     customerCredit: {
       findUnique: jest.fn(),
+      findMany: jest.fn(),
+      count: jest.fn(),
       fields: { amount: { ref: 'customerCredit.amount' } },
     },
     supplierCredit: {
       findUnique: jest.fn(),
+      findMany: jest.fn(),
+      count: jest.fn(),
       fields: { amount: { ref: 'supplierCredit.amount' } },
-    },
-    paginated: {
-      customerCredit: { findPage: jest.fn() },
-      supplierCredit: { findPage: jest.fn() },
     },
     thirdParty: { findUnique: jest.fn() },
     customerBranch: { findFirst: jest.fn() },
@@ -70,15 +70,6 @@ describe('ExcessesService', () => {
     prisma as unknown as PrismaService,
     sequence as unknown as SequenceService,
   );
-
-  const mockEmptyPages = () => {
-    const emptyPage = {
-      items: [],
-      meta: { total: 0, page: 1, limit: 20, totalPages: 0 },
-    };
-    prisma.paginated.customerCredit.findPage.mockResolvedValue(emptyPage);
-    prisma.paginated.supplierCredit.findPage.mockResolvedValue(emptyPage);
-  };
 
   const expectNothingCreated = () => {
     expect(tx.customerCredit.create).not.toHaveBeenCalled();
@@ -571,13 +562,15 @@ describe('ExcessesService', () => {
 
   describe('findAll — búsqueda por número', () => {
     const numberTermOf = (table: 'customerCredit' | 'supplierCredit') => {
-      const call = prisma.paginated[table].findPage.mock.calls[0] as [
+      const call = prisma[table].findMany.mock.calls[0] as [
         { where: { OR: { number?: { contains: string } }[] } },
       ];
       return call[0].where.OR[0];
     };
 
-    beforeEach(mockEmptyPages);
+    beforeEach(() => {
+      prisma.$transaction.mockResolvedValue([[], 0]);
+    });
 
     it.each([
       'EXC-000012',
@@ -599,11 +592,13 @@ describe('ExcessesService', () => {
       { table: 'supplierCredit', partyType: 'supplier' },
     ] as const;
 
-    beforeEach(mockEmptyPages);
+    beforeEach(() => {
+      prisma.$transaction.mockResolvedValue([[], 0]);
+    });
 
     const whereOf = (table: 'customerCredit' | 'supplierCredit') =>
       (
-        prisma.paginated[table].findPage.mock.calls[0] as [
+        prisma[table].findMany.mock.calls[0] as [
           { where: Record<string, unknown> },
         ]
       )[0].where;
@@ -633,7 +628,7 @@ describe('ExcessesService', () => {
       async ({ table, partyType }) => {
         await service.findAll({ partyType, status: 'used' });
         await service.findAll({ partyType, status: 'voided' });
-        const calls = prisma.paginated[table].findPage.mock.calls as [
+        const calls = prisma[table].findMany.mock.calls as [
           { where: Record<string, unknown> },
         ][];
         expect(calls[0][0].where.status).toBe('used');

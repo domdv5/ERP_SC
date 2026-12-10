@@ -25,6 +25,7 @@ Rama `refactor/service-queries`. Cada etapa se planea en detalle (archivos, lín
 | T1 | S2, S3 | nestjs-code-crafter | 4843102 |
 | T1b | L9 | nestjs-code-crafter, commit aparte | (este commit) |
 | T1c | L11 | nestjs-code-crafter | (este commit) |
+| T1d | L13 | nestjs-code-crafter | (este commit) |
 | T2 | S2, S4 | plan pendiente de aprobación | |
 | T3 | S2, S5 | plan pendiente de aprobación | |
 | T4 | S2, S6 | plan pendiente de aprobación | |
@@ -43,3 +44,4 @@ Rama `refactor/service-queries`. Cada etapa se planea en detalle (archivos, lín
 - **L10** — Review nativa del commit 4843102 (lentes resilience, readability, reliability): aprobada y cerrada. Hallazgos no bloqueantes: (1) grupo B usa más conexiones por pedido (products hasta 4) al pasar de un `$transaction` a `Promise.all`; (2) `findPage` quedó sin prueba (decisión L8); (3) el tipo de `findPage` no prohíbe `distinct`/`cursor`, que el `count` ignoraría; (4) mocks sobrantes (`findMany`/`count`/`$transaction`) en specs de CxP/CxC; (5) este documento decía que existía la prueba de `findPage` (corregido). También se borraron (L8, con aval del orquestador) las 2 pruebas de excesses "el count usa el mismo where que las filas".
 - **L11** — Dueño: "nahhhhhh, si porfa" → volver los 6 listados del grupo B a como estaban antes del refactor (un solo `$transaction`, una conexión por pedido); `findPage` queda solo en los 7 del grupo A. Motivo: en el grupo B `Promise.all` ocupaba hasta 4 de las 10 conexiones del pool de `pg` por pedido.
 - **L12** — T1c hecho: los 5 services completos idénticos a b859bd3; en `documents-query` solo `findAll` revertido. 945/945 jest, `tsc` ok, 28/28 respuestas idénticas contra la base real.
+- **L13** — Judgment Day sobre b859bd3..ca92979: APPROVED, sin hallazgos graves. Dueño mantuvo el borrado de pruebas y cambió el hábito 7 (commit 2479710). Balance de `findPage`: −33 líneas en 7 listados, +65 de extensión, dos formas de paginar. Dueño: "vale" → deshacer `findPage` (extensión, línea en `PrismaService`, 7 listados vuelven a b859bd3, nota de `backend/CLAUDE.md`). Se mantienen las pruebas borradas y la regla nueva. La mejora real de lectura está en las etapas 2-4.

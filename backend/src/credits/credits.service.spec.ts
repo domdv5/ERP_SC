@@ -5,26 +5,23 @@ import { CreditsService } from './credits.service';
 
 const money = (value: number) => new Prisma.Decimal(value);
 
-const emptyPage = {
-  items: [],
-  meta: { total: 0, page: 1, limit: 20, totalPages: 0 },
-};
-
 describe('CreditsService', () => {
   const prisma = {
-    customer: { findUnique: jest.fn() },
-    supplier: { findUnique: jest.fn() },
-    paginated: {
-      customer: { findPage: jest.fn() },
-      supplier: { findPage: jest.fn() },
-    },
+    customer: { findMany: jest.fn(), findUnique: jest.fn(), count: jest.fn() },
+    supplier: { findMany: jest.fn(), findUnique: jest.fn(), count: jest.fn() },
+    $transaction: jest.fn(),
   };
   const service = new CreditsService(prisma as unknown as PrismaService);
 
   beforeEach(() => {
     jest.resetAllMocks();
-    prisma.paginated.customer.findPage.mockResolvedValue(emptyPage);
-    prisma.paginated.supplier.findPage.mockResolvedValue(emptyPage);
+    prisma.$transaction.mockImplementation((queries: Promise<unknown>[]) =>
+      Promise.all(queries),
+    );
+    prisma.customer.findMany.mockResolvedValue([]);
+    prisma.customer.count.mockResolvedValue(0);
+    prisma.supplier.findMany.mockResolvedValue([]);
+    prisma.supplier.count.mockResolvedValue(0);
   });
 
   it('onlyAvailable exige algún saldo no anulado con balance > 0', async () => {
@@ -32,12 +29,12 @@ describe('CreditsService', () => {
     await service.findSuppliers({ onlyAvailable: true });
 
     expect(
-      prisma.paginated.customer.findPage.mock.calls[0][0].where.customerCredits,
+      prisma.customer.findMany.mock.calls[0][0].where.customerCredits,
     ).toEqual({
       some: { voidedAt: null, status: { not: 'voided' }, balance: { gt: 0 } },
     });
     expect(
-      prisma.paginated.supplier.findPage.mock.calls[0][0].where.supplierCredits,
+      prisma.supplier.findMany.mock.calls[0][0].where.supplierCredits,
     ).toEqual({ some: { status: { not: 'voided' }, balance: { gt: 0 } } });
   });
 
@@ -75,40 +72,38 @@ describe('CreditsService', () => {
     await service.findCustomers({});
 
     expect(
-      prisma.paginated.customer.findPage.mock.calls[0][0].where.customerCredits,
+      prisma.customer.findMany.mock.calls[0][0].where.customerCredits,
     ).toEqual({ some: {} });
   });
 
   it('el total disponible de la lista excluye anulados y saldos en cero', async () => {
-    prisma.paginated.customer.findPage.mockResolvedValue({
-      items: [
-        {
-          id: 'c1',
-          thirdParty: { name: 'Ana', documentNumber: '1' },
-          customerCredits: [
-            {
-              amount: money(100),
-              balance: money(60),
-              status: 'available',
-              voidedAt: null,
-            },
-            {
-              amount: money(80),
-              balance: money(0),
-              status: 'used',
-              voidedAt: null,
-            },
-            {
-              amount: money(500),
-              balance: money(500),
-              status: 'voided',
-              voidedAt: new Date(),
-            },
-          ],
-        },
-      ],
-      meta: { total: 1, page: 1, limit: 20, totalPages: 1 },
-    });
+    prisma.customer.findMany.mockResolvedValue([
+      {
+        id: 'c1',
+        thirdParty: { name: 'Ana', documentNumber: '1' },
+        customerCredits: [
+          {
+            amount: money(100),
+            balance: money(60),
+            status: 'available',
+            voidedAt: null,
+          },
+          {
+            amount: money(80),
+            balance: money(0),
+            status: 'used',
+            voidedAt: null,
+          },
+          {
+            amount: money(500),
+            balance: money(500),
+            status: 'voided',
+            voidedAt: new Date(),
+          },
+        ],
+      },
+    ]);
+    prisma.customer.count.mockResolvedValue(1);
 
     const result = await service.findCustomers({});
 

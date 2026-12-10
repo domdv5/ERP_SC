@@ -555,6 +555,7 @@ export class SupplierPaymentsService {
 
   async findAll(dto: FindAllSupplierPaymentsDto) {
     const { page = 1, limit = 20, supplierId, dateFrom, dateTo, number } = dto;
+    const skip = (page - 1) * limit;
 
     const where: Prisma.SupplierPaymentWhereInput = {
       ...(supplierId && { supplierId }),
@@ -567,31 +568,40 @@ export class SupplierPaymentsService {
       }),
     };
 
-    const { items, meta } =
-      await this.prisma.paginated.supplierPayment.findPage(
-        {
-          where,
-          select: {
-            id: true,
-            number: true,
-            date: true,
-            total: true,
-            cashTotal: true,
-            creditTotal: true,
-            createdAt: true,
-            voidedAt: true,
-            supplier: {
-              include: { thirdParty: { select: { id: true, name: true } } },
-            },
+    const [items, total] = await this.prisma.$transaction([
+      this.prisma.supplierPayment.findMany({
+        where,
+        select: {
+          id: true,
+          number: true,
+          date: true,
+          total: true,
+          cashTotal: true,
+          creditTotal: true,
+          createdAt: true,
+          voidedAt: true,
+          supplier: {
+            include: { thirdParty: { select: { id: true, name: true } } },
           },
-          // El consecutivo ya viene con ceros a la izquierda: ordenar por el
-          // string da el mismo orden que ordenar por el número real.
-          orderBy: { number: 'desc' },
         },
-        { page, limit },
-      );
+        skip,
+        take: limit,
+        // El consecutivo ya viene con ceros a la izquierda: ordenar por el
+        // string da el mismo orden que ordenar por el número real.
+        orderBy: { number: 'desc' },
+      }),
+      this.prisma.supplierPayment.count({ where }),
+    ]);
 
-    return matchListContract({ items, meta });
+    return matchListContract({
+      items,
+      meta: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+      },
+    });
   }
 
   async findOne(id: string) {

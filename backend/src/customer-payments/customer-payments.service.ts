@@ -796,6 +796,7 @@ export class CustomerPaymentsService {
       dateTo,
       number,
     } = dto;
+    const skip = (page - 1) * limit;
 
     const where: Prisma.CustomerPaymentWhereInput = {
       ...(clientId && { clientId }),
@@ -809,30 +810,31 @@ export class CustomerPaymentsService {
       }),
     };
 
-    const { items, meta } =
-      await this.prisma.paginated.customerPayment.findPage(
-        {
-          where,
-          select: {
-            id: true,
-            number: true,
-            date: true,
-            total: true,
-            discountAmount: true,
-            createdAt: true,
-            voidedAt: true,
-            customerBranch: { select: { id: true, name: true } },
-            client: {
-              include: { thirdParty: { select: { id: true, name: true } } },
-            },
-            creditApplications: { select: { amount: true } },
+    const [items, total] = await this.prisma.$transaction([
+      this.prisma.customerPayment.findMany({
+        where,
+        select: {
+          id: true,
+          number: true,
+          date: true,
+          total: true,
+          discountAmount: true,
+          createdAt: true,
+          voidedAt: true,
+          customerBranch: { select: { id: true, name: true } },
+          client: {
+            include: { thirdParty: { select: { id: true, name: true } } },
           },
-          // El consecutivo ya viene con ceros a la izquierda: ordenar por el
-          // string da el mismo orden que ordenar por el número real.
-          orderBy: { number: 'desc' },
+          creditApplications: { select: { amount: true } },
         },
-        { page, limit },
-      );
+        skip,
+        take: limit,
+        // El consecutivo ya viene con ceros a la izquierda: ordenar por el
+        // string da el mismo orden que ordenar por el número real.
+        orderBy: { number: 'desc' },
+      }),
+      this.prisma.customerPayment.count({ where }),
+    ]);
 
     return matchListContract({
       items: items.map(({ creditApplications, ...customerPayment }) => ({
@@ -843,7 +845,12 @@ export class CustomerPaymentsService {
           new Prisma.Decimal(0),
         ),
       })),
-      meta,
+      meta: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+      },
     });
   }
 
