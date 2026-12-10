@@ -79,7 +79,6 @@ describe('InventoryCasesService', () => {
       updateMany: jest.fn(),
     },
     inventoryMovement: { findFirst: jest.fn(), findMany: jest.fn() },
-    paginated: { inventoryCase: { findPage: jest.fn() } },
   };
   const service = new InventoryCasesService(prisma as unknown as PrismaService);
 
@@ -155,17 +154,12 @@ describe('InventoryCasesService', () => {
       closedThisMonth: unknown[] = [],
       openCount = 0,
     ) => {
-      prisma.paginated.inventoryCase.findPage.mockResolvedValueOnce({
-        items,
-        meta: {
-          total: items.length,
-          page: 1,
-          limit: 20,
-          totalPages: Math.ceil(items.length / 20),
-        },
-      });
-      prisma.inventoryCase.findMany.mockResolvedValueOnce(closedThisMonth);
-      prisma.inventoryCase.count.mockResolvedValueOnce(openCount);
+      prisma.inventoryCase.findMany
+        .mockResolvedValueOnce(items)
+        .mockResolvedValueOnce(closedThisMonth);
+      prisma.inventoryCase.count
+        .mockResolvedValueOnce(items.length)
+        .mockResolvedValueOnce(openCount);
     };
 
     it('rechaza un rango con from posterior a to', async () => {
@@ -174,7 +168,7 @@ describe('InventoryCasesService', () => {
       ).rejects.toThrow(
         new BadRequestException('from no puede ser posterior a to'),
       );
-      expect(prisma.paginated.inventoryCase.findPage).not.toHaveBeenCalled();
+      expect(prisma.inventoryCase.findMany).not.toHaveBeenCalled();
     });
 
     it('devuelve los contadores: abiertos, cerrados este mes y promedio de días', async () => {
@@ -204,11 +198,11 @@ describe('InventoryCasesService', () => {
       // (2 + 5 + 0.33) / 3 = 2.44 → 2.4
       expect(meta.avgDaysToClose).toBe(2.4);
       // Los contadores no se recortan por los filtros de la bandeja.
-      expect(prisma.inventoryCase.count.mock.calls[0][0]).toEqual({
+      expect(prisma.inventoryCase.count.mock.calls[1][0]).toEqual({
         where: { status: 'open' },
       });
       expect(
-        prisma.inventoryCase.findMany.mock.calls[0][0].where.closedAt,
+        prisma.inventoryCase.findMany.mock.calls[1][0].where.closedAt,
       ).toEqual({ gte: at('2026-11-01T05:00:00.000Z') });
     });
 

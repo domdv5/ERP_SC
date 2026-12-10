@@ -13,22 +13,18 @@ const sellerUser = {
 const readOnlyUser = { permissions: ['thirdparty.read'] } as JwtPayload;
 
 describe('ThirdPartiesService.findAll — cupo del cliente', () => {
-  const findPage = jest.fn();
+  const findMany = jest.fn();
   const count = jest.fn();
-  const prisma = {
-    thirdParty: { count },
-    paginated: { thirdParty: { findPage } },
-  };
-  const service = new ThirdPartiesService(prisma as unknown as PrismaService);
+  const service = new ThirdPartiesService({
+    thirdParty: { findMany, count },
+    $transaction: (ops: Promise<unknown>[]) => Promise.all(ops),
+  } as unknown as PrismaService);
 
   beforeEach(() => {
-    findPage.mockReset().mockResolvedValue({
-      items: [
-        { id: 'c1', customer: { id: 'c1' } },
-        { id: 's1', customer: null },
-      ],
-      meta: { total: 2, page: 1, limit: 20, totalPages: 1 },
-    });
+    findMany.mockReset().mockResolvedValue([
+      { id: 'c1', customer: { id: 'c1' } },
+      { id: 's1', customer: null },
+    ]);
     count.mockReset().mockResolvedValue(2);
     mockedSummaries
       .mockReset()

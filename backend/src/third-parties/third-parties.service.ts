@@ -77,6 +77,7 @@ export class ThirdPartiesService {
       isReceiver,
       isActive,
     } = findAllThirdPartiesDto;
+    const skip = (page - 1) * limit;
 
     const where: Prisma.ThirdPartyWhereInput = {
       isActive: isActive !== undefined ? isActive : true,
@@ -103,22 +104,23 @@ export class ThirdPartiesService {
       }),
     };
 
-    const [{ items, meta }, customerCount, supplierCount] = await Promise.all([
-      this.prisma.paginated.thirdParty.findPage(
-        {
+    const [items, total, customerCount, supplierCount] =
+      await this.prisma.$transaction([
+        this.prisma.thirdParty.findMany({
           where,
           include: {
             ...CITY_INCLUDE,
             customer: { include: ACTIVE_BRANCHES_INCLUDE },
             supplier: { include: { brands: { where: { active: true } } } },
           },
+          skip,
+          take: limit,
           orderBy: { createdAt: 'desc' },
-        },
-        { page, limit },
-      ),
-      this.prisma.thirdParty.count({ where: { ...where, isCustomer: true } }),
-      this.prisma.thirdParty.count({ where: { ...where, isSupplier: true } }),
-    ]);
+        }),
+        this.prisma.thirdParty.count({ where }),
+        this.prisma.thirdParty.count({ where: { ...where, isCustomer: true } }),
+        this.prisma.thirdParty.count({ where: { ...where, isSupplier: true } }),
+      ]);
 
     let listItems: Array<
       (typeof items)[number] & { credit?: CreditLimitSummary }
@@ -136,7 +138,14 @@ export class ThirdPartiesService {
 
     return matchListContract({
       items: listItems,
-      meta: { ...meta, customerCount, supplierCount },
+      meta: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+        customerCount,
+        supplierCount,
+      },
     });
   }
 

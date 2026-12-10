@@ -48,6 +48,7 @@ export class ProductsService {
       genderId,
       supplierId,
     } = findAllProductsDto;
+    const skip = (page - 1) * limit;
 
     // supplierId manda sobre brandId: filtra por las marcas activas de ese proveedor.
     const brandFilter = supplierId
@@ -78,23 +79,21 @@ export class ProductsService {
       }),
     };
 
-    const [{ items, meta }, activeCount, inStockCount, activeWarehouses] =
-      await Promise.all([
-        this.prisma.paginated.product.findPage(
-          {
-            where,
-            include: {
-              brand: true,
-              gender: true,
-              category: true,
-              inventoryRecords: {
-                select: { warehouseId: true, quantity: true },
-              },
-            },
-            orderBy: { createdAt: 'desc' },
+    const [items, total, activeCount, inStockCount, activeWarehouses] =
+      await this.prisma.$transaction([
+        this.prisma.product.findMany({
+          where,
+          include: {
+            brand: true,
+            gender: true,
+            category: true,
+            inventoryRecords: { select: { warehouseId: true, quantity: true } },
           },
-          { page, limit },
-        ),
+          skip,
+          take: limit,
+          orderBy: { createdAt: 'desc' },
+        }),
+        this.prisma.product.count({ where }),
         this.prisma.product.count({ where: { ...where, active: true } }),
         this.prisma.product.count({
           where: {
@@ -109,7 +108,7 @@ export class ProductsService {
         }),
       ]);
 
-    // Fuera de la consulta principal: necesita los ids de la página ya resuelta. PV y REM se cuentan aparte para columnas distintas.
+    // Fuera de la transacción principal: necesita los ids de la página ya resuelta. PV y REM se cuentan aparte para columnas distintas.
     const productIds = items.map((item) => item.id);
     const [reservedByProduct, remisionByProduct] = await Promise.all([
       getReservedByProduct(this.prisma, productIds, {
@@ -148,7 +147,14 @@ export class ProductsService {
           ),
         };
       }),
-      meta: { ...meta, activeCount, inStockCount },
+      meta: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+        activeCount,
+        inStockCount,
+      },
     });
   }
 

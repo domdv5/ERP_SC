@@ -199,6 +199,8 @@ export class AccountsPayableService {
     // Filtra document.date (la fecha que muestra la UI), no createdAt
     const dateRange = buildDateColumnRange(dateFrom, dateTo);
 
+    const skip = (page - 1) * limit;
+
     const where: Prisma.AccountsPayableWhereInput = {
       ...(status && { status }),
       ...(supplierId && { supplierId }),
@@ -212,16 +214,16 @@ export class AccountsPayableService {
       }),
     };
 
-    const [{ items, meta }, totals] = await Promise.all([
-      this.prisma.paginated.accountsPayable.findPage(
-        {
-          where,
-          include: LIST_INCLUDE,
-          // updatedAt cambia con cada abono: arriba queda la cuenta con el movimiento más reciente
-          orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
-        },
-        { page, limit },
-      ),
+    const [rawItems, total, totals] = await this.prisma.$transaction([
+      this.prisma.accountsPayable.findMany({
+        where,
+        include: LIST_INCLUDE,
+        skip,
+        take: limit,
+        // updatedAt cambia con cada abono: arriba queda la cuenta con el movimiento más reciente
+        orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
+      }),
+      this.prisma.accountsPayable.count({ where }),
       this.prisma.accountsPayable.aggregate({
         where,
         _sum: { totalAmount: true, paidAmount: true },
@@ -229,8 +231,14 @@ export class AccountsPayableService {
     ]);
 
     return matchListContract({
-      items: items.map(withDerivedFields),
-      meta: { ...meta, totals: buildTotals(totals) },
+      items: rawItems.map(withDerivedFields),
+      meta: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+        totals: buildTotals(totals),
+      },
     });
   }
 

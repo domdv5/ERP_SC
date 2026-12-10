@@ -7,11 +7,6 @@ import { validate } from 'class-validator';
 import { todayInBogota } from '@/common/utils/date-range.util';
 import { FindPayableSuppliersDto } from './dto/index';
 
-const emptyPage = {
-  items: [],
-  meta: { total: 0, page: 1, limit: 20, totalPages: 0 },
-};
-
 const decimal = (value: string) => new Prisma.Decimal(value);
 
 type DateFilter = { gte?: Date; lte?: Date; lt?: Date };
@@ -260,7 +255,6 @@ describe('AccountsPayableService.findAll: rango de fechas', () => {
       count: jest.fn(),
       aggregate: jest.fn(),
     },
-    paginated: { accountsPayable: { findPage: jest.fn() } },
     $transaction: jest.fn(),
   };
   const service = new AccountsPayableService(
@@ -269,14 +263,15 @@ describe('AccountsPayableService.findAll: rango de fechas', () => {
 
   beforeEach(() => {
     jest.resetAllMocks();
-    prisma.paginated.accountsPayable.findPage.mockResolvedValue(emptyPage);
-    prisma.accountsPayable.aggregate.mockResolvedValue({
-      _sum: { totalAmount: null, paidAmount: null },
-    });
+    prisma.$transaction.mockResolvedValue([
+      [],
+      0,
+      { _sum: { totalAmount: null, paidAmount: null } },
+    ]);
   });
 
   const dateFilterOf = () =>
-    prisma.paginated.accountsPayable.findPage.mock.calls[0][0].where.document
+    prisma.accountsPayable.findMany.mock.calls[0][0].where.document
       .date as DateFilter;
 
   it('incluye una fila fechada exactamente en dateTo y excluye el día siguiente', async () => {
@@ -296,7 +291,7 @@ describe('AccountsPayableService.findAll: rango de fechas', () => {
     await expect(service.findAll({ dateTo: '2026-13-01' })).rejects.toThrow(
       new BadRequestException('dateTo no es una fecha válida'),
     );
-    expect(prisma.paginated.accountsPayable.findPage).not.toHaveBeenCalled();
+    expect(prisma.accountsPayable.findMany).not.toHaveBeenCalled();
   });
 
   it('rechaza dateFrom posterior a dateTo', async () => {
@@ -419,7 +414,6 @@ describe('AccountsPayableService: las lecturas ignoran egresos anulados (S13)', 
       aggregate: jest.fn(),
     },
     supplierCredit: { findMany: jest.fn() },
-    paginated: { accountsPayable: { findPage: jest.fn() } },
     $queryRaw: jest.fn(),
     $transaction: jest.fn((queries: unknown[]) => Promise.all(queries)),
   };
@@ -438,7 +432,7 @@ describe('AccountsPayableService: las lecturas ignoran egresos anulados (S13)', 
       Promise.all(queries),
     );
     prisma.accountsPayable.findMany.mockResolvedValue([]);
-    prisma.paginated.accountsPayable.findPage.mockResolvedValue(emptyPage);
+    prisma.accountsPayable.count.mockResolvedValue(0);
     prisma.accountsPayable.aggregate.mockResolvedValue({
       _sum: { totalAmount: null, paidAmount: null },
     });
@@ -452,8 +446,7 @@ describe('AccountsPayableService: las lecturas ignoran egresos anulados (S13)', 
   it('creditApplied del listado solo suma saldos a favor de egresos activos', async () => {
     await service.findAll({});
 
-    const include =
-      prisma.paginated.accountsPayable.findPage.mock.calls[0][0].include;
+    const include = prisma.accountsPayable.findMany.mock.calls[0][0].include;
     expect(include.creditApplications.where).toEqual(activeApplication);
   });
 

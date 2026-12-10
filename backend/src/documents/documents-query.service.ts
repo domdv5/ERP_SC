@@ -182,6 +182,7 @@ export class DocumentsQueryService {
       search,
       thirdPartyId,
     } = findAllDocumentsDto;
+    const skip = (page - 1) * limit;
 
     const typeList = types
       ? (types.split(',').filter(Boolean) as DocumentType[])
@@ -211,9 +212,9 @@ export class DocumentsQueryService {
       ...(thirdPartyId && { thirdPartyId }),
     };
 
-    const [{ items, meta }, draftCount, confirmedCount] = await Promise.all([
-      this.prisma.paginated.document.findPage(
-        {
+    const [items, total, draftCount, confirmedCount] =
+      await this.prisma.$transaction([
+        this.prisma.document.findMany({
           where,
           include: {
             thirdParty: { select: { id: true, name: true } },
@@ -228,21 +229,29 @@ export class DocumentsQueryService {
             },
             _count: { select: { documentItems: true } },
           },
+          skip,
+          take: limit,
           orderBy: { createdAt: 'desc' },
-        },
-        { page, limit },
-      ),
-      this.prisma.document.count({
-        where: { ...where, status: DocumentStatus.draft },
-      }),
-      this.prisma.document.count({
-        where: { ...where, status: DocumentStatus.confirmed },
-      }),
-    ]);
+        }),
+        this.prisma.document.count({ where }),
+        this.prisma.document.count({
+          where: { ...where, status: DocumentStatus.draft },
+        }),
+        this.prisma.document.count({
+          where: { ...where, status: DocumentStatus.confirmed },
+        }),
+      ]);
 
     return matchListContract({
       items: items.map((doc) => withPvStatus(doc)),
-      meta: { ...meta, draftCount, confirmedCount },
+      meta: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+        draftCount,
+        confirmedCount,
+      },
     });
   }
 
