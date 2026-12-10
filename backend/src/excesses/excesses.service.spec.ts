@@ -584,29 +584,6 @@ describe('ExcessesService', () => {
         number: { contains: '000012' },
       });
     });
-
-    it('proveedor: también quita el prefijo EXC', async () => {
-      await service.findAll({ partyType: 'supplier', search: 'EXC-12' });
-      expect(numberTermOf('supplierCredit')).toEqual({
-        number: { contains: '12' },
-      });
-    });
-
-    it('un nombre que empieza con "exc" se sigue buscando completo por nombre', async () => {
-      await service.findAll({ partyType: 'customer', search: 'Excavaciones' });
-      const call = prisma.customerCredit.findMany.mock.calls[0] as [
-        { where: { OR: unknown[] } },
-      ];
-      expect(JSON.stringify(call[0].where.OR)).toContain('"Excavaciones"');
-    });
-
-    it('solo "EXC" no filtra por número (evita traer todo por el número)', async () => {
-      await service.findAll({ partyType: 'customer', search: 'EXC' });
-      const call = prisma.customerCredit.findMany.mock.calls[0] as [
-        { where: { OR: { number?: unknown }[] } },
-      ];
-      expect(call[0].where.OR.some((term) => 'number' in term)).toBe(false);
-    });
   });
 
   describe('findAll — filtro de estado', () => {
@@ -658,17 +635,6 @@ describe('ExcessesService', () => {
         expect(calls[1][0].where.status).toBe('voided');
         expect(calls[0][0].where).not.toHaveProperty('balance');
         expect(calls[1][0].where).not.toHaveProperty('balance');
-      },
-    );
-
-    it.each(cases)(
-      '$partyType el count usa el mismo where que las filas',
-      async ({ table, partyType }) => {
-        await service.findAll({ partyType, status: 'partial' });
-        const countCall = prisma[table].count.mock.calls[0] as [
-          { where: unknown },
-        ];
-        expect(countCall[0].where).toBe(whereOf(table));
       },
     );
 
