@@ -5,22 +5,26 @@ import type { JwtPayload } from '@/common/types';
 const user = { permissions: ['thirdparty.read'] } as JwtPayload;
 
 describe('ThirdPartiesService.findAll — búsqueda', () => {
-  const findMany = jest.fn();
+  const findPage = jest.fn();
   const count = jest.fn();
-  const service = new ThirdPartiesService({
-    thirdParty: { findMany, count },
-    $transaction: (ops: Promise<unknown>[]) => Promise.all(ops),
-  } as unknown as PrismaService);
+  const prisma = {
+    thirdParty: { count },
+    paginated: { thirdParty: { findPage } },
+  };
+  const service = new ThirdPartiesService(prisma as unknown as PrismaService);
 
   beforeEach(() => {
-    findMany.mockReset().mockResolvedValue([]);
+    findPage.mockReset().mockResolvedValue({
+      items: [],
+      meta: { total: 0, page: 1, limit: 20, totalPages: 0 },
+    });
     count.mockReset().mockResolvedValue(0);
   });
 
   it('busca por nombre, documento y marca activa del proveedor', async () => {
     await service.findAll({ search: 'nike', isSupplier: true }, user);
 
-    expect(findMany.mock.calls[0][0].where).toEqual({
+    expect(findPage.mock.calls[0][0].where).toEqual({
       isActive: true,
       isSupplier: true,
       OR: [

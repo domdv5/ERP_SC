@@ -50,11 +50,8 @@ describe('CustomerPaymentsService', () => {
     customerCreditApplication: { create: jest.fn() },
   };
   const prisma = {
-    customerPayment: {
-      findUnique: jest.fn(),
-      findMany: jest.fn(),
-      count: jest.fn(),
-    },
+    customerPayment: { findUnique: jest.fn() },
+    paginated: { customerPayment: { findPage: jest.fn() } },
     accountsReceivable: { findMany: jest.fn() },
     customerCredit: { findMany: jest.fn() },
     $transaction: jest.fn(),
@@ -766,8 +763,8 @@ describe('CustomerPaymentsService', () => {
 
   describe('findAll', () => {
     it('calcula dinero recibido, saldo a favor (Σ aplicaciones) y descuento', async () => {
-      prisma.$transaction.mockResolvedValue([
-        [
+      prisma.paginated.customerPayment.findPage.mockResolvedValue({
+        items: [
           {
             id: 'r1',
             total: new Prisma.Decimal(55),
@@ -778,8 +775,8 @@ describe('CustomerPaymentsService', () => {
             ],
           },
         ],
-        1,
-      ]);
+        meta: { total: 1, page: 1, limit: 20, totalPages: 1 },
+      });
       const result = await service.findAll({});
       expect(result.items[0]).toMatchObject({
         cashTotal: new Prisma.Decimal(55),

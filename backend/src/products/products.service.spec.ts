@@ -8,7 +8,8 @@ jest.mock('@/documents/helpers/reservation.helpers');
 
 describe('ProductsService disponible', () => {
   const prisma = {
-    product: { findFirst: jest.fn(), findMany: jest.fn(), count: jest.fn() },
+    product: { findFirst: jest.fn(), count: jest.fn() },
+    paginated: { product: { findPage: jest.fn() } },
     warehouse: { findMany: jest.fn() },
     $transaction: jest.fn((queries: Promise<unknown>[]) =>
       Promise.all(queries),
@@ -25,6 +26,10 @@ describe('ProductsService disponible', () => {
       { warehouseId: 'w2', quantity: 4 },
       { warehouseId: 'w-inactive', quantity: 99 },
     ],
+  };
+  const pageWithStock = {
+    items: [productWithStock],
+    meta: { total: 1, page: 1, limit: 20, totalPages: 1 },
   };
 
   // Almacén vende (store); Bodega solo almacena. PV reserva 3 y REM 2.
@@ -107,7 +112,7 @@ describe('ProductsService disponible', () => {
   });
 
   it('el listado trae el mismo disponible por bodega', async () => {
-    prisma.product.findMany.mockResolvedValue([productWithStock]);
+    prisma.paginated.product.findPage.mockResolvedValue(pageWithStock);
     prisma.product.count.mockResolvedValue(1);
     mockWarehousesAndReservations();
 
@@ -119,7 +124,7 @@ describe('ProductsService disponible', () => {
   });
 
   it('el listado trae availableToSell solo del Almacén y availableStock total', async () => {
-    prisma.product.findMany.mockResolvedValue([productWithStock]);
+    prisma.paginated.product.findPage.mockResolvedValue(pageWithStock);
     prisma.product.count.mockResolvedValue(1);
     mockWarehousesAndReservations();
 

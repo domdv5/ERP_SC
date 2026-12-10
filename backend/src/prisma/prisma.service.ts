@@ -3,9 +3,13 @@ import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { PrismaClient } from '@prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
 
+import { paginationExtension } from './pagination.extension';
+
 @Injectable()
 export class PrismaService extends PrismaClient implements OnModuleInit {
   private readonly logger = new Logger(PrismaService.name);
+
+  readonly paginated = this.$extends(paginationExtension);
 
   constructor() {
     const url = process.env.DATABASE_URL;

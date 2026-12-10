@@ -100,28 +100,27 @@ export class InventoryCasesService {
     const now = new Date();
     const where = this.buildWhere(findInventoryCasesDto);
 
-    const [items, total, openCount, closedThisMonth] =
-      await this.prisma.$transaction([
-        this.prisma.inventoryCase.findMany({
+    const [{ items, meta }, openCount, closedThisMonth] = await Promise.all([
+      this.prisma.paginated.inventoryCase.findPage(
+        {
           where,
           include: ROW_INCLUDE,
           orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-          skip: (page - 1) * limit,
-          take: limit,
-        }),
-        this.prisma.inventoryCase.count({ where }),
-        // Los contadores no dependen de los filtros de la bandeja.
-        this.prisma.inventoryCase.count({
-          where: { status: InventoryCaseStatus.open },
-        }),
-        this.prisma.inventoryCase.findMany({
-          where: {
-            status: InventoryCaseStatus.closed,
-            closedAt: { gte: startOfMonthInBogota(now) },
-          },
-          select: { cause: true, createdAt: true, closedAt: true },
-        }),
-      ]);
+        },
+        { page, limit },
+      ),
+      // Los contadores no dependen de los filtros de la bandeja.
+      this.prisma.inventoryCase.count({
+        where: { status: InventoryCaseStatus.open },
+      }),
+      this.prisma.inventoryCase.findMany({
+        where: {
+          status: InventoryCaseStatus.closed,
+          closedAt: { gte: startOfMonthInBogota(now) },
+        },
+        select: { cause: true, createdAt: true, closedAt: true },
+      }),
+    ]);
 
     // Los cerrados por anulación del ajuste los cierra el sistema: no miden el trabajo del encargado.
     const worked = closedThisMonth.filter(
@@ -136,10 +135,7 @@ export class InventoryCasesService {
     return matchListContract({
       items: items.map((item) => this.toRow(item, now)),
       meta: {
-        total,
-        page,
-        limit,
-        totalPages: Math.ceil(total / limit),
+        ...meta,
         openCount,
         closedThisMonth: worked.length,
         avgDaysToClose: worked.length

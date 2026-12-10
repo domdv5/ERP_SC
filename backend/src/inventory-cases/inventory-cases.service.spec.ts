@@ -79,6 +79,7 @@ describe('InventoryCasesService', () => {
       updateMany: jest.fn(),
     },
     inventoryMovement: { findFirst: jest.fn(), findMany: jest.fn() },
+    paginated: { inventoryCase: { findPage: jest.fn() } },
   };
   const service = new InventoryCasesService(prisma as unknown as PrismaService);
 
@@ -154,12 +155,17 @@ describe('InventoryCasesService', () => {
       closedThisMonth: unknown[] = [],
       openCount = 0,
     ) => {
-      prisma.inventoryCase.findMany
-        .mockResolvedValueOnce(items)
-        .mockResolvedValueOnce(closedThisMonth);
-      prisma.inventoryCase.count
-        .mockResolvedValueOnce(items.length)
-        .mockResolvedValueOnce(openCount);
+      prisma.paginated.inventoryCase.findPage.mockResolvedValueOnce({
+        items,
+        meta: {
+          total: items.length,
+          page: 1,
+          limit: 20,
+          totalPages: Math.ceil(items.length / 20),
+        },
+      });
+      prisma.inventoryCase.findMany.mockResolvedValueOnce(closedThisMonth);
+      prisma.inventoryCase.count.mockResolvedValueOnce(openCount);
     };
 
     it('aplica los filtros, pagina y ordena del más nuevo al más viejo', async () => {
@@ -175,7 +181,7 @@ describe('InventoryCasesService', () => {
         limit: 5,
       });
 
-      const args = prisma.inventoryCase.findMany.mock.calls[0][0];
+      const args = prisma.paginated.inventoryCase.findPage.mock.calls[0][0];
       expect(args.where).toEqual({
         status: 'open',
         warehouseId: 'w1',
@@ -191,7 +197,6 @@ describe('InventoryCasesService', () => {
         },
       });
       expect(args.orderBy).toEqual([{ createdAt: 'desc' }, { id: 'desc' }]);
-      expect([args.skip, args.take]).toEqual([5, 5]);
     });
 
     it('sin filtros no restringe nada', async () => {
@@ -199,7 +204,9 @@ describe('InventoryCasesService', () => {
 
       await service.findAll({});
 
-      expect(prisma.inventoryCase.findMany.mock.calls[0][0].where).toEqual({});
+      expect(
+        prisma.paginated.inventoryCase.findPage.mock.calls[0][0].where,
+      ).toEqual({});
     });
 
     it('rechaza un rango con from posterior a to', async () => {
@@ -208,7 +215,7 @@ describe('InventoryCasesService', () => {
       ).rejects.toThrow(
         new BadRequestException('from no puede ser posterior a to'),
       );
-      expect(prisma.inventoryCase.findMany).not.toHaveBeenCalled();
+      expect(prisma.paginated.inventoryCase.findPage).not.toHaveBeenCalled();
     });
 
     it('arma cada fila con marca, ajuste, quién ajustó y días abierto', async () => {
@@ -279,11 +286,11 @@ describe('InventoryCasesService', () => {
       // (2 + 5 + 0.33) / 3 = 2.44 → 2.4
       expect(meta.avgDaysToClose).toBe(2.4);
       // Los contadores no se recortan por los filtros de la bandeja.
-      expect(prisma.inventoryCase.count.mock.calls[1][0]).toEqual({
+      expect(prisma.inventoryCase.count.mock.calls[0][0]).toEqual({
         where: { status: 'open' },
       });
       expect(
-        prisma.inventoryCase.findMany.mock.calls[1][0].where.closedAt,
+        prisma.inventoryCase.findMany.mock.calls[0][0].where.closedAt,
       ).toEqual({ gte: at('2026-11-01T05:00:00.000Z') });
     });
 

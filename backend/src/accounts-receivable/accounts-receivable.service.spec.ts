@@ -23,6 +23,11 @@ const matchesDate = (filter: DateFilter, day: string) => {
 
 const saleDate = new Date('2026-09-01T00:00:00.000Z');
 
+const emptyPage = {
+  items: [],
+  meta: { total: 0, page: 1, limit: 20, totalPages: 0 },
+};
+
 describe('AccountsReceivableService.getClientStatement', () => {
   const prisma = {
     customer: { findUnique: jest.fn() },
@@ -162,6 +167,7 @@ describe('AccountsReceivableService: sucursales del cliente', () => {
     },
     customerCredit: { findMany: jest.fn() },
     customerBranch: { findMany: jest.fn() },
+    paginated: { accountsReceivable: { findPage: jest.fn() } },
     $transaction: jest.fn(),
   };
   const service = new AccountsReceivableService(
@@ -297,30 +303,28 @@ describe('AccountsReceivableService: sucursales del cliente', () => {
 
   describe('findAll', () => {
     it('filtra por la sucursal del documento', async () => {
-      prisma.$transaction.mockResolvedValue([
-        [],
-        0,
-        { _sum: { totalAmount: null, paidAmount: null } },
-      ]);
+      prisma.paginated.accountsReceivable.findPage.mockResolvedValue(emptyPage);
+      prisma.accountsReceivable.aggregate.mockResolvedValue({
+        _sum: { totalAmount: null, paidAmount: null },
+      });
 
       await service.findAll({ customerBranchId: 'b1' });
 
-      expect(prisma.accountsReceivable.findMany.mock.calls[0][0].where).toEqual(
-        { document: { customerBranchId: 'b1' } },
-      );
+      expect(
+        prisma.paginated.accountsReceivable.findPage.mock.calls[0][0].where,
+      ).toEqual({ document: { customerBranchId: 'b1' } });
     });
 
     it('ordena por último movimiento (venta o abono), el más reciente primero', async () => {
-      prisma.$transaction.mockResolvedValue([
-        [],
-        0,
-        { _sum: { totalAmount: null, paidAmount: null } },
-      ]);
+      prisma.paginated.accountsReceivable.findPage.mockResolvedValue(emptyPage);
+      prisma.accountsReceivable.aggregate.mockResolvedValue({
+        _sum: { totalAmount: null, paidAmount: null },
+      });
 
       await service.findAll({});
 
       expect(
-        prisma.accountsReceivable.findMany.mock.calls[0][0].orderBy,
+        prisma.paginated.accountsReceivable.findPage.mock.calls[0][0].orderBy,
       ).toEqual([{ updatedAt: 'desc' }, { id: 'desc' }]);
     });
   });
@@ -587,6 +591,7 @@ describe('AccountsReceivableService.findAll: rango de fechas', () => {
       count: jest.fn(),
       aggregate: jest.fn(),
     },
+    paginated: { accountsReceivable: { findPage: jest.fn() } },
     $transaction: jest.fn(),
   };
   const service = new AccountsReceivableService(
@@ -595,15 +600,14 @@ describe('AccountsReceivableService.findAll: rango de fechas', () => {
 
   beforeEach(() => {
     jest.resetAllMocks();
-    prisma.$transaction.mockResolvedValue([
-      [],
-      0,
-      { _sum: { totalAmount: null, paidAmount: null } },
-    ]);
+    prisma.paginated.accountsReceivable.findPage.mockResolvedValue(emptyPage);
+    prisma.accountsReceivable.aggregate.mockResolvedValue({
+      _sum: { totalAmount: null, paidAmount: null },
+    });
   });
 
   const dateFilterOf = () =>
-    prisma.accountsReceivable.findMany.mock.calls[0][0].where.document
+    prisma.paginated.accountsReceivable.findPage.mock.calls[0][0].where.document
       .date as DateFilter;
 
   it('incluye una fila fechada exactamente en dateTo y excluye el día siguiente', async () => {
@@ -619,7 +623,8 @@ describe('AccountsReceivableService.findAll: rango de fechas', () => {
   it('combina el rango con la sucursal en el mismo document', async () => {
     await service.findAll({ dateTo: '2026-03-10', customerBranchId: 'b1' });
 
-    const where = prisma.accountsReceivable.findMany.mock.calls[0][0].where;
+    const where =
+      prisma.paginated.accountsReceivable.findPage.mock.calls[0][0].where;
     expect(where.document.customerBranchId).toBe('b1');
     expect(matchesDate(where.document.date, '2026-03-10')).toBe(true);
     expect(matchesDate(where.document.date, '2026-03-11')).toBe(false);
@@ -632,7 +637,7 @@ describe('AccountsReceivableService.findAll: rango de fechas', () => {
     await expect(service.findAll({ dateTo: '2026-13-01' })).rejects.toThrow(
       new BadRequestException('dateTo no es una fecha válida'),
     );
-    expect(prisma.accountsReceivable.findMany).not.toHaveBeenCalled();
+    expect(prisma.paginated.accountsReceivable.findPage).not.toHaveBeenCalled();
   });
 
   it('rechaza dateFrom posterior a dateTo', async () => {

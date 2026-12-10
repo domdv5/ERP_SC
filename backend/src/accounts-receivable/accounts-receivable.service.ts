@@ -239,8 +239,6 @@ export class AccountsReceivableService {
     // Filtra document.date (la fecha que muestra la UI), no createdAt
     const dateRange = buildDateColumnRange(dateFrom, dateTo);
 
-    const skip = (page - 1) * limit;
-
     const where: Prisma.AccountsReceivableWhereInput = {
       ...(status && { status }),
       ...(clientId && { clientId }),
@@ -259,16 +257,16 @@ export class AccountsReceivableService {
       }),
     };
 
-    const [rawItems, total, totals] = await this.prisma.$transaction([
-      this.prisma.accountsReceivable.findMany({
-        where,
-        include: LIST_INCLUDE,
-        skip,
-        take: limit,
-        // updatedAt cambia con cada abono: arriba queda la cuenta con el movimiento más reciente
-        orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
-      }),
-      this.prisma.accountsReceivable.count({ where }),
+    const [{ items, meta }, totals] = await Promise.all([
+      this.prisma.paginated.accountsReceivable.findPage(
+        {
+          where,
+          include: LIST_INCLUDE,
+          // updatedAt cambia con cada abono: arriba queda la cuenta con el movimiento más reciente
+          orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
+        },
+        { page, limit },
+      ),
       this.prisma.accountsReceivable.aggregate({
         where,
         _sum: { totalAmount: true, paidAmount: true },
@@ -276,14 +274,8 @@ export class AccountsReceivableService {
     ]);
 
     return matchListContract({
-      items: rawItems.map((row) => withDerivedFields(row, todayInBogota())),
-      meta: {
-        total,
-        page,
-        limit,
-        totalPages: Math.ceil(total / limit),
-        totals: buildTotals(totals),
-      },
+      items: items.map((row) => withDerivedFields(row, todayInBogota())),
+      meta: { ...meta, totals: buildTotals(totals) },
     });
   }
 

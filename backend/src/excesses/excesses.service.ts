@@ -111,19 +111,18 @@ export class ExcessesService {
             }
           : {}),
       };
-      const [rows, total] = await this.prisma.$transaction([
-        this.prisma.customerCredit.findMany({
-          where,
-          include: CUSTOMER_EXCESS_INCLUDE,
-          orderBy: [{ number: 'desc' }],
-          skip: (page - 1) * limit,
-          take: limit,
-        }),
-        this.prisma.customerCredit.count({ where }),
-      ]);
+      const { items, meta } =
+        await this.prisma.paginated.customerCredit.findPage(
+          {
+            where,
+            include: CUSTOMER_EXCESS_INCLUDE,
+            orderBy: [{ number: 'desc' }],
+          },
+          { page, limit },
+        );
       return matchExcessListContract({
-        items: rows.map((row) => this.toCustomerExcess(row)),
-        meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
+        items: items.map((row) => this.toCustomerExcess(row)),
+        meta,
       });
     }
 
@@ -142,19 +141,17 @@ export class ExcessesService {
           }
         : {}),
     };
-    const [rows, total] = await this.prisma.$transaction([
-      this.prisma.supplierCredit.findMany({
+    const { items, meta } = await this.prisma.paginated.supplierCredit.findPage(
+      {
         where,
         include: SUPPLIER_EXCESS_INCLUDE,
         orderBy: [{ number: 'desc' }],
-        skip: (page - 1) * limit,
-        take: limit,
-      }),
-      this.prisma.supplierCredit.count({ where }),
-    ]);
+      },
+      { page, limit },
+    );
     return matchExcessListContract({
-      items: rows.map((row) => this.toSupplierExcess(row)),
-      meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
+      items: items.map((row) => this.toSupplierExcess(row)),
+      meta,
     });
   }
 

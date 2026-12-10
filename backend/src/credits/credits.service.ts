@@ -100,10 +100,6 @@ function buildListItem(
   };
 }
 
-function buildMeta(total: number, page: number, limit: number) {
-  return { total, page, limit, totalPages: Math.ceil(total / limit) };
-}
-
 function buildOrigin(
   kind: 'devolucion' | 'excedente',
   sourceDocument: { type: string; number: string } | null,
@@ -180,8 +176,8 @@ export class CreditsService {
       thirdParty: buildSearchFilter(search),
     };
 
-    const [rows, total] = await this.prisma.$transaction([
-      this.prisma.customer.findMany({
+    const { items, meta } = await this.prisma.paginated.customer.findPage(
+      {
         where,
         select: {
           id: true,
@@ -196,17 +192,15 @@ export class CreditsService {
           },
         },
         orderBy: [{ thirdParty: { name: 'asc' } }, { id: 'asc' }],
-        skip: (page - 1) * limit,
-        take: limit,
-      }),
-      this.prisma.customer.count({ where }),
-    ]);
+      },
+      { page, limit },
+    );
 
     return matchListContract({
-      items: rows.map((row) =>
+      items: items.map((row) =>
         buildListItem(row.id, row.thirdParty, row.customerCredits),
       ),
-      meta: buildMeta(total, page, limit),
+      meta,
     });
   }
 
@@ -217,8 +211,8 @@ export class CreditsService {
       thirdParty: buildSearchFilter(search),
     };
 
-    const [rows, total] = await this.prisma.$transaction([
-      this.prisma.supplier.findMany({
+    const { items, meta } = await this.prisma.paginated.supplier.findPage(
+      {
         where,
         select: {
           id: true,
@@ -228,17 +222,15 @@ export class CreditsService {
           },
         },
         orderBy: [{ thirdParty: { name: 'asc' } }, { id: 'asc' }],
-        skip: (page - 1) * limit,
-        take: limit,
-      }),
-      this.prisma.supplier.count({ where }),
-    ]);
+      },
+      { page, limit },
+    );
 
     return matchListContract({
-      items: rows.map((row) =>
+      items: items.map((row) =>
         buildListItem(row.id, row.thirdParty, row.supplierCredits),
       ),
-      meta: buildMeta(total, page, limit),
+      meta,
     });
   }
 

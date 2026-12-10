@@ -51,15 +51,15 @@ describe('ExcessesService', () => {
   const prisma = {
     customerCredit: {
       findUnique: jest.fn(),
-      findMany: jest.fn(),
-      count: jest.fn(),
       fields: { amount: { ref: 'customerCredit.amount' } },
     },
     supplierCredit: {
       findUnique: jest.fn(),
-      findMany: jest.fn(),
-      count: jest.fn(),
       fields: { amount: { ref: 'supplierCredit.amount' } },
+    },
+    paginated: {
+      customerCredit: { findPage: jest.fn() },
+      supplierCredit: { findPage: jest.fn() },
     },
     thirdParty: { findUnique: jest.fn() },
     customerBranch: { findFirst: jest.fn() },
@@ -70,6 +70,15 @@ describe('ExcessesService', () => {
     prisma as unknown as PrismaService,
     sequence as unknown as SequenceService,
   );
+
+  const mockEmptyPages = () => {
+    const emptyPage = {
+      items: [],
+      meta: { total: 0, page: 1, limit: 20, totalPages: 0 },
+    };
+    prisma.paginated.customerCredit.findPage.mockResolvedValue(emptyPage);
+    prisma.paginated.supplierCredit.findPage.mockResolvedValue(emptyPage);
+  };
 
   const expectNothingCreated = () => {
     expect(tx.customerCredit.create).not.toHaveBeenCalled();
@@ -562,15 +571,13 @@ describe('ExcessesService', () => {
 
   describe('findAll — búsqueda por número', () => {
     const numberTermOf = (table: 'customerCredit' | 'supplierCredit') => {
-      const call = prisma[table].findMany.mock.calls[0] as [
+      const call = prisma.paginated[table].findPage.mock.calls[0] as [
         { where: { OR: { number?: { contains: string } }[] } },
       ];
       return call[0].where.OR[0];
     };
 
-    beforeEach(() => {
-      prisma.$transaction.mockResolvedValue([[], 0]);
-    });
+    beforeEach(mockEmptyPages);
 
     it.each([
       'EXC-000012',
@@ -594,7 +601,7 @@ describe('ExcessesService', () => {
 
     it('un nombre que empieza con "exc" se sigue buscando completo por nombre', async () => {
       await service.findAll({ partyType: 'customer', search: 'Excavaciones' });
-      const call = prisma.customerCredit.findMany.mock.calls[0] as [
+      const call = prisma.paginated.customerCredit.findPage.mock.calls[0] as [
         { where: { OR: unknown[] } },
       ];
       expect(JSON.stringify(call[0].where.OR)).toContain('"Excavaciones"');
@@ -602,7 +609,7 @@ describe('ExcessesService', () => {
 
     it('solo "EXC" no filtra por número (evita traer todo por el número)', async () => {
       await service.findAll({ partyType: 'customer', search: 'EXC' });
-      const call = prisma.customerCredit.findMany.mock.calls[0] as [
+      const call = prisma.paginated.customerCredit.findPage.mock.calls[0] as [
         { where: { OR: { number?: unknown }[] } },
       ];
       expect(call[0].where.OR.some((term) => 'number' in term)).toBe(false);
@@ -615,13 +622,11 @@ describe('ExcessesService', () => {
       { table: 'supplierCredit', partyType: 'supplier' },
     ] as const;
 
-    beforeEach(() => {
-      prisma.$transaction.mockResolvedValue([[], 0]);
-    });
+    beforeEach(mockEmptyPages);
 
     const whereOf = (table: 'customerCredit' | 'supplierCredit') =>
       (
-        prisma[table].findMany.mock.calls[0] as [
+        prisma.paginated[table].findPage.mock.calls[0] as [
           { where: Record<string, unknown> },
         ]
       )[0].where;
@@ -651,24 +656,13 @@ describe('ExcessesService', () => {
       async ({ table, partyType }) => {
         await service.findAll({ partyType, status: 'used' });
         await service.findAll({ partyType, status: 'voided' });
-        const calls = prisma[table].findMany.mock.calls as [
+        const calls = prisma.paginated[table].findPage.mock.calls as [
           { where: Record<string, unknown> },
         ][];
         expect(calls[0][0].where.status).toBe('used');
         expect(calls[1][0].where.status).toBe('voided');
         expect(calls[0][0].where).not.toHaveProperty('balance');
         expect(calls[1][0].where).not.toHaveProperty('balance');
-      },
-    );
-
-    it.each(cases)(
-      '$partyType el count usa el mismo where que las filas',
-      async ({ table, partyType }) => {
-        await service.findAll({ partyType, status: 'partial' });
-        const countCall = prisma[table].count.mock.calls[0] as [
-          { where: unknown },
-        ];
-        expect(countCall[0].where).toBe(whereOf(table));
       },
     );
 
