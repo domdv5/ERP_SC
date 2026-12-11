@@ -367,5 +367,15 @@ Key domain models and their relationships:
 - **Response format**: Always `{ success: boolean, data: T }` — the interceptor handles wrapping; `message` is optional
 - **Error messages**: Spanish language (matches existing filter messages)
 - **Passwords**: bcrypt, 10 salt rounds
+- **Métodos legibles (dueño, 2026-12-11)**: un método de service está mal si cumple cualquiera de estos puntos, y se corrige al tocarlo:
+  1. Hace más de una cosa: el método principal se lee como pasos; cada paso con lógica va a una función privada con nombre.
+  2. Ternarios anidados (`a ? b : c ? d : e`): se reemplazan por `if` con `return` en una función con nombre.
+  3. Spreads condicionales anidados (`...(x && { date: { ...(a && {...}) } })`): cada condición compleja va a su propia función.
+  4. `include`/`select` largos o repetidos escritos dentro de la consulta: van a una constante con nombre arriba del mismo archivo (`X_INCLUDE = {...} satisfies Prisma.XInclude`, como `inventory-cases.service.ts`).
+  5. `await` dentro de un objeto o de un ternario.
+  6. `let` que se reasigna con un tipo armado a mano.
+  7. Letras sueltas en vez de nombres completos.
+  8. El mismo bloque repetido en dos métodos o dos ramas.
+  9. Nombre de método que no dice lo que hace: leyendo solo el nombre se entiende qué hace y qué devuelve (`findDocumentsVisibleToUser`, no `findAll`). Renombrar un método del service cambia su controller y sus pruebas, nunca la ruta de la API.
 - **Dependencias (2026-10-28)**: `pnpm.overrides` fuerza `multer ^2.5.0` porque `@nestjs/platform-express` 11 lo fija en 2.4.0 (DoS); quitarlo cuando Nest lo suba. Lo que queda en `pnpm audit --prod` (`mysql2`, `fast-uri`, `deepmerge-ts`) viene del CLI de Prisma, que no corre en el servidor.
 - **Config**: All secrets via `ConfigService` from `.env` (`DATABASE_URL`, `JWT_SECRET`). `AuthModule` no arranca si `JWT_SECRET` falta, tiene menos de 32 caracteres o es el valor de `.env.example` (`auth/helpers/jwt-secret.helper.ts`).
