@@ -409,6 +409,6 @@ export class DocumentVoidService {
       { timeout: 30000 },
     );
 
-    return this.documentsQuery.findOne(id);
+    return this.documentsQuery.findDocumentDetail(id);
   }
 }

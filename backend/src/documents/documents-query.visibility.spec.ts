@@ -23,7 +23,7 @@ describe('DocumentsQueryService: detalle y PDF respetan los tipos visibles del r
 
   it('el detalle de un tipo fuera del rol da 403', async () => {
     await expect(
-      service.findOneForUser('doc-1', userWith('document.create.T')),
+      service.findDocumentDetailForUser('doc-1', userWith('document.create.T')),
     ).rejects.toThrow(
       new ForbiddenException('No tiene permiso para ver documentos de tipo CM'),
     );
@@ -31,30 +31,39 @@ describe('DocumentsQueryService: detalle y PDF respetan los tipos visibles del r
 
   it('el detalle de un tipo del rol se devuelve', async () => {
     await expect(
-      service.findOneForUser('doc-1', userWith('document.create.CM')),
+      service.findDocumentDetailForUser(
+        'doc-1',
+        userWith('document.create.CM'),
+      ),
     ).resolves.toMatchObject({ id: 'doc-1' });
   });
 
   it('con ap.read se ve cualquier tipo', async () => {
     await expect(
-      service.findOneForUser('doc-1', userWith('ap.read')),
+      service.findDocumentDetailForUser('doc-1', userWith('ap.read')),
     ).resolves.toMatchObject({ id: 'doc-1' });
   });
 
   it('el PDF de un tipo fuera del rol da 403', async () => {
     await expect(
-      service.getDocumentForPrint('doc-1', userWith('document.create.POS')),
+      service.findConfirmedDocumentForPrint(
+        'doc-1',
+        userWith('document.create.POS'),
+      ),
     ).rejects.toThrow(ForbiddenException);
   });
 
   it('el PDF de un tipo del rol se devuelve', async () => {
     await expect(
-      service.getDocumentForPrint('doc-1', userWith('document.create.CM')),
+      service.findConfirmedDocumentForPrint(
+        'doc-1',
+        userWith('document.create.CM'),
+      ),
     ).resolves.toMatchObject({ id: 'doc-1' });
   });
 
-  it('findOne interno no filtra por rol', async () => {
-    await expect(service.findOne('doc-1')).resolves.toMatchObject({
+  it('findDocumentDetail interno no filtra por rol', async () => {
+    await expect(service.findDocumentDetail('doc-1')).resolves.toMatchObject({
       id: 'doc-1',
     });
   });

@@ -18,6 +18,15 @@ Rama `refactor/service-queries`. Cada etapa se planea en detalle (archivos, lín
 - **S5** — Etapa 3 (plan pendiente): SQL directo de cartera (`findClients`, `findSuppliers`, `reports`, `official-ledger`) legible; `groupBy` de Prisma no alcanza (no resta sumas en `having`, no hace mínimo condicional, no ordena por calculados, no cuenta grupos).
 - **S6** — Etapa 4 (plan pendiente): métodos de 100+ líneas de `customer-payments`, `supplier-payments`, `documents`, `document-void` partidos en pasos con nombre sin cambiar el orden de escrituras ni los `FOR UPDATE`; invariante BinStock/Inventory intacto. Inserts en loop: "Solo inserts simples" → `createMany` donde no se usan los IDs después; los updates quedan en loop.
 
+- **S7** — Etapa A1 (aprobada L16): `documents-query.service.ts` contra el checklist "Métodos legibles", exactamente como se mostró al dueño:
+  - `findAll` → `findDocuments`: queda en 3 pasos; privados `buildDocumentListFilter` y `findTypesVisibleToUser` (con el comentario de la regla de tipos); arriba del archivo `NAME_REF`, `LIST_INCLUDE`, `parseRequestedTypes(type, types)` (`types` manda sobre `type`, con `if`/`return`) y `buildDocumentDateFilter(dateFrom, dateTo)` (misma semántica: `new Date(...)` en `gte`/`lte`, `{}` sin fechas; NO usar `buildDateColumnRange`). `(doc)` → `(document)`, `(t)` → `(documentType)`. Llamador `documents.controller.ts:51`.
+  - `findPendingOfficialPurchases`: `select` a `PENDING_PURCHASE_SELECT` (con `thirdParty: NAME_REF`); `date: buildDateColumnRange(dateFrom, dateTo)` sin el `(dateFrom || dateTo) &&`. Nombre igual.
+  - `findOne` → `findDocumentDetail`, `findOneForUser` → `findDocumentDetailForUser`. Llamadores: `documents.controller.ts:78`, `documents.service.ts:446,518`, `document-void.service.ts:412`, specs.
+  - `getDocumentForPrint` → `findConfirmedDocumentForPrint`; chequeo de confirmado a `assertDocumentIsConfirmed(document)` arriba del archivo, mismo mensaje. Llamador `print/document-print.service.ts:26`, specs.
+  - `findAvailableCustomerCredits`: `select` a `AVAILABLE_CREDIT_SELECT`. Nombre igual.
+  - No se toca: el 404 repetido, la paginación, la semántica de fechas del listado.
+  - Prueba nueva (permiso): un usuario que pide un tipo fuera de su rol recibe lista vacía (el `where` lleva `type: { in: [] }`), sin error.
+
 ## Tasks
 
 | ID | Specs | Ruta | Commit |
@@ -26,7 +35,8 @@ Rama `refactor/service-queries`. Cada etapa se planea en detalle (archivos, lín
 | T1b | L9 | nestjs-code-crafter, commit aparte | (este commit) |
 | T1c | L11 | nestjs-code-crafter | (este commit) |
 | T1d | L13 | nestjs-code-crafter | 6655d3a |
-| T2 | S2, S4 | plan pendiente de aprobación | |
+| T2 | S2, S4 | reemplazada por S7+ (criterio de 9 puntos) | — |
+| TA1 | S2, S7 | nestjs-code-crafter | |
 | T3 | S2, S5 | plan pendiente de aprobación | |
 | T4 | S2, S6 | plan pendiente de aprobación | |
 
@@ -45,5 +55,7 @@ Rama `refactor/service-queries`. Cada etapa se planea en detalle (archivos, lín
 - **L11** — Dueño: "nahhhhhh, si porfa" → volver los 6 listados del grupo B a como estaban antes del refactor (un solo `$transaction`, una conexión por pedido); `findPage` queda solo en los 7 del grupo A. Motivo: en el grupo B `Promise.all` ocupaba hasta 4 de las 10 conexiones del pool de `pg` por pedido.
 - **L12** — T1c hecho: los 5 services completos idénticos a b859bd3; en `documents-query` solo `findAll` revertido. 945/945 jest, `tsc` ok, 28/28 respuestas idénticas contra la base real.
 - **L13** — Judgment Day sobre b859bd3..ca92979: APPROVED, sin hallazgos graves. Dueño mantuvo el borrado de pruebas y cambió el hábito 7 (commit 2479710). Balance de `findPage`: −33 líneas en 7 listados, +65 de extensión, dos formas de paginar. Dueño: "vale" → deshacer `findPage` (extensión, línea en `PrismaService`, 7 listados vuelven a b859bd3, nota de `backend/CLAUDE.md`). Se mantienen las pruebas borradas y la regla nueva. La mejora real de lectura está en las etapas 2-4.
+- **L17** — 2026-12-11. Dueño cuestionó `if (type) return [type]` y el armado del filtro. Hallazgos verificados: el frontend nunca pide más de un tipo; `types` lo manda solo `DocumentsPage.tsx:68` con los tipos del rol, redundante desde f98c821 (2026-09-09, el backend ya filtra por rol); las reglas de visibilidad front/back son idénticas (14 tipos, mismos permisos y prefijos); `dateFrom`/`dateTo` del listado no los manda ningún llamador (solo `getDocuments` en Operaciones y preventas pendientes); `thirdPartyId` lo usa la nueva venta. Dueño: "no hay niugna api externa de momento". Decisión: PR aparte de contrato front+back que saca `types` y el filtro de fechas del listado; `type` queda como único filtro de tipo.
+- **L16** — Dueño sobre el nombre: "porque no solo se llama findcouemnts?" → `findDocuments`. Pidió ver antes/después de cada punto; plan S7 mostrado completo. Aprobación: "vamos aasi!" (con la prueba nueva de permisos).
 - **L15** — 2026-12-11, etapa 2 replanteada. Dueño sobre el mapa de constantes/includes: "es que mira ese metodo dificla de leer, no tinee estrucutra, hace mil cosas y este tipo de cosas no esta en el plan, a eso me refeiea con la refactorizacion" y "tambine ttiene trnarios muy anidado osea no se que creiterio tienes". Criterio acordado de 9 puntos (más uno del dueño: "que el nombre del meotodo sea muyy diciente y que entienda que hace con solo leerlo"), escrito en `backend/CLAUDE.md` → Conventions → "Métodos legibles". Dueño: "asi esta bien!". Siguiente: mapa de todos los services contra los 9 puntos, antes de tocar código. Rama `refactor/service-readability`.
 - **L14** — T1d verificado: services y `prisma/` idénticos byte a byte a b859bd3 (`git diff --stat` vacío), 945/945 jest, `tsc` ok, 28/28 respuestas idénticas contra la base real. Review nativa de 4843102..6655d3a (lente reliability): aprobada; sugerencia sin acción: la paginación no tiene pruebas, por decisión del dueño (hábito 7).
