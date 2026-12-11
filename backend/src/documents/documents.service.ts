@@ -443,7 +443,7 @@ export class DocumentsService {
       { timeout: 30000 },
     );
 
-    return this.documentsQuery.findOne(id);
+    return this.documentsQuery.findDocumentDetail(id);
   }
 
   async remove(id: string, user: JwtPayload) {
@@ -515,7 +515,7 @@ export class DocumentsService {
       );
     });
 
-    return this.documentsQuery.findOne(id);
+    return this.documentsQuery.findDocumentDetail(id);
   }
 
   // ─── Helpers ───────────────────────────────────────────────────────────────

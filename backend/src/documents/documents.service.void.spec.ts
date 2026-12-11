@@ -324,7 +324,7 @@ describe('DocumentsService.void: validaciones y estado', () => {
       expect(prisma.$transaction).toHaveBeenCalledWith(expect.any(Function), {
         timeout: 30000,
       });
-      expect(documentsQuery.findOne).toHaveBeenCalledWith('doc-1');
+      expect(documentsQuery.findDocumentDetail).toHaveBeenCalledWith('doc-1');
       expect(result).toBe(found);
     });
 

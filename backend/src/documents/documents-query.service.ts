@@ -154,6 +154,58 @@ const PRINT_INCLUDE = {
   },
 } satisfies Prisma.DocumentInclude;
 
+const ID_AND_NAME = { select: { id: true, name: true } } as const;
+
+const LIST_INCLUDE = {
+  thirdParty: ID_AND_NAME,
+  user: ID_AND_NAME,
+  updatedBy: ID_AND_NAME,
+  confirmedBy: ID_AND_NAME,
+  voidedBy: ID_AND_NAME,
+  warehouse: ID_AND_NAME,
+  destWarehouse: ID_AND_NAME,
+  derivedDocuments: {
+    select: { id: true, type: true, number: true, status: true },
+  },
+  _count: { select: { documentItems: true } },
+} satisfies Prisma.DocumentInclude;
+
+const PENDING_PURCHASE_SELECT = {
+  id: true,
+  number: true,
+  date: true,
+  supplierInvoiceNumber: true,
+  total: true,
+  thirdParty: ID_AND_NAME,
+  documentItems: {
+    select: {
+      productId: true,
+      quantity: true,
+      unitCost: true,
+      product: { select: { id: true, code: true, description: true } },
+    },
+  },
+} satisfies Prisma.DocumentSelect;
+
+const AVAILABLE_CREDIT_SELECT = {
+  id: true,
+  amount: true,
+  balance: true,
+  status: true,
+  createdAt: true,
+  sourceDocument: {
+    select: { id: true, type: true, number: true, date: true },
+  },
+} satisfies Prisma.CustomerCreditSelect;
+
+function assertDocumentIsConfirmed(document: { status: DocumentStatus }) {
+  if (document.status !== DocumentStatus.confirmed) {
+    throw new BadRequestException(
+      'Solo se pueden imprimir documentos confirmados',
+    );
+  }
+}
+
 // Si lo que arma el service deja de cumplir el contrato, el backend no compila.
 const matchListContract = matchContract<DocumentListResponse>();
 const matchDetailContract = matchContract<DocumentDetail>();
@@ -170,66 +222,19 @@ export type DocumentForPrint = Prisma.DocumentGetPayload<{
 export class DocumentsQueryService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findAll(findAllDocumentsDto: FindAllDocumentsDto, user: JwtPayload) {
-    const {
-      page = 1,
-      limit = 20,
-      type,
-      types,
-      status,
-      dateFrom,
-      dateTo,
-      search,
-      thirdPartyId,
-    } = findAllDocumentsDto;
-    const skip = (page - 1) * limit;
-
-    const typeList = types
-      ? (types.split(',').filter(Boolean) as DocumentType[])
-      : undefined;
-
-    const requestedTypes = typeList?.length
-      ? typeList
-      : type
-        ? [type]
-        : undefined;
-    const allowedTypes = findVisibleDocumentTypes(user.permissions);
-    // Tipos pedidos se intersecan con los visibles del rol; fuera de alcance da lista vacía, nunca 403.
-    const effectiveTypes = requestedTypes
-      ? requestedTypes.filter((t) => allowedTypes.includes(t))
-      : allowedTypes;
-
-    const where: Prisma.DocumentWhereInput = {
-      type: { in: effectiveTypes },
-      ...(status && { status }),
-      ...((dateFrom || dateTo) && {
-        date: {
-          ...(dateFrom && { gte: new Date(dateFrom) }),
-          ...(dateTo && { lte: new Date(dateTo) }),
-        },
-      }),
-      ...(search && { number: { contains: search } }),
-      ...(thirdPartyId && { thirdPartyId }),
-    };
+  async findDocuments(
+    findAllDocumentsDto: FindAllDocumentsDto,
+    user: JwtPayload,
+  ) {
+    const { page = 1, limit = 20 } = findAllDocumentsDto;
+    const where = this.buildDocumentListFilter(findAllDocumentsDto, user);
 
     const [items, total, draftCount, confirmedCount] =
       await this.prisma.$transaction([
         this.prisma.document.findMany({
           where,
-          include: {
-            thirdParty: { select: { id: true, name: true } },
-            user: { select: { id: true, name: true } },
-            updatedBy: { select: { id: true, name: true } },
-            confirmedBy: { select: { id: true, name: true } },
-            voidedBy: { select: { id: true, name: true } },
-            warehouse: { select: { id: true, name: true } },
-            destWarehouse: { select: { id: true, name: true } },
-            derivedDocuments: {
-              select: { id: true, type: true, number: true, status: true },
-            },
-            _count: { select: { documentItems: true } },
-          },
-          skip,
+          include: LIST_INCLUDE,
+          skip: (page - 1) * limit,
           take: limit,
           orderBy: { createdAt: 'desc' },
         }),
@@ -243,7 +248,7 @@ export class DocumentsQueryService {
       ]);
 
     return matchListContract({
-      items: items.map((doc) => withPvStatus(doc)),
+      items: items.map((document) => withPvStatus(document)),
       meta: {
         total,
         page,
@@ -255,10 +260,33 @@ export class DocumentsQueryService {
     });
   }
 
+  private buildDocumentListFilter(
+    findAllDocumentsDto: FindAllDocumentsDto,
+    user: JwtPayload,
+  ): Prisma.DocumentWhereInput {
+    const { type, status, search, thirdPartyId } = findAllDocumentsDto;
+
+    return {
+      type: { in: this.findTypesVisibleToUser(type, user) },
+      ...(status && { status }),
+      ...(search && { number: { contains: search } }),
+      ...(thirdPartyId && { thirdPartyId }),
+    };
+  }
+
+  // Un tipo fuera del alcance del rol da lista vacía, nunca 403.
+  private findTypesVisibleToUser(
+    type: DocumentType | undefined,
+    user: JwtPayload,
+  ): DocumentType[] {
+    const visibleTypes = findVisibleDocumentTypes(user.permissions);
+    if (!type) return visibleTypes;
+    return visibleTypes.includes(type) ? [type] : [];
+  }
+
   /** Bandeja de Administración: CM oficiales confirmadas que aún no tienen una CMO confirmada enlazada (los borradores no la ocultan). */
   async findPendingOfficialPurchases(dto: FindPendingOfficialPurchasesDto) {
     const { page = 1, limit = 20, supplierId, search, dateFrom, dateTo } = dto;
-    const dateRange = buildDateColumnRange(dateFrom, dateTo);
     const term = search?.trim();
 
     const where: Prisma.DocumentWhereInput = {
@@ -272,7 +300,7 @@ export class DocumentsQueryService {
         },
       },
       ...(supplierId && { thirdPartyId: supplierId }),
-      ...((dateFrom || dateTo) && { date: dateRange }),
+      date: buildDateColumnRange(dateFrom, dateTo),
       ...(term && {
         OR: [
           { number: { contains: term } },
@@ -284,22 +312,7 @@ export class DocumentsQueryService {
     const [items, total] = await this.prisma.$transaction([
       this.prisma.document.findMany({
         where,
-        select: {
-          id: true,
-          number: true,
-          date: true,
-          supplierInvoiceNumber: true,
-          total: true,
-          thirdParty: { select: { id: true, name: true } },
-          documentItems: {
-            select: {
-              productId: true,
-              quantity: true,
-              unitCost: true,
-              product: { select: { id: true, code: true, description: true } },
-            },
-          },
-        },
+        select: PENDING_PURCHASE_SELECT,
         orderBy: [{ date: 'desc' }, { createdAt: 'desc' }],
         skip: (page - 1) * limit,
         take: limit,
@@ -314,13 +327,13 @@ export class DocumentsQueryService {
   }
 
   /** Detalle pedido por un usuario: además del documento, valida que su rol pueda ver ese tipo. */
-  async findOneForUser(id: string, user: JwtPayload) {
-    const document = await this.findOne(id);
+  async findDocumentDetailForUser(id: string, user: JwtPayload) {
+    const document = await this.findDocumentDetail(id);
     assertCanViewDocument(user.permissions, document.type);
     return document;
   }
 
-  async findOne(id: string) {
+  async findDocumentDetail(id: string) {
     const document = await this.prisma.document.findUnique({
       where: { id },
       include: DETAIL_INCLUDE,
@@ -334,7 +347,7 @@ export class DocumentsQueryService {
   }
 
   /** Datos mínimos para el PDF. Solo documentos confirmados: un borrador todavía puede cambiar y un PDF de algo no definitivo confunde. */
-  async getDocumentForPrint(
+  async findConfirmedDocumentForPrint(
     id: string,
     user: JwtPayload,
   ): Promise<DocumentForPrint> {
@@ -348,12 +361,7 @@ export class DocumentsQueryService {
     }
 
     assertCanViewDocument(user.permissions, document.type);
-
-    if (document.status !== DocumentStatus.confirmed) {
-      throw new BadRequestException(
-        'Solo se pueden imprimir documentos confirmados',
-      );
-    }
+    assertDocumentIsConfirmed(document);
 
     return document;
   }
@@ -375,16 +383,7 @@ export class DocumentsQueryService {
         balance: { gt: 0 },
       },
       orderBy: { createdAt: 'asc' },
-      select: {
-        id: true,
-        amount: true,
-        balance: true,
-        status: true,
-        createdAt: true,
-        sourceDocument: {
-          select: { id: true, type: true, number: true, date: true },
-        },
-      },
+      select: AVAILABLE_CREDIT_SELECT,
     });
 
     const totalAvailable = credits.reduce(

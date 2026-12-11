@@ -64,10 +64,7 @@ export interface GetDocumentsParams {
   page?: number
   limit?: number
   type?: DocumentType
-  types?: string
   status?: DocumentStatus
-  dateFrom?: string
-  dateTo?: string
   search?: string
   // Buscar preventas activas de un cliente (lo usa el checkout de ventas): trae las preventas
   // confirmadas de ese cliente.

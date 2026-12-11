@@ -23,7 +23,10 @@ export class DocumentPrintService {
     id: string,
     user: JwtPayload,
   ): Promise<{ buffer: Buffer; filename: string }> {
-    const document = await this.documentsQuery.getDocumentForPrint(id, user);
+    const document = await this.documentsQuery.findConfirmedDocumentForPrint(
+      id,
+      user,
+    );
     const strategy = this.printRegistry.get(document.type);
 
     let buffer: Buffer;

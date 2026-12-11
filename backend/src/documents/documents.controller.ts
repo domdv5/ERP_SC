@@ -48,7 +48,7 @@ export class DocumentsController {
     @Query() findAllDocumentsDto: FindAllDocumentsDto,
     @Req() req: RequestWithUser,
   ) {
-    return this.documentsQuery.findAll(findAllDocumentsDto, req.user);
+    return this.documentsQuery.findDocuments(findAllDocumentsDto, req.user);
   }
 
   // Antes de @Get(':id') para que "official-purchases" no se interprete como un id.
@@ -75,7 +75,7 @@ export class DocumentsController {
   @Get(':id')
   @Permissions('document.read')
   findOne(@Param('id') id: string, @Req() req: RequestWithUser) {
-    return this.documentsQuery.findOneForUser(id, req.user);
+    return this.documentsQuery.findDocumentDetailForUser(id, req.user);
   }
 
   @Get(':id/missing-stock')

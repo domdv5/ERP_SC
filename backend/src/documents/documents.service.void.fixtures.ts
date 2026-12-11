@@ -163,5 +163,7 @@ export function resetVoidHarness({
   });
   jest.mocked(calculateAvgCostAfterVoid).mockResolvedValue(75);
   jest.mocked(findLastPurchaseCostAfterVoid).mockResolvedValue(90);
-  jest.spyOn(documentsQuery, 'findOne').mockResolvedValue(found as never);
+  jest
+    .spyOn(documentsQuery, 'findDocumentDetail')
+    .mockResolvedValue(found as never);
 }

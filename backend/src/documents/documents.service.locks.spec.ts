@@ -75,7 +75,9 @@ describe('DocumentsService: lock del documento antes de liberar o convertir', ()
       type: DocumentType.POS,
       derivedDocuments: [],
     });
-    jest.spyOn(documentsQuery, 'findOne').mockResolvedValue({} as never);
+    jest
+      .spyOn(documentsQuery, 'findDocumentDetail')
+      .mockResolvedValue({} as never);
   });
 
   describe('releaseItems', () => {

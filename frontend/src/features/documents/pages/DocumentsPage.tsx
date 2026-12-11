@@ -59,13 +59,11 @@ export default function DocumentsPage() {
   }, [debouncedSearch, typeFilter, statusFilter])
 
   const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: ['documents', debouncedSearch, typeFilter, statusFilter, page, limit, allowedTypes],
+    queryKey: ['documents', debouncedSearch, typeFilter, statusFilter, page, limit],
     queryFn: () =>
       getDocuments({
         search: debouncedSearch || undefined,
         type: typeFilter || undefined,
-        // Si el usuario solo puede crear o anular ciertos tipos, el listado se limita a esos.
-        types: !typeFilter && allowedTypes.length > 0 ? allowedTypes.join(',') : undefined,
         status: statusFilter || undefined,
         page,
         limit,
