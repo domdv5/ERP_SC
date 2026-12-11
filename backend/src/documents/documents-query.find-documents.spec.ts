@@ -43,11 +43,22 @@ describe('DocumentsQueryService.findDocuments: el listado solo trae tipos visibl
     ]);
   });
 
-  it('de los tipos pedidos solo quedan los del rol', async () => {
+  it('un tipo que el rol sí ve trae solo ese tipo', async () => {
     await service.findDocuments(
-      { types: 'CM,POS' },
-      userWith('document.create.CM'),
+      { type: DocumentType.CM },
+      userWith('document.create.CM', 'document.create.POS'),
     );
+
+    expect(queriedTypes()).toEqual([
+      { in: [DocumentType.CM] },
+      { in: [DocumentType.CM] },
+      { in: [DocumentType.CM] },
+      { in: [DocumentType.CM] },
+    ]);
+  });
+
+  it('sin tipo pedido trae todos los tipos del rol', async () => {
+    await service.findDocuments({}, userWith('document.create.CM'));
 
     expect(queriedTypes()).toEqual([
       { in: [DocumentType.CM] },

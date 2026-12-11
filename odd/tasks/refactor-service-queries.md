@@ -36,7 +36,8 @@ Rama `refactor/service-queries`. Cada etapa se planea en detalle (archivos, lín
 | T1c | L11 | nestjs-code-crafter | (este commit) |
 | T1d | L13 | nestjs-code-crafter | 6655d3a |
 | T2 | S2, S4 | reemplazada por S7+ (criterio de 9 puntos) | — |
-| TA1 | S2, S7 | nestjs-code-crafter | |
+| TA1 | S2, S7 | nestjs-code-crafter | 5be639a |
+| TA2 | L17 | inline | (este commit) |
 | T3 | S2, S5 | plan pendiente de aprobación | |
 | T4 | S2, S6 | plan pendiente de aprobación | |
 

@@ -1,5 +1,4 @@
 import {
-  IsDateString,
   IsEnum,
   IsInt,
   IsOptional,
@@ -29,22 +28,9 @@ export class FindAllDocumentsDto {
   @IsEnum(DocumentType)
   type?: DocumentType;
 
-  // Lista de tipos separados por coma (ej. "CM,DVC"); `type` de arriba filtra por uno solo.
-  @IsOptional()
-  @IsString()
-  types?: string;
-
   @IsOptional()
   @IsEnum(DocumentStatus)
   status?: DocumentStatus;
-
-  @IsOptional()
-  @IsDateString()
-  dateFrom?: string;
-
-  @IsOptional()
-  @IsDateString()
-  dateTo?: string;
 
   @IsOptional()
   @IsString()

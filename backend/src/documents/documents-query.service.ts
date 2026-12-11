@@ -198,29 +198,6 @@ const AVAILABLE_CREDIT_SELECT = {
   },
 } satisfies Prisma.CustomerCreditSelect;
 
-// `types` (lista separada por comas) manda sobre `type`.
-function getRequestedTypes(
-  type?: DocumentType,
-  types?: string,
-): DocumentType[] | undefined {
-  const typeList = types?.split(',').filter(Boolean) as
-    DocumentType[] | undefined;
-  if (typeList?.length) return typeList;
-  if (type) return [type];
-  return undefined;
-}
-
-function buildDocumentDateFilter(
-  dateFrom?: string,
-  dateTo?: string,
-): Prisma.DocumentWhereInput {
-  if (!dateFrom && !dateTo) return {};
-  const date: Prisma.DateTimeFilter = {};
-  if (dateFrom) date.gte = new Date(dateFrom);
-  if (dateTo) date.lte = new Date(dateTo);
-  return { date };
-}
-
 function assertDocumentIsConfirmed(document: { status: DocumentStatus }) {
   if (document.status !== DocumentStatus.confirmed) {
     throw new BadRequestException(
@@ -287,32 +264,24 @@ export class DocumentsQueryService {
     findAllDocumentsDto: FindAllDocumentsDto,
     user: JwtPayload,
   ): Prisma.DocumentWhereInput {
-    const { status, dateFrom, dateTo, search, thirdPartyId } =
-      findAllDocumentsDto;
+    const { type, status, search, thirdPartyId } = findAllDocumentsDto;
 
     return {
-      type: { in: this.findTypesVisibleToUser(findAllDocumentsDto, user) },
+      type: { in: this.findTypesVisibleToUser(type, user) },
       ...(status && { status }),
-      ...buildDocumentDateFilter(dateFrom, dateTo),
       ...(search && { number: { contains: search } }),
       ...(thirdPartyId && { thirdPartyId }),
     };
   }
 
-  // Tipos pedidos se intersecan con los visibles del rol; fuera de alcance da lista vacía, nunca 403.
+  // Un tipo fuera del alcance del rol da lista vacía, nunca 403.
   private findTypesVisibleToUser(
-    findAllDocumentsDto: FindAllDocumentsDto,
+    type: DocumentType | undefined,
     user: JwtPayload,
   ): DocumentType[] {
     const visibleTypes = findVisibleDocumentTypes(user.permissions);
-    const requestedTypes = getRequestedTypes(
-      findAllDocumentsDto.type,
-      findAllDocumentsDto.types,
-    );
-    if (!requestedTypes) return visibleTypes;
-    return requestedTypes.filter((documentType) =>
-      visibleTypes.includes(documentType),
-    );
+    if (!type) return visibleTypes;
+    return visibleTypes.includes(type) ? [type] : [];
   }
 
   /** Bandeja de Administración: CM oficiales confirmadas que aún no tienen una CMO confirmada enlazada (los borradores no la ocultan). */
