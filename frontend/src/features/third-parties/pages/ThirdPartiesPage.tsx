@@ -16,6 +16,8 @@ import type { CustomerBranchInput } from '../types'
 import { usePermission } from '@/hooks/usePermission'
 import { useAuthStore } from '@/stores/auth.store'
 import { canEditThirdParty } from '../third-party-permissions.rules'
+import { formatDocumentNumber } from '../document-number.rules'
+import { getApiErrorMessage } from '@/lib/api-error'
 import { invalidateThirdParties } from '@/lib/invalidation'
 import { ThirdPartyForm } from '../form/ThirdPartyForm'
 import { CreditCells } from '../components/CreditCells'
@@ -111,7 +113,7 @@ export default function ThirdPartiesPage() {
       setFormOpen(false)
       toast.success('Tercero creado correctamente')
     },
-    onError: () => toast.error('Error al crear el tercero'),
+    onError: (error) => toast.error(getApiErrorMessage(error, 'Error al crear el tercero')),
   })
 
   const { mutate: update, isPending: isUpdating } = useMutation({
@@ -128,7 +130,7 @@ export default function ThirdPartiesPage() {
       setEditing(null)
       toast.success('Tercero actualizado correctamente')
     },
-    onError: () => toast.error('Error al actualizar el tercero'),
+    onError: (error) => toast.error(getApiErrorMessage(error, 'Error al actualizar el tercero')),
   })
 
   const { mutateAsync: rename } = useMutation({
@@ -333,7 +335,7 @@ export default function ThirdPartiesPage() {
                         </span>
                       </td>
                       <td className="px-5 py-3.5 text-content-muted text-xs">
-                        {thirdParty.documentNumber}
+                        {formatDocumentNumber(thirdParty.documentType, thirdParty.documentNumber)}
                       </td>
                       <td className="px-5 py-3.5">
                         <div className="flex gap-1 flex-wrap">

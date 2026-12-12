@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth.store'
 import { canAssignThirdPartyRole } from '../third-party-permissions.rules'
+import { calculateTypedVerificationDigit } from '../document-number.rules'
 import { EMPTY_BRANCH } from '../third-parties.constants'
 import type { UseThirdPartyFormOptions } from '../types'
 import { thirdPartyFormSchema, type ThirdPartyFormValues } from './third-party-form.schema'
@@ -70,6 +71,10 @@ export function useThirdPartyForm({
   const branches = watch('branches') ?? []
   const firstName = watch('firstName')
   const lastName = watch('lastName')
+  const documentType = watch('documentType')
+  const documentNumber = watch('documentNumber')
+  const verificationDigit =
+    documentType === 'NIT' ? calculateTypedVerificationDigit(documentNumber ?? '') : null
 
   // name = nombre + apellido, siempre calculado; sin campo visible, se manda solo internamente.
   useEffect(() => {
@@ -250,6 +255,7 @@ export function useThirdPartyForm({
     isSupplier,
     brands,
     branches,
+    verificationDigit,
     isEdit,
     canCustomer,
     canSupplier,
