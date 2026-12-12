@@ -78,6 +78,7 @@ export function ThirdPartyForm({
     isSupplier,
     brands,
     branches,
+    verificationDigit,
     isEdit,
     canCustomer,
     canSupplier,
@@ -188,7 +189,21 @@ export function ThirdPartyForm({
                 </FormSelect>
               </FormField>
               <FormField label="Número de documento">
-                <FormInput {...register('documentNumber')} placeholder="Ej. 1234567890" />
+                <div className="flex items-center gap-2">
+                  <FormInput
+                    {...register('documentNumber')}
+                    placeholder="Ej. 1234567890"
+                    className="flex-1 min-w-0"
+                  />
+                  {verificationDigit !== null && (
+                    <output
+                      aria-label="Dígito de verificación"
+                      className="shrink-0 px-3 py-2 text-sm font-mono whitespace-nowrap rounded-md border-2 border-ui-border-medium bg-surface-raised text-content"
+                    >
+                      DV: {verificationDigit}
+                    </output>
+                  )}
+                </div>
               </FormField>
             </div>
 

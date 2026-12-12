@@ -2,6 +2,7 @@ import type { Content, DynamicContent } from 'pdfmake/interfaces';
 import type { DocumentForPrint } from '@/documents/documents-query.service';
 import { COMPANY_INFO } from '../company-info.constant';
 import { formatPrintCity } from '../helpers/print-city.helper';
+import { formatDocumentNumber } from '@/third-parties/helpers/document-number';
 
 // document.date se guarda como medianoche UTC del día calendario elegido —
 // formatear en UTC preserva ese día exacto; usar America/Bogota lo correría un día atrás.
@@ -77,7 +78,7 @@ export function buildHeader(
             },
             {
               text: thirdParty
-                ? `Nit: ${thirdParty.documentType} ${thirdParty.documentNumber}`
+                ? `Nit: ${thirdParty.documentType} ${formatDocumentNumber(thirdParty.documentType, thirdParty.documentNumber)}`
                 : '',
               fontSize: 8,
               alignment: 'right',

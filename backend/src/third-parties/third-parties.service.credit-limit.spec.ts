@@ -75,6 +75,8 @@ describe('ThirdPartiesService — límite de crédito', () => {
           isCustomer: true,
           creditLimit: 500000,
           name: 'Cliente',
+          documentType: 'CC',
+          documentNumber: '1234567',
         } as unknown as CreateThirdPartyDto,
         userWith(ACCOUNTS),
       ),
