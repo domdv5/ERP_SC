@@ -23,6 +23,12 @@ function assertNotEmpty(value: string): void {
   }
 }
 
+function assertNitLength(nit: string): void {
+  if (nit.length > DIAN_WEIGHTS.length) {
+    throw new BadRequestException('El NIT no puede tener más de 15 dígitos');
+  }
+}
+
 function cleanNit(rawNumber: string): string {
   const value = rawNumber.replace(/[\s.,]/g, '');
   assertNotEmpty(value);
@@ -30,6 +36,7 @@ function cleanNit(rawNumber: string): string {
   const withDigit = /^(\d+)-(\d)$/.exec(value);
   if (withDigit) {
     const [, nit, digit] = withDigit;
+    assertNitLength(nit);
     if (calculateVerificationDigit(nit) !== Number(digit)) {
       throw new BadRequestException(
         'El dígito de verificación no corresponde al NIT',
@@ -42,6 +49,7 @@ function cleanNit(rawNumber: string): string {
       'El número de documento solo puede tener números',
     );
   }
+  assertNitLength(value);
   return value;
 }
 

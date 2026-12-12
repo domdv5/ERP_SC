@@ -49,6 +49,17 @@ describe('cleanDocumentNumber', () => {
     );
   });
 
+  it('NIT de más de 15 dígitos: error (la fórmula solo tiene 15 pesos)', () => {
+    expectBadRequest(
+      () => cleanDocumentNumber('NIT', '1234567890123456'),
+      'El NIT no puede tener más de 15 dígitos',
+    );
+    expectBadRequest(
+      () => cleanDocumentNumber('NIT', '1234567890123456-1'),
+      'El NIT no puede tener más de 15 dígitos',
+    );
+  });
+
   it('NIT con letras: error', () => {
     expectBadRequest(
       () => cleanDocumentNumber('NIT', '70695A97'),

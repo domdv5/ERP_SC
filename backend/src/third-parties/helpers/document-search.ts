@@ -2,6 +2,6 @@
 export function normalizeDocumentSearch(search: string): string {
   return search
     .trim()
-    .replace(/\s*-\s*\d$/, '')
+    .replace(/-\s*\d$/, '')
     .replace(/[\s.-]/g, '');
 }
