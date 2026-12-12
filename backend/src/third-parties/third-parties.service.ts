@@ -24,6 +24,8 @@ import {
   type CreditLimitSummary,
 } from '@/documents/helpers/credit.helpers';
 import { canSeeCustomerCredit } from './helpers/credit-visibility';
+import { cleanDocumentNumber } from './helpers/document-number';
+import { normalizeDocumentSearch } from './helpers/document-search';
 import type {
   CustomerBranch,
   SupplierBrand,
@@ -78,6 +80,7 @@ export class ThirdPartiesService {
       isActive,
     } = findAllThirdPartiesDto;
     const skip = (page - 1) * limit;
+    const documentSearch = search ? normalizeDocumentSearch(search) : '';
 
     const where: Prisma.ThirdPartyWhereInput = {
       isActive: isActive !== undefined ? isActive : true,
@@ -89,6 +92,16 @@ export class ThirdPartiesService {
         OR: [
           { name: { contains: search, mode: 'insensitive' } },
           { documentNumber: { contains: search, mode: 'insensitive' } },
+          ...(documentSearch && documentSearch !== search
+            ? [
+                {
+                  documentNumber: {
+                    contains: documentSearch,
+                    mode: 'insensitive' as const,
+                  },
+                },
+              ]
+            : []),
           // En la empresa se conoce más la marca que el proveedor: la marca también lo encuentra
           {
             supplier: {
@@ -201,10 +214,16 @@ export class ThirdPartiesService {
       );
     }
 
+    const documentNumber = cleanDocumentNumber(
+      thirdPartyData.documentType,
+      thirdPartyData.documentNumber,
+    );
+
     const created = await this.prisma.$transaction(async (tx) => {
       const thirdParty = await tx.thirdParty.create({
         data: {
           ...thirdPartyData,
+          documentNumber,
           isCustomer: !!isCustomer,
           isSupplier: !!isSupplier,
         },
@@ -315,8 +334,19 @@ export class ThirdPartiesService {
     updateThirdPartyDto: UpdateThirdPartyDto,
     user: JwtPayload,
   ) {
-    await this.assertCanEdit(id, updateThirdPartyDto, user);
+    const current = await this.assertCanEdit(id, updateThirdPartyDto, user);
     this.assertCanSetCreditLimit(user, updateThirdPartyDto.creditLimit);
+
+    // La regla aplica al par final: si el PATCH trae solo uno, el otro sale de lo guardado
+    const documentFieldsTouched =
+      updateThirdPartyDto.documentType !== undefined ||
+      updateThirdPartyDto.documentNumber !== undefined;
+    const documentNumber = documentFieldsTouched
+      ? cleanDocumentNumber(
+          updateThirdPartyDto.documentType ?? current.documentType,
+          updateThirdPartyDto.documentNumber ?? current.documentNumber,
+        )
+      : undefined;
 
     const {
       isCustomer,
@@ -338,6 +368,7 @@ export class ThirdPartiesService {
         where: { id },
         data: {
           ...thirdPartyData,
+          ...(documentNumber !== undefined && { documentNumber }),
           ...(isCustomer !== undefined && { isCustomer }),
           ...(isSupplier !== undefined && { isSupplier }),
           customer: isCustomer
@@ -462,11 +493,14 @@ export class ThirdPartiesService {
         isSupplier: true,
         isSeller: true,
         isReceiver: true,
+        documentType: true,
+        documentNumber: true,
       },
     });
     if (!current) {
       throw new NotFoundException('Tercero no encontrado.');
     }
     this.assertRolePermissions(user, current, change, 'editar');
+    return current;
   }
 }
