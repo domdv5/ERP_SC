@@ -16,9 +16,9 @@ The third party's document number is stored clean (per document type) and the NI
 - S6 — DROPPED (L9): script to clean existing rows with the S2 rule: `--dry-run` by default (prints what would change), `--apply` writes. Rows that would collide on the unique number are listed and NOT touched (user decides). Rows that fail the rule (letters in a CC, wrong DV) are listed and not touched.
 
 ## Tasks
-- T1 — Pure helpers `calculateVerificationDigit`, `cleanDocumentNumber`, `formatDocumentNumber` + tests (S1, S2 rule, S4 format). Route: inline (business rule). Commit: —
-- T2 — Backend wiring: create/update use the cleaner + 400 messages, search normalization, list/detail/PDF display, cleanup script, backend/CLAUDE.md (S2–S4, S6). Route: nestjs-code-crafter. Commit: — (done, uncommitted: jest 973/973, tsc OK, build OK)
-- T3 — Frontend: live DV in the form, formatted NIT in list/detail, frontend/CLAUDE.md (S4, S5). Route: react-code-crafter. Commit: — (done, uncommitted: build OK, vitest 312/312)
+- T1 — Pure helpers `calculateVerificationDigit`, `cleanDocumentNumber`, `formatDocumentNumber` + tests (S1, S2 rule, S4 format). Route: inline (business rule). Commit: 6de9bc9
+- T2 — Backend wiring: create/update use the cleaner + 400 messages, search normalization, list/detail/PDF display, cleanup script, backend/CLAUDE.md (S2–S4, S6). Route: nestjs-code-crafter. Commit: 6de9bc9 (done: jest 973/973, tsc OK, build OK)
+- T3 — Frontend: live DV in the form, formatted NIT in list/detail, frontend/CLAUDE.md (S4, S5). Route: react-code-crafter. Commit: 0bc8d6d (done: build OK, vitest 312/312)
 - T4 — Verification: backend tests + tsc + build, frontend build, API checks against dev DB, script dry-run. Route: gentle-ai-verify. Commit: — (done: S1–S6 PASS, see nit-verification-digit-evidencia.md)
 
 ## Log
