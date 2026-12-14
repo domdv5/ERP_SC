@@ -39,7 +39,7 @@ Rama `refactor/service-queries`. Cada etapa se planea en detalle (archivos, lín
 | TA1 | S2, S7 | nestjs-code-crafter | 5be639a |
 | TA2 | L17 | inline | (este commit) |
 | TA3 | S7 (third-parties), L-TA3, L-TA3b | inline | ✅ PR #136 (merge 9d553ad) |
-| TA4 | S7 (products), L-TA4 | inline | rama `refactor/products-readable` |
+| TA4 | S7 (products), L-TA4, L-TA4b | inline | ✅ PR #137 (merge 92c8448) |
 | T3 | S2, S5 | plan pendiente de aprobación | |
 | T4 | S2, S6 | plan pendiente de aprobación | |
 
