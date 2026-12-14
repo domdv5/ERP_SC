@@ -18,7 +18,7 @@ export class ZonesController {
 
   @Get()
   findAll(@Param('warehouseId') id: string) {
-    return this.zonesService.findAll(id);
+    return this.zonesService.findWarehouseZones(id);
   }
 
   @Post()
@@ -26,7 +26,7 @@ export class ZonesController {
     @Body() createZoneDto: CreateZoneDto,
     @Param('warehouseId') id: string,
   ) {
-    return this.zonesService.create(createZoneDto, id);
+    return this.zonesService.createZoneInActiveWarehouses(createZoneDto, id);
   }
 
   @Patch(':zoneId')
