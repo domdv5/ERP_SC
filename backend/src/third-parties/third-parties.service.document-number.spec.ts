@@ -145,7 +145,7 @@ describe('ThirdPartiesService — número de documento limpio', () => {
   });
 });
 
-describe('ThirdPartiesService.findAll — búsqueda por documento', () => {
+describe('ThirdPartiesService.findThirdPartiesPage — búsqueda por documento', () => {
   it('un NIT escrito con puntos y dígito busca también el número limpio', async () => {
     const findMany = jest.fn().mockResolvedValue([]);
     const service = new ThirdPartiesService({
@@ -153,7 +153,7 @@ describe('ThirdPartiesService.findAll — búsqueda por documento', () => {
       $transaction: (ops: Promise<unknown>[]) => Promise.all(ops),
     } as unknown as PrismaService);
 
-    await service.findAll({ search: '900.123.185-7' }, USER);
+    await service.findThirdPartiesPage({ search: '900.123.185-7' }, USER);
 
     expect(findMany.mock.calls[0][0].where.OR).toEqual(
       expect.arrayContaining([

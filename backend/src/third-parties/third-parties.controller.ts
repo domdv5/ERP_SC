@@ -29,7 +29,10 @@ export class ThirdPartiesController {
     @Query() findAllThirdPartiesDto: FindAllThirdPartiesDto,
     @Req() req: RequestWithUser,
   ) {
-    return this.thirdPartiesService.findAll(findAllThirdPartiesDto, req.user);
+    return this.thirdPartiesService.findThirdPartiesPage(
+      findAllThirdPartiesDto,
+      req.user,
+    );
   }
 
   @Get(':id')
@@ -82,7 +85,7 @@ export class ThirdPartiesController {
   @Delete(':id')
   @Permissions('thirdparty.delete')
   remove(@Param('id') id: string, @Req() req: RequestWithUser) {
-    return this.thirdPartiesService.remove(id, req.user.sub);
+    return this.thirdPartiesService.deactivateThirdParty(id, req.user.sub);
   }
 
   @Post(':id/reactivate')
