@@ -33,63 +33,42 @@ const matchBrandsContract = matchContract<BrandOption[]>();
 const matchGendersContract = matchContract<Gender[]>();
 const matchCategoriesContract = matchContract<ProductCategory[]>();
 
+const PRODUCT_WITH_STOCK_INCLUDE = {
+  brand: true,
+  gender: true,
+  category: true,
+  inventoryRecords: { select: { warehouseId: true, quantity: true } },
+} satisfies Prisma.ProductInclude;
+
+const PRODUCT_LOCATIONS_SELECT = {
+  id: true,
+  code: true,
+  description: true,
+  brand: { select: { id: true, name: true } },
+  active: true,
+  unitOfMeasure: true,
+} satisfies Prisma.ProductSelect;
+
+const NO_RESERVATION = { reservedQuantity: 0, remisionQuantity: 0 };
+
+type InventoryRecord = { warehouseId: string; quantity: number };
+type ActiveWarehouse = { id: string; name: string; type: string };
+type Reservation = typeof NO_RESERVATION;
+
 @Injectable()
 export class ProductsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findAll(findAllProductsDto: FindAllProductsDto) {
-    const {
-      page = 1,
-      limit = 20,
-      search,
-      active,
-      categoryId,
-      brandId,
-      genderId,
-      supplierId,
-    } = findAllProductsDto;
-    const skip = (page - 1) * limit;
+  async findProductsPage(findAllProductsDto: FindAllProductsDto) {
+    const { page = 1, limit = 20 } = findAllProductsDto;
+    const where = await this.buildProductFilter(findAllProductsDto);
 
-    // supplierId manda sobre brandId: filtra por las marcas activas de ese proveedor.
-    const brandFilter = supplierId
-      ? {
-          brandId: {
-            in: (
-              await this.prisma.brand.findMany({
-                where: { supplierId, active: true },
-                select: { id: true },
-              })
-            ).map((b) => b.id),
-          },
-        }
-      : brandId
-        ? { brandId }
-        : {};
-
-    const where: Prisma.ProductWhereInput = {
-      active: active !== undefined ? active : true,
-      ...(categoryId && { categoryId }),
-      ...brandFilter,
-      ...(genderId && { genderId }),
-      ...(search && {
-        OR: [
-          { code: { contains: search, mode: 'insensitive' } },
-          { legacyCode: { contains: search, mode: 'insensitive' } },
-        ],
-      }),
-    };
-
-    const [items, total, activeCount, inStockCount, activeWarehouses] =
+    const [products, total, activeCount, inStockCount, activeWarehouses] =
       await this.prisma.$transaction([
         this.prisma.product.findMany({
           where,
-          include: {
-            brand: true,
-            gender: true,
-            category: true,
-            inventoryRecords: { select: { warehouseId: true, quantity: true } },
-          },
-          skip,
+          include: PRODUCT_WITH_STOCK_INCLUDE,
+          skip: (page - 1) * limit,
           take: limit,
           orderBy: { createdAt: 'desc' },
         }),
@@ -101,50 +80,25 @@ export class ProductsService {
             inventoryRecords: { some: { quantity: { gt: 0 } } },
           },
         }),
-        this.prisma.warehouse.findMany({
-          where: { active: true },
-          select: { id: true, name: true, type: true },
-          orderBy: { name: 'asc' },
-        }),
+        this.findActiveWarehouses(),
       ]);
 
-    // Fuera de la transacción principal: necesita los ids de la página ya resuelta. PV y REM se cuentan aparte para columnas distintas.
-    const productIds = items.map((item) => item.id);
-    const [reservedByProduct, remisionByProduct] = await Promise.all([
-      getReservedByProduct(this.prisma, productIds, {
-        types: [DocumentType.PV],
-      }),
-      getReservedByProduct(this.prisma, productIds, {
-        types: [DocumentType.REM],
-      }),
-    ]);
+    // Las reservas van después de la transacción: necesitan los ids de la página
+    const reservations = await this.findReservations(
+      products.map((product) => product.id),
+    );
 
     return matchListContract({
-      items: items.map((item) => {
-        const { inventoryRecords, ...rest } = item;
-        const reservedQuantity = reservedByProduct.get(item.id) ?? 0;
-        const remisionQuantity = remisionByProduct.get(item.id) ?? 0;
-        const stockBreakdown = this.buildStockBreakdown(
-          inventoryRecords,
-          activeWarehouses,
-          reservedQuantity + remisionQuantity,
-        );
-
+      items: products.map(({ inventoryRecords, ...product }) => {
+        const reservation = reservations.get(product.id) ?? NO_RESERVATION;
         return {
-          ...rest,
-          ...stockBreakdown,
-          reservedQuantity,
-          remisionQuantity,
-          availableStock: this.calculateAvailableStock(
-            stockBreakdown.totalStock,
-            reservedQuantity,
-            remisionQuantity,
+          ...product,
+          ...this.buildProductStock(
+            inventoryRecords,
+            activeWarehouses,
+            reservation,
           ),
-          availableToSell: this.calculateAvailableStock(
-            this.calculateStoreStock(inventoryRecords, activeWarehouses),
-            reservedQuantity,
-            remisionQuantity,
-          ),
+          ...reservation,
         };
       }),
       meta: {
@@ -158,125 +112,44 @@ export class ProductsService {
     });
   }
 
-  private buildStockBreakdown(
-    inventoryRecords: { warehouseId: string; quantity: number }[],
-    warehouses: { id: string; name: string; type: string }[],
-    reservedQuantity: number,
-  ) {
-    const stockByWarehouse = warehouses.map((warehouse) => {
-      const quantity =
-        inventoryRecords.find((record) => record.warehouseId === warehouse.id)
-          ?.quantity ?? 0;
-      return {
-        warehouseId: warehouse.id,
-        warehouseName: warehouse.name,
-        quantity,
-        // Misma regla que assertSufficientStock: la tienda descuenta las reservas PV+REM
-        available:
-          warehouse.type === 'store' ? quantity - reservedQuantity : quantity,
-      };
-    });
-
-    const totalStock = stockByWarehouse.reduce((sum, s) => sum + s.quantity, 0);
-
-    return { stockByWarehouse, totalStock };
-  }
-
-  // Solo la tienda vende: lo de la bodega cuenta recién después del traslado
-  private calculateStoreStock(
-    inventoryRecords: { warehouseId: string; quantity: number }[],
-    warehouses: { id: string; type: string }[],
-  ) {
-    const storeIds = new Set(
-      warehouses.filter((w) => w.type === 'store').map((w) => w.id),
-    );
-    return inventoryRecords
-      .filter((r) => storeIds.has(r.warehouseId))
-      .reduce((sum, r) => sum + r.quantity, 0);
-  }
-
-  // Puede ser negativo (ajuste de salida sobre stock reservado)
-  private calculateAvailableStock(
-    totalStock: number,
-    reservedQuantity: number,
-    remisionQuantity: number,
-  ) {
-    return totalStock - reservedQuantity - remisionQuantity;
-  }
-
-  async findByCode(code: string) {
+  async findProductWithStockByCode(code: string) {
     const product = await this.prisma.product.findFirst({
       where: { code: { equals: code, mode: 'insensitive' } },
-      include: {
-        brand: true,
-        gender: true,
-        category: true,
-        inventoryRecords: { select: { warehouseId: true, quantity: true } },
-      },
+      include: PRODUCT_WITH_STOCK_INCLUDE,
     });
-
     if (!product) {
       throw new NotFoundException('Producto no encontrado');
     }
 
-    const [activeWarehouses, reservedByProduct, remisionByProduct] =
-      await Promise.all([
-        this.prisma.warehouse.findMany({
-          where: { active: true },
-          select: { id: true, name: true, type: true },
-          orderBy: { name: 'asc' },
-        }),
-        getReservedByProduct(this.prisma, [product.id], {
-          types: [DocumentType.PV],
-        }),
-        getReservedByProduct(this.prisma, [product.id], {
-          types: [DocumentType.REM],
-        }),
-      ]);
+    const [activeWarehouses, reservations] = await Promise.all([
+      this.findActiveWarehouses(),
+      this.findReservations([product.id]),
+    ]);
 
-    const { inventoryRecords, ...rest } = product;
-    const reservedQuantity = reservedByProduct.get(product.id) ?? 0;
-    const remisionQuantity = remisionByProduct.get(product.id) ?? 0;
-    const { stockByWarehouse, totalStock } = this.buildStockBreakdown(
-      inventoryRecords,
-      activeWarehouses,
-      reservedQuantity + remisionQuantity,
-    );
+    const { inventoryRecords, ...productData } = product;
+    const { stockByWarehouse, availableStock, availableToSell } =
+      this.buildProductStock(
+        inventoryRecords,
+        activeWarehouses,
+        reservations.get(product.id) ?? NO_RESERVATION,
+      );
 
     return matchByCodeContract({
-      ...rest,
+      ...productData,
       stockByWarehouse,
-      availableStock: this.calculateAvailableStock(
-        totalStock,
-        reservedQuantity,
-        remisionQuantity,
-      ),
-      availableToSell: this.calculateAvailableStock(
-        this.calculateStoreStock(inventoryRecords, activeWarehouses),
-        reservedQuantity,
-        remisionQuantity,
-      ),
+      availableStock,
+      availableToSell,
     });
   }
 
   async findLocationsByCode(code: string) {
     const product = await this.prisma.product.findFirst({
       where: { code: { equals: code, mode: 'insensitive' } },
-      include: { brand: true },
+      select: PRODUCT_LOCATIONS_SELECT,
     });
-
     if (!product) {
       throw new NotFoundException('Producto no encontrado');
     }
-
-    const {
-      id,
-      code: productCode,
-      description,
-      brand: { id: brandId, name },
-      active,
-      unitOfMeasure,
-    } = product;
 
     const [binStocks, inventoryRecords] = await this.prisma.$transaction([
       this.prisma.binStock.findMany({
@@ -290,54 +163,27 @@ export class ProductsService {
       }),
     ]);
 
-    const locations = binStocks.map((loacation) => ({
-      warehouseId: loacation.warehouseId,
-      warehouseName: loacation.warehouse.name,
-      zoneName: loacation.bin.zone.name,
-      binCode: loacation.bin.code,
-      quantity: loacation.quantity,
-    }));
-
-    const warehouseTotals = inventoryRecords.map((inventory) => ({
-      warehouseId: inventory.warehouseId,
-      warehouseName: inventory.warehouse.name,
-      quantity: inventory.quantity,
-    }));
-
-    const totalBinQuantity = binStocks.reduce((acc, item) => {
-      return acc + item.quantity;
-    }, 0);
-
-    const totalWarehousesQuantity = inventoryRecords.reduce((acc, item) => {
-      return acc + item.quantity;
-    }, 0);
+    const totalBinQuantity = this.sumQuantities(binStocks);
 
     // Solo los traslados llenan el stock por bulto; el total en bultos puede ser menor al de la bodega (stock sin bulto asignado, no sin stock).
     return matchLocationsContract({
-      product: {
-        id,
-        code: productCode,
-        description,
-        brand: { id: brandId, name },
-        active,
-        unitOfMeasure,
-      },
-      locations,
-      warehouseTotals,
+      product,
+      locations: binStocks.map((binStock) => ({
+        warehouseId: binStock.warehouseId,
+        warehouseName: binStock.warehouse.name,
+        zoneName: binStock.bin.zone.name,
+        binCode: binStock.bin.code,
+        quantity: binStock.quantity,
+      })),
+      warehouseTotals: inventoryRecords.map((inventory) => ({
+        warehouseId: inventory.warehouseId,
+        warehouseName: inventory.warehouse.name,
+        quantity: inventory.quantity,
+      })),
       totalBinQuantity,
-      hasUnassignedStock: totalWarehousesQuantity > totalBinQuantity,
+      hasUnassignedStock:
+        this.sumQuantities(inventoryRecords) > totalBinQuantity,
     });
-  }
-
-  private assertMinPriceNotAboveSalePrice(
-    salePrice: number,
-    minSalePrice: number,
-  ) {
-    if (minSalePrice > salePrice) {
-      throw new BadRequestException(
-        'El precio mínimo no puede ser mayor que el precio de venta',
-      );
-    }
   }
 
   async create(createProductDto: CreateProductDto) {
@@ -360,20 +206,7 @@ export class ProductsService {
   }
 
   async update(id: string, updateProductDto: UpdateProductDto) {
-    const { salePrice, minSalePrice } = updateProductDto;
-    if (salePrice !== undefined || minSalePrice !== undefined) {
-      const stored =
-        salePrice !== undefined && minSalePrice !== undefined
-          ? null
-          : await this.prisma.product.findUnique({
-              where: { id },
-              select: { salePrice: true, minSalePrice: true },
-            });
-      this.assertMinPriceNotAboveSalePrice(
-        salePrice ?? Number(stored?.salePrice),
-        minSalePrice ?? Number(stored?.minSalePrice),
-      );
-    }
+    await this.assertUpdatedPricesValid(id, updateProductDto);
     return matchRecordContract(
       await this.prisma.product.update({
         where: { id },
@@ -382,7 +215,7 @@ export class ProductsService {
     );
   }
 
-  async remove(id: string, userId: string) {
+  async deactivateProduct(id: string, userId: string) {
     return matchRecordContract(
       await this.prisma.product.update({
         where: { id },
@@ -434,5 +267,181 @@ export class ProductsService {
         orderBy: { name: 'asc' },
       }),
     );
+  }
+
+  private async buildProductFilter({
+    search,
+    active,
+    categoryId,
+    brandId,
+    genderId,
+    supplierId,
+  }: FindAllProductsDto): Promise<Prisma.ProductWhereInput> {
+    const brandFilter = await this.buildBrandFilter(supplierId, brandId);
+    return {
+      active: active ?? true,
+      ...(categoryId && { categoryId }),
+      ...brandFilter,
+      ...(genderId && { genderId }),
+      ...(search && {
+        OR: [
+          { code: { contains: search, mode: 'insensitive' } },
+          { legacyCode: { contains: search, mode: 'insensitive' } },
+        ],
+      }),
+    };
+  }
+
+  // supplierId manda sobre brandId: filtra por las marcas activas de ese proveedor
+  private async buildBrandFilter(
+    supplierId?: string,
+    brandId?: string,
+  ): Promise<Prisma.ProductWhereInput> {
+    if (supplierId) {
+      const brands = await this.prisma.brand.findMany({
+        where: { supplierId, active: true },
+        select: { id: true },
+      });
+      return { brandId: { in: brands.map((brand) => brand.id) } };
+    }
+    if (brandId) return { brandId };
+    return {};
+  }
+
+  // Sin async: $transaction necesita la consulta de Prisma, no una Promise
+  private findActiveWarehouses() {
+    return this.prisma.warehouse.findMany({
+      where: { active: true },
+      select: { id: true, name: true, type: true },
+      orderBy: { name: 'asc' },
+    });
+  }
+
+  // PV y REM se cuentan aparte porque la pantalla los muestra en columnas distintas
+  private async findReservations(productIds: string[]) {
+    const [reservedByProduct, remisionByProduct] = await Promise.all([
+      getReservedByProduct(this.prisma, productIds, {
+        types: [DocumentType.PV],
+      }),
+      getReservedByProduct(this.prisma, productIds, {
+        types: [DocumentType.REM],
+      }),
+    ]);
+    return new Map(
+      productIds.map((productId): [string, Reservation] => [
+        productId,
+        {
+          reservedQuantity: reservedByProduct.get(productId) ?? 0,
+          remisionQuantity: remisionByProduct.get(productId) ?? 0,
+        },
+      ]),
+    );
+  }
+
+  private buildProductStock(
+    inventoryRecords: InventoryRecord[],
+    warehouses: ActiveWarehouse[],
+    { reservedQuantity, remisionQuantity }: Reservation,
+  ) {
+    const stockByWarehouse = this.buildStockByWarehouse(
+      inventoryRecords,
+      warehouses,
+      reservedQuantity + remisionQuantity,
+    );
+    // Solo bodegas activas: el stock de una bodega inactiva no se cuenta
+    const totalStock = this.sumQuantities(stockByWarehouse);
+    return {
+      stockByWarehouse,
+      totalStock,
+      availableStock: this.calculateAvailableStock(
+        totalStock,
+        reservedQuantity,
+        remisionQuantity,
+      ),
+      availableToSell: this.calculateAvailableStock(
+        this.calculateStoreStock(inventoryRecords, warehouses),
+        reservedQuantity,
+        remisionQuantity,
+      ),
+    };
+  }
+
+  private buildStockByWarehouse(
+    inventoryRecords: InventoryRecord[],
+    warehouses: ActiveWarehouse[],
+    reservedQuantity: number,
+  ) {
+    return warehouses.map((warehouse) => {
+      const quantity =
+        inventoryRecords.find((record) => record.warehouseId === warehouse.id)
+          ?.quantity ?? 0;
+      return {
+        warehouseId: warehouse.id,
+        warehouseName: warehouse.name,
+        quantity,
+        // Misma regla que assertSufficientStock: la tienda descuenta las reservas PV+REM
+        available:
+          warehouse.type === 'store' ? quantity - reservedQuantity : quantity,
+      };
+    });
+  }
+
+  // Solo la tienda vende: lo de la bodega cuenta recién después del traslado
+  private calculateStoreStock(
+    inventoryRecords: InventoryRecord[],
+    warehouses: ActiveWarehouse[],
+  ) {
+    const storeIds = new Set(
+      warehouses
+        .filter((warehouse) => warehouse.type === 'store')
+        .map((warehouse) => warehouse.id),
+    );
+    return this.sumQuantities(
+      inventoryRecords.filter((record) => storeIds.has(record.warehouseId)),
+    );
+  }
+
+  // Puede ser negativo (ajuste de salida sobre stock reservado)
+  private calculateAvailableStock(
+    totalStock: number,
+    reservedQuantity: number,
+    remisionQuantity: number,
+  ) {
+    return totalStock - reservedQuantity - remisionQuantity;
+  }
+
+  private sumQuantities(records: { quantity: number }[]) {
+    return records.reduce((sum, record) => sum + record.quantity, 0);
+  }
+
+  // Si el PATCH trae solo uno de los dos precios, el otro se compara con el guardado
+  private async assertUpdatedPricesValid(
+    id: string,
+    { salePrice, minSalePrice }: UpdateProductDto,
+  ) {
+    if (salePrice === undefined && minSalePrice === undefined) return;
+    if (salePrice !== undefined && minSalePrice !== undefined) {
+      this.assertMinPriceNotAboveSalePrice(salePrice, minSalePrice);
+      return;
+    }
+    const stored = await this.prisma.product.findUnique({
+      where: { id },
+      select: { salePrice: true, minSalePrice: true },
+    });
+    this.assertMinPriceNotAboveSalePrice(
+      salePrice ?? Number(stored?.salePrice),
+      minSalePrice ?? Number(stored?.minSalePrice),
+    );
+  }
+
+  private assertMinPriceNotAboveSalePrice(
+    salePrice: number,
+    minSalePrice: number,
+  ) {
+    if (minSalePrice > salePrice) {
+      throw new BadRequestException(
+        'El precio mínimo no puede ser mayor que el precio de venta',
+      );
+    }
   }
 }

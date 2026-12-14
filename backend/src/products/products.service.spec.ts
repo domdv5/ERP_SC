@@ -51,7 +51,7 @@ describe('ProductsService disponible', () => {
     prisma.product.findFirst.mockResolvedValue(productWithStock);
     mockWarehousesAndReservations();
 
-    const result = await service.findByCode('a1');
+    const result = await service.findProductWithStockByCode('a1');
 
     expect(result.availableStock).toBe(5);
     expect(result).not.toHaveProperty('inventoryRecords');
@@ -64,7 +64,7 @@ describe('ProductsService disponible', () => {
     prisma.product.findFirst.mockResolvedValue(productWithStock);
     mockWarehousesAndReservations();
 
-    const result = await service.findByCode('a1');
+    const result = await service.findProductWithStockByCode('a1');
 
     expect(result.availableToSell).toBe(1);
   });
@@ -73,7 +73,7 @@ describe('ProductsService disponible', () => {
     prisma.product.findFirst.mockResolvedValue(productWithStock);
     mockWarehousesAndReservations();
 
-    const result = await service.findByCode('a1');
+    const result = await service.findProductWithStockByCode('a1');
 
     expect(result.stockByWarehouse).toEqual([
       expect.objectContaining({
@@ -93,7 +93,7 @@ describe('ProductsService disponible', () => {
     prisma.product.findFirst.mockResolvedValue(productWithStock);
     mockWarehousesAndReservations();
 
-    const result = await service.findByCode('a1');
+    const result = await service.findProductWithStockByCode('a1');
 
     expect(
       result.stockByWarehouse.map(({ warehouseId, available }) => ({
@@ -111,7 +111,7 @@ describe('ProductsService disponible', () => {
     prisma.product.count.mockResolvedValue(1);
     mockWarehousesAndReservations();
 
-    const result = await service.findAll({});
+    const result = await service.findProductsPage({});
 
     expect(
       result.items[0].stockByWarehouse.map(({ available }) => available),
@@ -123,7 +123,7 @@ describe('ProductsService disponible', () => {
     prisma.product.count.mockResolvedValue(1);
     mockWarehousesAndReservations();
 
-    const result = await service.findAll({});
+    const result = await service.findProductsPage({});
 
     expect(result.items[0].availableStock).toBe(5);
     expect(result.items[0].availableToSell).toBe(1);
@@ -135,9 +135,9 @@ describe('ProductsService disponible', () => {
   it('lanza 404 si el código no existe', async () => {
     prisma.product.findFirst.mockResolvedValue(null);
 
-    await expect(service.findByCode('nope')).rejects.toBeInstanceOf(
-      NotFoundException,
-    );
+    await expect(
+      service.findProductWithStockByCode('nope'),
+    ).rejects.toBeInstanceOf(NotFoundException);
   });
 });
 
