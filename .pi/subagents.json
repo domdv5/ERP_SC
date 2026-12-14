@@ -1,16 +1,16 @@
 {
   "model_profiles": {
     "nestjs-code-crafter": {
-      "model": "claude-bridge/claude-sonnet-5-5",
-      "effort": "medium"
-    },
-    "prisma-db-architect": {
       "model": "claude-bridge/claude-opus-5-5",
       "effort": "high"
     },
+    "prisma-db-architect": {
+      "model": "claude-bridge/claude-fable-5-2",
+      "effort": "xhigh"
+    },
     "react-code-crafter": {
-      "model": "claude-bridge/claude-sonnet-5-5",
-      "effort": "medium"
+      "model": "claude-bridge/claude-opus-5-5",
+      "effort": "high"
     }
   }
 }
