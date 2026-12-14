@@ -10,13 +10,13 @@ export class WarehousesController {
   @Get()
   @Permissions('warehouse.manage')
   findAll() {
-    return this.warehousesService.findAll();
+    return this.warehousesService.findActiveWarehouses();
   }
 
   @Get(':id')
   @Permissions('warehouse.manage')
   findOne(@Param('id') id: string) {
-    return this.warehousesService.findOne(id);
+    return this.warehousesService.findWarehouseWithZonesAndBins(id);
   }
 
   @Post()

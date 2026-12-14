@@ -18,7 +18,7 @@ export class BinsController {
 
   @Get()
   findAll(@Param('zoneId', ParseUUIDPipe) zoneId: string) {
-    return this.binService.findAll(zoneId);
+    return this.binService.findZoneBins(zoneId);
   }
 
   @Post()

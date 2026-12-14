@@ -18,15 +18,23 @@ const matchListContract = matchContract<WarehouseListItem[]>();
 const matchDetailContract = matchContract<WarehouseDetail | null>();
 const matchRecordContract = matchContract<WarehouseRecord>();
 
+const BIN_STOCKS_INCLUDE = {
+  binStocks: { select: { productId: true, quantity: true } },
+} satisfies Prisma.BinInclude;
+
+const ZONES_WITH_BINS_INCLUDE = {
+  zones: { include: { bins: { include: BIN_STOCKS_INCLUDE } } },
+} satisfies Prisma.WarehouseInclude;
+
 type BinWithStocks = Prisma.BinGetPayload<{
-  include: { binStocks: { select: { productId: true; quantity: true } } };
+  include: typeof BIN_STOCKS_INCLUDE;
 }>;
 
 @Injectable()
 export class WarehousesService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findAll() {
+  async findActiveWarehouses() {
     return matchListContract(
       await this.prisma.warehouse.findMany({
         where: { active: true },
@@ -36,24 +44,14 @@ export class WarehousesService {
     );
   }
 
-  async findOne(id: string) {
+  async findWarehouseWithZonesAndBins(id: string) {
     const warehouse = await this.prisma.warehouse.findUnique({
       where: { id },
-      include: {
-        zones: {
-          include: {
-            bins: {
-              include: {
-                binStocks: { select: { productId: true, quantity: true } },
-              },
-            },
-          },
-        },
-      },
+      include: ZONES_WITH_BINS_INCLUDE,
     });
 
     if (!warehouse) {
-      return matchDetailContract(warehouse);
+      return matchDetailContract(null);
     }
 
     return matchDetailContract({
@@ -66,15 +64,18 @@ export class WarehousesService {
   }
 
   private buildBinOccupancy(bin: BinWithStocks) {
-    const { binStocks, ...rest } = bin;
+    const { binStocks, ...binFields } = bin;
     const stockDetail = binStocks
-      .filter((s) => s.quantity > 0)
-      .map((s) => ({ productId: s.productId, quantity: s.quantity }));
+      .filter((binStock) => binStock.quantity > 0)
+      .map((binStock) => ({
+        productId: binStock.productId,
+        quantity: binStock.quantity,
+      }));
     // `occupied` no se persiste: se deriva en vivo de BinStock para que nunca
     // quede desincronizado (un bin queda libre automáticamente al vaciarse).
     const occupied = stockDetail.length > 0;
 
-    return { ...rest, occupied, binStocks: stockDetail };
+    return { ...binFields, occupied, binStocks: stockDetail };
   }
 
   async create(createWarehouseDto: CreateWarehouseDto) {

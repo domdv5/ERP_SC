@@ -17,7 +17,14 @@ export class BinsService {
     zoneId: string,
     warehouseId: string,
   ) {
-    // Los bultos solo viven en bodegas de almacenamiento (`warehouse`), no en tiendas (`store`).
+    await this.assertWarehouseIsNotStore(warehouseId);
+    return matchBinContract(
+      await this.prisma.bin.create({ data: { ...createBinDto, zoneId } }),
+    );
+  }
+
+  // Los bultos solo viven en bodegas de almacenamiento (`warehouse`), no en tiendas (`store`).
+  private async assertWarehouseIsNotStore(warehouseId: string) {
     const warehouse = await this.prisma.warehouse.findUnique({
       where: { id: warehouseId },
       select: { type: true },
@@ -27,17 +34,19 @@ export class BinsService {
         'No se pueden crear bultos en una bodega tipo almacén',
       );
     }
-
-    return matchBinContract(
-      await this.prisma.bin.create({ data: { ...createBinDto, zoneId } }),
-    );
   }
 
   async update(updateBinDto: UpdateBinDto, id: string) {
-    // Defensa en profundidad: resuelve Bin → Zone → Warehouse y bloquea si es `store`
-    // (un bin nulo cae al update y P2025 → 404 lo maneja el filtro global).
+    await this.assertBinIsNotInStore(id);
+    return matchBinContract(
+      await this.prisma.bin.update({ where: { id }, data: updateBinDto }),
+    );
+  }
+
+  // Un bin que no existe pasa: el update da P2025 → 404 en el filtro global.
+  private async assertBinIsNotInStore(binId: string) {
     const bin = await this.prisma.bin.findUnique({
-      where: { id },
+      where: { id: binId },
       include: { zone: { select: { warehouse: { select: { type: true } } } } },
     });
     if (bin?.zone.warehouse.type === WarehouseType.store) {
@@ -45,16 +54,9 @@ export class BinsService {
         'No se pueden gestionar bultos en una bodega tipo almacén',
       );
     }
-
-    return matchBinContract(
-      await this.prisma.bin.update({
-        where: { id },
-        data: { ...updateBinDto },
-      }),
-    );
   }
 
-  async findAll(zoneId: string) {
+  async findZoneBins(zoneId: string) {
     return matchBinsContract(
       await this.prisma.bin.findMany({ where: { zoneId } }),
     );
