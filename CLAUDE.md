@@ -229,6 +229,10 @@ El dueño del repo diseña y decide; la IA ejecuta. Objetivo: que el dueño enti
    cierra con un OK explícito "se probó el ciclo completo" solo si todo pasó; si algo falla, se reporta con
    la evidencia y sin OK. Los scripts van en la carpeta temporal del sistema, no al repo (no son pruebas
    nuevas; el hábito 7 sigue igual).
+   - Se prueba TODO lo que el cambio tocó (dueño, 2026-12-14): la lista de flujos sale del diff — cada método,
+     regla y rama tocada, y cada pantalla o flujo que la usa (ej. reservas PV y REM, no solo PV). Antes de
+     correr, se le muestra la lista al dueño. Solo queda afuera lo que la pantalla no permite o no puede pasar,
+     con su motivo. Si la lista es larga, se reparte entre varios agentes verificadores en paralelo.
 
 ## graphify
 
