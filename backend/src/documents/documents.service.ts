@@ -18,6 +18,7 @@ import {
   UpdateDocumentDto,
 } from './dto/index';
 import { matchItemsByProduct } from './helpers/conversion.helpers';
+import { findActiveStore } from './helpers/active-store.helper';
 import { resolveStoredCreditUsableIn } from './helpers/credit-usable-in.helpers';
 import {
   DUPLICATE_REQUEST_MESSAGE,
@@ -108,15 +109,7 @@ export class DocumentsService {
     // Solo el traslado mueve stock entre bodegas que elige el usuario; el resto
     // siempre opera sobre la tienda activa, y la bodega no se recibe desde afuera.
     if (type !== DocumentType.T) {
-      const store = await this.prisma.warehouse.findFirst({
-        where: { type: 'store', active: true },
-      });
-      if (!store) {
-        throw new BadRequestException(
-          'No existe una tienda activa para asignar al documento',
-        );
-      }
-      warehouseId = store.id;
+      warehouseId = (await findActiveStore(this.prisma)).id;
     } else {
       warehouseId = rest.warehouseId;
     }

@@ -18,6 +18,7 @@ import {
 } from './helpers/document-guards.helpers';
 import { withPvStatus } from './helpers/pv-status.helper';
 import { resolveDocumentDate } from './helpers/document-date.helper';
+import { findActiveStore } from './helpers/active-store.helper';
 import { DETAIL_INCLUDE } from './documents-query.service';
 import { DocumentEffectsRegistry } from './strategies/index';
 
@@ -184,14 +185,7 @@ export class DocumentConversionService {
     const targetStrategy = this.effectsRegistry.get(dto.targetType);
     await targetStrategy.validateCreate?.(validateCreateDto);
 
-    const store = await this.prisma.warehouse.findFirst({
-      where: { type: 'store', active: true },
-    });
-    if (!store) {
-      throw new BadRequestException(
-        'No existe una tienda activa para asignar al documento',
-      );
-    }
+    const store = await findActiveStore(this.prisma);
 
     const derived = await this.prisma.$transaction(async (tx) => {
       // Bloquea el origen y re-chequea: dos conversiones simultáneas pasarían ambas el chequeo de arriba.
