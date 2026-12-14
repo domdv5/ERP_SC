@@ -25,7 +25,7 @@ export class ProductsController {
   @Get()
   @Permissions('product.read')
   findAll(@Query() findAllProductsDto: FindAllProductsDto) {
-    return this.productsService.findAll(findAllProductsDto);
+    return this.productsService.findProductsPage(findAllProductsDto);
   }
 
   @Get('brands')
@@ -49,7 +49,7 @@ export class ProductsController {
   @Get('by-code/:code')
   @Permissions('product.read')
   findByCode(@Param('code') code: string) {
-    return this.productsService.findByCode(code);
+    return this.productsService.findProductWithStockByCode(code);
   }
 
   @Get('by-code/:code/locations')
@@ -79,7 +79,7 @@ export class ProductsController {
   @Delete(':id')
   @Permissions('product.delete')
   remove(@Param('id') id: string, @Req() req: RequestWithUser) {
-    return this.productsService.remove(id, req.user.sub);
+    return this.productsService.deactivateProduct(id, req.user.sub);
   }
 
   @Post(':id/reactivate')
