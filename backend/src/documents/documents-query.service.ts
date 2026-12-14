@@ -267,7 +267,7 @@ export class DocumentsQueryService {
     const { type, status, search, thirdPartyId } = findAllDocumentsDto;
 
     return {
-      type: { in: this.findTypesVisibleToUser(type, user) },
+      type: { in: this.findTypesToShow(type, user) },
       ...(status && { status }),
       ...(search && { number: { contains: search } }),
       ...(thirdPartyId && { thirdPartyId }),
@@ -275,7 +275,7 @@ export class DocumentsQueryService {
   }
 
   // Un tipo fuera del alcance del rol da lista vacía, nunca 403.
-  private findTypesVisibleToUser(
+  private findTypesToShow(
     type: DocumentType | undefined,
     user: JwtPayload,
   ): DocumentType[] {
