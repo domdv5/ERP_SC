@@ -1,9 +1,10 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
+import { Prisma, WarehouseType } from '@prisma/client';
 import { PrismaService } from '@/prisma/prisma.service';
 import { CreateWarehouseDto, UpdateWarehouseDto } from './dto/index';
 import { matchContract } from '@/common/types';
@@ -77,9 +78,25 @@ export class WarehousesService {
   }
 
   async create(createWarehouseDto: CreateWarehouseDto) {
+    if (createWarehouseDto.type === WarehouseType.store) {
+      await this.assertNoActiveStore();
+    }
     return matchRecordContract(
       await this.prisma.warehouse.create({ data: createWarehouseDto }),
     );
+  }
+
+  // Las ventas toman "la" tienda activa: con dos, el stock saldría de cualquiera
+  private async assertNoActiveStore() {
+    const activeStore = await this.prisma.warehouse.findFirst({
+      where: { type: WarehouseType.store, active: true },
+      select: { id: true },
+    });
+    if (activeStore) {
+      throw new ConflictException(
+        'Ya existe una tienda activa; solo puede haber una',
+      );
+    }
   }
 
   async update(id: string, updateWarehouseDto: UpdateWarehouseDto) {
