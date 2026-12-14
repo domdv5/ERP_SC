@@ -12,7 +12,7 @@ const sellerUser = {
 } as JwtPayload;
 const readOnlyUser = { permissions: ['thirdparty.read'] } as JwtPayload;
 
-describe('ThirdPartiesService.findAll — cupo del cliente', () => {
+describe('ThirdPartiesService.findThirdPartiesPage — cupo del cliente', () => {
   const findMany = jest.fn();
   const count = jest.fn();
   const service = new ThirdPartiesService({
@@ -36,7 +36,10 @@ describe('ThirdPartiesService.findAll — cupo del cliente', () => {
   });
 
   it('con permiso y filtro de clientes agrega el cupo solo a los clientes', async () => {
-    const result = await service.findAll({ isCustomer: true }, sellerUser);
+    const result = await service.findThirdPartiesPage(
+      { isCustomer: true },
+      sellerUser,
+    );
 
     expect(mockedSummaries).toHaveBeenCalledWith(expect.anything(), ['c1']);
     expect(result.items[0].credit).toEqual({
@@ -48,14 +51,20 @@ describe('ThirdPartiesService.findAll — cupo del cliente', () => {
   });
 
   it('sin permiso de crédito no agrega cupo ni lo consulta', async () => {
-    const result = await service.findAll({ isCustomer: true }, readOnlyUser);
+    const result = await service.findThirdPartiesPage(
+      { isCustomer: true },
+      readOnlyUser,
+    );
 
     expect(mockedSummaries).not.toHaveBeenCalled();
     expect(result.items[0]).not.toHaveProperty('credit');
   });
 
   it('con permiso y sin filtro (búsqueda) agrega el cupo a los clientes', async () => {
-    const result = await service.findAll({ search: 'jhon' }, sellerUser);
+    const result = await service.findThirdPartiesPage(
+      { search: 'jhon' },
+      sellerUser,
+    );
 
     expect(mockedSummaries).toHaveBeenCalledWith(expect.anything(), ['c1']);
     expect(result.items[0].credit).toEqual({

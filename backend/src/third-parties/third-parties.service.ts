@@ -61,72 +61,33 @@ const ACTIVE_BRANCHES_INCLUDE = {
   },
 } satisfies Prisma.CustomerInclude;
 
+const THIRD_PARTY_DETAIL_INCLUDE = {
+  ...CITY_INCLUDE,
+  customer: { include: ACTIVE_BRANCHES_INCLUDE },
+  supplier: { include: { brands: { where: { active: true } } } },
+} satisfies Prisma.ThirdPartyInclude;
+
+type ThirdPartyListItem = Prisma.ThirdPartyGetPayload<{
+  include: typeof THIRD_PARTY_DETAIL_INCLUDE;
+}>;
+
 @Injectable()
 export class ThirdPartiesService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findAll(
+  async findThirdPartiesPage(
     findAllThirdPartiesDto: FindAllThirdPartiesDto,
     user: JwtPayload,
   ) {
-    const {
-      page = 1,
-      limit = 20,
-      search,
-      isCustomer,
-      isSupplier,
-      isSeller,
-      isReceiver,
-      isActive,
-    } = findAllThirdPartiesDto;
-    const skip = (page - 1) * limit;
-    const documentSearch = search ? normalizeDocumentSearch(search) : '';
-
-    const where: Prisma.ThirdPartyWhereInput = {
-      isActive: isActive !== undefined ? isActive : true,
-      ...(isCustomer !== undefined && { isCustomer }),
-      ...(isSupplier !== undefined && { isSupplier }),
-      ...(isSeller !== undefined && { isSeller }),
-      ...(isReceiver !== undefined && { isReceiver }),
-      ...(search && {
-        OR: [
-          { name: { contains: search, mode: 'insensitive' } },
-          { documentNumber: { contains: search, mode: 'insensitive' } },
-          ...(documentSearch && documentSearch !== search
-            ? [
-                {
-                  documentNumber: {
-                    contains: documentSearch,
-                    mode: 'insensitive' as const,
-                  },
-                },
-              ]
-            : []),
-          // En la empresa se conoce más la marca que el proveedor: la marca también lo encuentra
-          {
-            supplier: {
-              brands: {
-                some: {
-                  active: true,
-                  name: { contains: search, mode: 'insensitive' },
-                },
-              },
-            },
-          },
-        ],
-      }),
-    };
+    const { page = 1, limit = 20 } = findAllThirdPartiesDto;
+    const where = this.buildThirdPartyFilter(findAllThirdPartiesDto);
 
     const [items, total, customerCount, supplierCount] =
       await this.prisma.$transaction([
         this.prisma.thirdParty.findMany({
           where,
-          include: {
-            ...CITY_INCLUDE,
-            customer: { include: ACTIVE_BRANCHES_INCLUDE },
-            supplier: { include: { brands: { where: { active: true } } } },
-          },
-          skip,
+          include: THIRD_PARTY_DETAIL_INCLUDE,
+          skip: (page - 1) * limit,
           take: limit,
           orderBy: { createdAt: 'desc' },
         }),
@@ -135,19 +96,7 @@ export class ThirdPartiesService {
         this.prisma.thirdParty.count({ where: { ...where, isSupplier: true } }),
       ]);
 
-    let listItems: Array<
-      (typeof items)[number] & { credit?: CreditLimitSummary }
-    > = items;
-    if (canSeeCustomerCredit(user.permissions)) {
-      const summaries = await getCreditLimitSummaries(
-        this.prisma,
-        items.flatMap((item) => (item.customer ? [item.customer.id] : [])),
-      );
-      listItems = items.map((item) => {
-        const credit = item.customer && summaries.get(item.customer.id);
-        return credit ? { ...item, credit } : item;
-      });
-    }
+    const listItems = await this.addCreditSummaries(items, user);
 
     return matchListContract({
       items: listItems,
@@ -165,11 +114,7 @@ export class ThirdPartiesService {
   async findOne(id: string) {
     const thirdParty = await this.prisma.thirdParty.findUnique({
       where: { id },
-      include: {
-        ...CITY_INCLUDE,
-        customer: { include: ACTIVE_BRANCHES_INCLUDE },
-        supplier: { include: { brands: { where: { active: true } } } },
-      },
+      include: THIRD_PARTY_DETAIL_INCLUDE,
     });
     if (!thirdParty) {
       throw new NotFoundException('Tercero no encontrado.');
@@ -180,6 +125,8 @@ export class ThirdPartiesService {
   async create(createThirdPartyDto: CreateThirdPartyDto, user: JwtPayload) {
     this.assertRolePermissions(user, null, createThirdPartyDto, 'registrar');
     this.assertCanSetCreditLimit(user, createThirdPartyDto.creditLimit);
+    this.assertHasAtLeastOneRole(createThirdPartyDto);
+    this.assertLegalPersonUsesNit(createThirdPartyDto);
 
     const {
       isCustomer,
@@ -193,27 +140,6 @@ export class ThirdPartiesService {
       discountNotes,
       ...thirdPartyData
     } = createThirdPartyDto;
-
-    if (
-      !isCustomer &&
-      !isSupplier &&
-      !thirdPartyData.isSeller &&
-      !thirdPartyData.isReceiver
-    ) {
-      throw new BadRequestException(
-        'El tercero debe tener al menos un rol: cliente, proveedor, vendedor o recibe mercancía.',
-      );
-    }
-
-    if (
-      thirdPartyData.personType === 'juridica' &&
-      thirdPartyData.documentType !== 'NIT'
-    ) {
-      throw new BadRequestException(
-        'Una persona jurídica debe usar NIT como tipo de documento.',
-      );
-    }
-
     const documentNumber = cleanDocumentNumber(
       thirdPartyData.documentType,
       thirdPartyData.documentNumber,
@@ -228,43 +154,16 @@ export class ThirdPartiesService {
           isSupplier: !!isSupplier,
         },
       });
-
-      let customer: Customer | null = null;
-      let supplier: Supplier | null = null;
-
-      if (isCustomer) {
-        // Las sucursales nunca se borran (los documentos las referencian por id);
-        // solo se crean o se editan vía updateBranch().
-        customer = await tx.customer.create({
-          data: {
-            id: thirdParty.id,
-            creditLimit,
-            discount,
-            sellerId,
-            ...(branches?.length && {
-              branches: { createMany: { data: branches } },
-            }),
-          },
-        });
-      }
-
-      if (isSupplier) {
-        // Los brands nunca se borran (los productos los referencian por id);
-        // solo se crean o se renombran vía renameBrand().
-        supplier = await tx.supplier.create({
-          data: {
-            id: thirdParty.id,
-            internalNumber,
-            discountNotes,
-            brands: {
-              createMany: {
-                data: brands.map((name: string) => ({ name })),
-              },
-            },
-          },
-        });
-      }
-
+      const customer = await this.createCustomerProfile(
+        tx,
+        thirdParty.id,
+        createThirdPartyDto,
+      );
+      const supplier = await this.createSupplierProfile(
+        tx,
+        thirdParty.id,
+        createThirdPartyDto,
+      );
       return { ...thirdParty, customer, supplier };
     });
 
@@ -303,7 +202,7 @@ export class ThirdPartiesService {
     );
   }
 
-  async remove(id: string, userId: string) {
+  async deactivateThirdParty(id: string, userId: string) {
     return matchRecordContract(
       await this.prisma.thirdParty.update({
         where: { id },
@@ -336,17 +235,10 @@ export class ThirdPartiesService {
   ) {
     const current = await this.assertCanEdit(id, updateThirdPartyDto, user);
     this.assertCanSetCreditLimit(user, updateThirdPartyDto.creditLimit);
-
-    // La regla aplica al par final: si el PATCH trae solo uno, el otro sale de lo guardado
-    const documentFieldsTouched =
-      updateThirdPartyDto.documentType !== undefined ||
-      updateThirdPartyDto.documentNumber !== undefined;
-    const documentNumber = documentFieldsTouched
-      ? cleanDocumentNumber(
-          updateThirdPartyDto.documentType ?? current.documentType,
-          updateThirdPartyDto.documentNumber ?? current.documentNumber,
-        )
-      : undefined;
+    const documentNumber = this.cleanUpdatedDocumentNumber(
+      updateThirdPartyDto,
+      current,
+    );
 
     const {
       isCustomer,
@@ -362,8 +254,7 @@ export class ThirdPartiesService {
     } = updateThirdPartyDto;
 
     return this.prisma.$transaction(async (tx) => {
-      // La relación de proveedor tiene que existir antes de que las marcas puedan
-      // apuntar a ella, así que el upsert de abajo va antes de crear las marcas.
+      // La relación de proveedor tiene que existir antes de que las marcas apunten a ella
       const updated = await tx.thirdParty.update({
         where: { id },
         data: {
@@ -371,63 +262,24 @@ export class ThirdPartiesService {
           ...(documentNumber !== undefined && { documentNumber }),
           ...(isCustomer !== undefined && { isCustomer }),
           ...(isSupplier !== undefined && { isSupplier }),
-          customer: isCustomer
-            ? {
-                upsert: {
-                  create: { creditLimit, discount, sellerId },
-                  update: { creditLimit, discount, sellerId },
-                },
-              }
-            : undefined,
-          // upsert solo si viene internalNumber (obligatorio para crear); si el PATCH solo toca discountNotes, es un update plano.
-          supplier: isSupplier
-            ? internalNumber !== undefined
-              ? {
-                  upsert: {
-                    create: { internalNumber, discountNotes },
-                    update: { internalNumber, discountNotes },
-                  },
-                }
-              : discountNotes !== undefined
-                ? { update: { discountNotes } }
-                : undefined
-            : undefined,
+          customer: this.buildCustomerChange(updateThirdPartyDto),
+          supplier: this.buildSupplierChange(updateThirdPartyDto),
         },
       });
 
-      // Valida sobre el estado ya mergeado, pero solo si el PATCH tocó isCustomer/isSupplier/isSeller/isReceiver — no bloquea legacy sin roles en ediciones no relacionadas.
-      const rolesTouched =
-        isCustomer !== undefined ||
-        isSupplier !== undefined ||
-        updateThirdPartyDto.isSeller !== undefined ||
-        updateThirdPartyDto.isReceiver !== undefined;
-      if (
-        rolesTouched &&
-        !updated.isCustomer &&
-        !updated.isSupplier &&
-        !updated.isSeller &&
-        !updated.isReceiver
-      ) {
-        throw new BadRequestException(
-          'El tercero debe tener al menos un rol: cliente, proveedor, vendedor o recibe mercancía.',
-        );
+      // Solo si el PATCH tocó los roles: no bloquea terceros viejos sin rol en ediciones no relacionadas
+      if (this.touchesRoles(updateThirdPartyDto)) {
+        this.assertHasAtLeastOneRole(updated);
       }
-
-      const documentTypeTouched =
-        updateThirdPartyDto.personType !== undefined ||
-        updateThirdPartyDto.documentType !== undefined;
       if (
-        documentTypeTouched &&
-        updated.personType === 'juridica' &&
-        updated.documentType !== 'NIT'
+        updateThirdPartyDto.personType !== undefined ||
+        updateThirdPartyDto.documentType !== undefined
       ) {
-        throw new BadRequestException(
-          'Una persona jurídica debe usar NIT como tipo de documento.',
-        );
+        this.assertLegalPersonUsesNit(updated);
       }
 
       if (isSupplier && brands !== undefined) {
-        // Los brands nunca se eliminan, solo se agregan o renombran; skipDuplicates protege contra nombre duplicado.
+        // Las marcas nunca se eliminan (los productos las referencian por id); skipDuplicates evita nombres repetidos
         await tx.brand.createMany({
           data: brands.map((name) => ({ name, supplierId: id })),
           skipDuplicates: true,
@@ -435,7 +287,7 @@ export class ThirdPartiesService {
       }
 
       if (isCustomer && branches !== undefined) {
-        // Las sucursales nunca se eliminan, solo se agregan o editan; skipDuplicates protege contra nombre duplicado.
+        // Las sucursales nunca se eliminan (los documentos las referencian por id); skipDuplicates evita nombres repetidos
         await tx.customerBranch.createMany({
           data: branches.map((branch) => ({ ...branch, customerId: id })),
           skipDuplicates: true,
@@ -445,14 +297,182 @@ export class ThirdPartiesService {
       return matchDetailContract(
         await tx.thirdParty.findUniqueOrThrow({
           where: { id },
-          include: {
-            ...CITY_INCLUDE,
-            customer: { include: ACTIVE_BRANCHES_INCLUDE },
-            supplier: { include: { brands: true } },
-          },
+          include: THIRD_PARTY_DETAIL_INCLUDE,
         }),
       );
     });
+  }
+
+  private buildThirdPartyFilter(
+    dto: FindAllThirdPartiesDto,
+  ): Prisma.ThirdPartyWhereInput {
+    const { search, isCustomer, isSupplier, isSeller, isReceiver, isActive } =
+      dto;
+    return {
+      isActive: isActive !== undefined ? isActive : true,
+      ...(isCustomer !== undefined && { isCustomer }),
+      ...(isSupplier !== undefined && { isSupplier }),
+      ...(isSeller !== undefined && { isSeller }),
+      ...(isReceiver !== undefined && { isReceiver }),
+      ...(search && { OR: this.buildSearchFilter(search) }),
+    };
+  }
+
+  private buildSearchFilter(search: string): Prisma.ThirdPartyWhereInput[] {
+    const filters: Prisma.ThirdPartyWhereInput[] = [
+      { name: { contains: search, mode: 'insensitive' } },
+      { documentNumber: { contains: search, mode: 'insensitive' } },
+    ];
+    // El NIT se guarda sin puntos ni dígito: también se busca el texto normalizado
+    const documentSearch = normalizeDocumentSearch(search);
+    if (documentSearch && documentSearch !== search) {
+      filters.push({
+        documentNumber: { contains: documentSearch, mode: 'insensitive' },
+      });
+    }
+    // En la empresa se conoce más la marca que el proveedor: la marca también lo encuentra
+    filters.push({
+      supplier: {
+        brands: {
+          some: {
+            active: true,
+            name: { contains: search, mode: 'insensitive' },
+          },
+        },
+      },
+    });
+    return filters;
+  }
+
+  private async addCreditSummaries(
+    items: ThirdPartyListItem[],
+    user: JwtPayload,
+  ): Promise<Array<ThirdPartyListItem & { credit?: CreditLimitSummary }>> {
+    if (!canSeeCustomerCredit(user.permissions)) return items;
+
+    const summaries = await getCreditLimitSummaries(
+      this.prisma,
+      items.flatMap((item) => (item.customer ? [item.customer.id] : [])),
+    );
+    return items.map((item) => {
+      const credit = item.customer && summaries.get(item.customer.id);
+      return credit ? { ...item, credit } : item;
+    });
+  }
+
+  private async createCustomerProfile(
+    tx: Prisma.TransactionClient,
+    id: string,
+    dto: CreateThirdPartyDto,
+  ): Promise<Customer | null> {
+    if (!dto.isCustomer) return null;
+    const { creditLimit, discount, sellerId, branches } = dto;
+    return tx.customer.create({
+      data: {
+        id,
+        creditLimit,
+        discount,
+        sellerId,
+        ...(branches?.length && {
+          branches: { createMany: { data: branches } },
+        }),
+      },
+    });
+  }
+
+  private async createSupplierProfile(
+    tx: Prisma.TransactionClient,
+    id: string,
+    dto: CreateThirdPartyDto,
+  ): Promise<Supplier | null> {
+    if (!dto.isSupplier) return null;
+    const { internalNumber, discountNotes, brands } = dto;
+    return tx.supplier.create({
+      data: {
+        id,
+        internalNumber,
+        discountNotes,
+        brands: {
+          createMany: { data: brands.map((name: string) => ({ name })) },
+        },
+      },
+    });
+  }
+
+  // Limpiar el número depende del tipo: si el PATCH cambia solo uno de los dos, el otro se toma de lo guardado
+  private cleanUpdatedDocumentNumber(
+    dto: UpdateThirdPartyDto,
+    current: { documentType: string; documentNumber: string },
+  ) {
+    if (dto.documentType === undefined && dto.documentNumber === undefined) {
+      return undefined;
+    }
+    return cleanDocumentNumber(
+      dto.documentType ?? current.documentType,
+      dto.documentNumber ?? current.documentNumber,
+    );
+  }
+
+  private buildCustomerChange({
+    isCustomer,
+    creditLimit,
+    discount,
+    sellerId,
+  }: UpdateThirdPartyDto) {
+    if (!isCustomer) return undefined;
+    const profile = { creditLimit, discount, sellerId };
+    return { upsert: { create: profile, update: profile } };
+  }
+
+  // Crear el proveedor exige internalNumber; sin él solo se actualizan las notas de descuento
+  private buildSupplierChange({
+    isSupplier,
+    internalNumber,
+    discountNotes,
+  }: UpdateThirdPartyDto) {
+    if (!isSupplier) return undefined;
+    if (internalNumber !== undefined) {
+      const profile = { internalNumber, discountNotes };
+      return { upsert: { create: profile, update: profile } };
+    }
+    if (discountNotes !== undefined) return { update: { discountNotes } };
+    return undefined;
+  }
+
+  private touchesRoles(dto: UpdateThirdPartyDto) {
+    return (
+      dto.isCustomer !== undefined ||
+      dto.isSupplier !== undefined ||
+      dto.isSeller !== undefined ||
+      dto.isReceiver !== undefined
+    );
+  }
+
+  private assertHasAtLeastOneRole(roles: ThirdPartyRoleFlags) {
+    if (
+      !roles.isCustomer &&
+      !roles.isSupplier &&
+      !roles.isSeller &&
+      !roles.isReceiver
+    ) {
+      throw new BadRequestException(
+        'El tercero debe tener al menos un rol: cliente, proveedor, vendedor o recibe mercancía.',
+      );
+    }
+  }
+
+  private assertLegalPersonUsesNit(thirdParty: {
+    personType?: string;
+    documentType?: string;
+  }) {
+    if (
+      thirdParty.personType === 'juridica' &&
+      thirdParty.documentType !== 'NIT'
+    ) {
+      throw new BadRequestException(
+        'Una persona jurídica debe usar NIT como tipo de documento.',
+      );
+    }
   }
 
   private assertRolePermissions(
