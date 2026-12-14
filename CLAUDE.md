@@ -222,6 +222,13 @@ El dueño del repo diseña y decide; la IA ejecuta. Objetivo: que el dueño enti
    orden de filas o un cálculo que solo se muestra en pantalla (ej. días abierto) no lleva prueba
    (dueño, 2026-12-10). No se prueban textos, rótulos, nombres u orden de columnas, layout ni estilos, ni código que solo mueve
    datos sin decidir nada. Al delegar, el prompt pide pruebas solo de esa lista, nunca de copy o markup.
+8. **Prueba final en pantalla con Playwright (desde 2026-12-14)** — antes de cerrar un cambio con código, se
+   recorre en la app real (front y back de la rama, base de dev) el ciclo completo de lo tocado y de las
+   pantallas que lo usan: cada flujo con captura y PASS/FAIL, números de stock o plata comparados contra la
+   API, errores de consola y llamadas fallidas, datos de prueba que quedaron y "Qué no se probó". La entrega
+   cierra con un OK explícito "se probó el ciclo completo" solo si todo pasó; si algo falla, se reporta con
+   la evidencia y sin OK. Los scripts van en la carpeta temporal del sistema, no al repo (no son pruebas
+   nuevas; el hábito 7 sigue igual).
 
 ## graphify
 
