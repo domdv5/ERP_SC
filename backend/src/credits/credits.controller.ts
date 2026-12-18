@@ -10,24 +10,24 @@ export class CreditsController {
   @Get('customers')
   @Permissions('ar.read')
   findCustomers(@Query() findCreditsDto: FindCreditsDto) {
-    return this.creditsService.findCustomers(findCreditsDto);
+    return this.creditsService.findCustomersWithCredits(findCreditsDto);
   }
 
   @Get('customers/:id')
   @Permissions('ar.read')
   findCustomerDetail(@Param('id', ParseUUIDPipe) id: string) {
-    return this.creditsService.findCustomerDetail(id);
+    return this.creditsService.findCustomerCreditsDetail(id);
   }
 
   @Get('suppliers')
   @Permissions('ap.read')
   findSuppliers(@Query() findCreditsDto: FindCreditsDto) {
-    return this.creditsService.findSuppliers(findCreditsDto);
+    return this.creditsService.findSuppliersWithCredits(findCreditsDto);
   }
 
   @Get('suppliers/:id')
   @Permissions('ap.read')
   findSupplierDetail(@Param('id', ParseUUIDPipe) id: string) {
-    return this.creditsService.findSupplierDetail(id);
+    return this.creditsService.findSupplierCreditsDetail(id);
   }
 }

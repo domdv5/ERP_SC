@@ -25,8 +25,8 @@ describe('CreditsService', () => {
   });
 
   it('onlyAvailable exige algún saldo no anulado con balance > 0', async () => {
-    await service.findCustomers({ onlyAvailable: true });
-    await service.findSuppliers({ onlyAvailable: true });
+    await service.findCustomersWithCredits({ onlyAvailable: true });
+    await service.findSuppliersWithCredits({ onlyAvailable: true });
 
     expect(
       prisma.customer.findMany.mock.calls[0][0].where.customerCredits,
@@ -57,7 +57,7 @@ describe('CreditsService', () => {
       ],
     });
 
-    const result = await service.findSupplierDetail('s1');
+    const result = await service.findSupplierCreditsDetail('s1');
 
     expect(result.credits[0].origin).toEqual({
       kind: 'excedente',
@@ -69,7 +69,7 @@ describe('CreditsService', () => {
   });
 
   it('sin onlyAvailable lista todo tercero con algún saldo, usado o anulado', async () => {
-    await service.findCustomers({});
+    await service.findCustomersWithCredits({});
 
     expect(
       prisma.customer.findMany.mock.calls[0][0].where.customerCredits,
@@ -105,7 +105,7 @@ describe('CreditsService', () => {
     ]);
     prisma.customer.count.mockResolvedValue(1);
 
-    const result = await service.findCustomers({});
+    const result = await service.findCustomersWithCredits({});
 
     expect(result.items[0].creditCount).toBe(3);
     expect(result.items[0].availableTotal.toString()).toBe('60');
@@ -123,7 +123,7 @@ describe('CreditsService', () => {
       supplierCredits: [],
     });
 
-    await service.findSupplierDetail('s1');
+    await service.findSupplierCreditsDetail('s1');
 
     const include =
       prisma.supplier.findUnique.mock.calls[0][0].select.supplierCredits
@@ -142,7 +142,7 @@ describe('CreditsService', () => {
       customerCredits: [],
     });
 
-    await service.findCustomerDetail('c1');
+    await service.findCustomerCreditsDetail('c1');
 
     const include =
       prisma.customer.findUnique.mock.calls[0][0].select.customerCredits
@@ -187,7 +187,7 @@ describe('CreditsService', () => {
       ],
     });
 
-    const result = await service.findCustomerDetail('c1');
+    const result = await service.findCustomerCreditsDetail('c1');
 
     expect(result.credits.map((credit) => credit.status)).toEqual([
       'partial',
@@ -203,10 +203,10 @@ describe('CreditsService', () => {
     prisma.customer.findUnique.mockResolvedValue(null);
     prisma.supplier.findUnique.mockResolvedValue(null);
 
-    await expect(service.findCustomerDetail('x')).rejects.toThrow(
+    await expect(service.findCustomerCreditsDetail('x')).rejects.toThrow(
       NotFoundException,
     );
-    await expect(service.findSupplierDetail('x')).rejects.toThrow(
+    await expect(service.findSupplierCreditsDetail('x')).rejects.toThrow(
       NotFoundException,
     );
   });
