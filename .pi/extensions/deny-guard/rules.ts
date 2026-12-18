@@ -37,19 +37,24 @@ function mentionsPath(command: string, projectPath: string): boolean {
   return new RegExp(`(^|[\\s'"=/\\\\])${pathPattern}(?![\\w.-])`, 'i').test(command);
 }
 
-export function findBashMatch(command: string, rules: DenyRule[]): DenyRule | undefined {
+// La regla es relativa a la raíz del proyecto; el comando, a la carpeta donde corre
+function pathFromCwd(rulePath: string, cwd: string, root: string): string {
+  return relative(cwd, resolve(root, toProjectPath(rulePath))).replace(/\\/g, '/');
+}
+
+export function findBashMatch(command: string, cwd: string, root: string, rules: DenyRule[]): DenyRule | undefined {
   const segments = splitCommand(command);
   return rules.find((rule) =>
     rule.tool === 'Bash'
       ? segments.some((segment) => globToRegex(rule.pattern).test(segment))
-      : mentionsPath(command, toProjectPath(rule.pattern)),
+      : mentionsPath(command, toProjectPath(rule.pattern)) || mentionsPath(command, pathFromCwd(rule.pattern, cwd, root)),
   );
 }
 
-export function findReadMatch(path: string, cwd: string, rules: DenyRule[]): DenyRule | undefined {
+export function findReadMatch(path: string, cwd: string, root: string, rules: DenyRule[]): DenyRule | undefined {
   const target = resolve(cwd, path.replace(/^@/, ''));
   return rules.find((rule) => {
     if (rule.tool !== 'Read') return false;
-    return relative(resolve(cwd, toProjectPath(rule.pattern)), target) === '';
+    return relative(resolve(root, toProjectPath(rule.pattern)), target) === '';
   });
 }

@@ -35,9 +35,9 @@ export default function (pi: ExtensionAPI) {
 
     let match: DenyRule | undefined;
     if (event.toolName === 'bash' && typeof input.command === 'string') {
-      match = findBashMatch(input.command, rules);
+      match = findBashMatch(input.command, ctx.cwd, root, rules);
     } else if (PATH_TOOLS.has(event.toolName) && typeof input.path === 'string') {
-      match = findReadMatch(input.path, ctx.cwd, rules);
+      match = findReadMatch(input.path, ctx.cwd, root, rules);
     }
     if (!match) return undefined;
 
