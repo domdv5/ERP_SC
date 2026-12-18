@@ -59,11 +59,111 @@ export interface SellerSalesRow {
   documentCount: number;
 }
 
+interface SellerSalesQueryRow {
+  sellerId: string | null;
+  name: string | null;
+  grossSales: number;
+  returns: number;
+  documentCount: number;
+}
+
+// Nombres fijos de tabla y columna, nunca datos del usuario: por eso pueden ir con Prisma.raw.
+const PAYABLE_ACCOUNTS = {
+  table: Prisma.raw('accounts_payable'),
+  thirdPartyColumn: Prisma.raw('supplier_id'),
+};
+const RECEIVABLE_ACCOUNTS = {
+  table: Prisma.raw('accounts_receivable'),
+  thirdPartyColumn: Prisma.raw('client_id'),
+};
+type OpenAccounts = typeof PAYABLE_ACCOUNTS;
+
+const ROTATION_FIELDS = ['unitsSold', 'salesAmount', 'stock'] as const;
+const ACCOUNT_TOTALS_FIELDS = [
+  'total',
+  'paid',
+  'balance',
+  'openCount',
+] as const;
+
 @Injectable()
 export class ReportsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async getInventory() {
+  async findStockValueByWarehouse() {
+    const warehouses = await this.findStockByWarehouse();
+    const productCount = await this.countProductsInStock();
+
+    return matchInventoryContract({
+      warehouses,
+      totals: {
+        units: warehouses.reduce((sum, row) => sum + row.units, 0),
+        costValue: this.roundMoney(
+          warehouses.reduce((sum, row) => sum + row.costValue, 0),
+        ),
+        productCount,
+      },
+    });
+  }
+
+  async findProductRotation(
+    range: DateRange,
+    warehouseId: string | null,
+    limit: number,
+  ) {
+    const soldAndStock = this.buildSoldAndStockSql(range, warehouseId, limit);
+    const [topRows, bottomRows] = await Promise.all([
+      this.findTopRotation(soldAndStock),
+      this.findBottomRotation(soldAndStock, limit),
+    ]);
+
+    return matchRotationContract({
+      top: toNumberFields(topRows, ROTATION_FIELDS),
+      bottom: toNumberFields(bottomRows, ROTATION_FIELDS),
+    });
+  }
+
+  async findPayableAndReceivableSummary(limit: number) {
+    const [payable, receivable, topSuppliers, topCustomers] = await Promise.all(
+      [
+        this.sumOpenAccounts(PAYABLE_ACCOUNTS),
+        this.sumOpenAccounts(RECEIVABLE_ACCOUNTS),
+        this.findTopOpenBalances(PAYABLE_ACCOUNTS, limit),
+        this.findTopOpenBalances(RECEIVABLE_ACCOUNTS, limit),
+      ],
+    );
+
+    return matchAccountsContract({
+      payable: toNumberFields(payable, ACCOUNT_TOTALS_FIELDS)[0],
+      receivable: toNumberFields(receivable, ACCOUNT_TOTALS_FIELDS)[0],
+      topSuppliers: toNumberFields(topSuppliers, ['balance']),
+      topCustomers: toNumberFields(topCustomers, ['balance']),
+    });
+  }
+
+  async findSalesBySeller(range: DateRange) {
+    const [rawRows, rawTrendRows] = await Promise.all([
+      this.findSalesBySellerRows(range),
+      this.findDailyNetSales(range),
+    ]);
+    const rows = toNumberFields(rawRows, [
+      'grossSales',
+      'returns',
+      'documentCount',
+    ]);
+    const trendRows = toNumberFields(rawTrendRows, ['netSales']);
+    // GROUP BY seller_id deja una sola fila con vendedora nula.
+    const unassigned = rows.find((row) => row.sellerId === null);
+
+    return matchSalesBySellerContract({
+      sellers: this.buildSellerSales(rows),
+      unassignedSales: unassigned?.grossSales ?? 0,
+      unassignedReturns: unassigned?.returns ?? 0,
+      trend: this.fillDailyTrend(range, trendRows),
+    });
+  }
+
+  private async findStockByWarehouse() {
     const warehouseRows = await this.prisma.$queryRaw<WarehouseStockRow[]>`
       SELECT w.id AS "warehouseId", w.name,
         COALESCE(SUM(i.quantity), 0)::int AS units,
@@ -76,14 +176,15 @@ export class ReportsService {
       GROUP BY w.id, w.name
       ORDER BY w.name
     `;
-
-    const warehouses = toNumberFields(warehouseRows, [
+    return toNumberFields(warehouseRows, [
       'units',
       'costValue',
       'productCount',
     ]);
+  }
 
-    // Un producto en dos bodegas cuenta una vez en el total general.
+  // Un producto en dos bodegas cuenta una vez en el total general.
+  private async countProductsInStock() {
     const [{ productCount }] = await this.prisma.$queryRaw<
       { productCount: number }[]
     >`
@@ -91,26 +192,16 @@ export class ReportsService {
       FROM inventory i JOIN warehouse w ON w.id = i.warehouse_id
       WHERE w.active AND i.quantity > 0
     `;
-
-    return matchInventoryContract({
-      warehouses,
-      totals: {
-        units: warehouses.reduce((sum, row) => sum + row.units, 0),
-        costValue: roundMoney(
-          warehouses.reduce((sum, row) => sum + row.costValue, 0),
-        ),
-        productCount: Number(productCount),
-      },
-    });
+    return Number(productCount);
   }
 
-  async getRotation(
+  // Ventas netas por producto: POS+COT confirmadas menos DVV; POSO es espejo de facturación oficial y contaría doble.
+  private buildSoldAndStockSql(
     range: DateRange,
     warehouseId: string | null,
     limit: number,
   ) {
-    // Ventas netas por producto: POS+COT confirmadas menos DVV; POSO es espejo de facturación oficial y contaría doble.
-    const soldAndStock = Prisma.sql`
+    return Prisma.sql`
       WITH sold AS (
         SELECT di.product_id,
           SUM(CASE WHEN d.type = 'DVV' THEN -di.quantity ELSE di.quantity END)::int AS units,
@@ -137,8 +228,10 @@ export class ReportsService {
         ORDER BY rank
         LIMIT ${limit}
       )`;
+  }
 
-    const top = this.prisma.$queryRaw<RotationRow[]>`
+  private findTopRotation(soldAndStock: Prisma.Sql) {
+    return this.prisma.$queryRaw<RotationRow[]>`
       ${soldAndStock}
       SELECT p.id AS "productId", p.code, p.description,
         s.units AS "unitsSold", s.amount AS "salesAmount",
@@ -149,9 +242,11 @@ export class ReportsService {
       LEFT JOIN stock st ON st.product_id = t.product_id
       ORDER BY t.rank
     `;
+  }
 
-    // Menor rotación: productos con stock (incluidos los que no vendieron nada) que no estén ya en mayor rotación.
-    const bottom = this.prisma.$queryRaw<RotationRow[]>`
+  // Menor rotación: productos con stock (incluidos los que no vendieron nada) que no estén ya en mayor rotación.
+  private findBottomRotation(soldAndStock: Prisma.Sql, limit: number) {
+    return this.prisma.$queryRaw<RotationRow[]>`
       ${soldAndStock}
       SELECT p.id AS "productId", p.code, p.description,
         COALESCE(s.units, 0) AS "unitsSold", COALESCE(s.amount, 0) AS "salesAmount",
@@ -164,151 +259,99 @@ export class ReportsService {
       ORDER BY COALESCE(s.units, 0) ASC, st.quantity DESC, p.code
       LIMIT ${limit}
     `;
-
-    const [topRows, bottomRows] = await Promise.all([top, bottom]);
-    const rotationFields = ['unitsSold', 'salesAmount', 'stock'] as const;
-    return matchRotationContract({
-      top: toNumberFields(topRows, rotationFields),
-      bottom: toNumberFields(bottomRows, rotationFields),
-    });
   }
 
-  async getAccounts(limit: number) {
-    const [payable, receivable, topSuppliers, topCustomers] = await Promise.all(
-      [
-        this.prisma.$queryRaw<AccountTotals[]>`
-          SELECT ROUND(COALESCE(SUM(total_amount), 0), 2)::float8 AS total,
-            ROUND(COALESCE(SUM(paid_amount), 0), 2)::float8 AS paid,
-            ROUND(COALESCE(SUM(total_amount - paid_amount), 0), 2)::float8 AS balance,
-            COUNT(*)::int AS "openCount"
-          FROM accounts_payable WHERE status <> 'paid'
-        `,
-        this.prisma.$queryRaw<AccountTotals[]>`
-          SELECT ROUND(COALESCE(SUM(total_amount), 0), 2)::float8 AS total,
-            ROUND(COALESCE(SUM(paid_amount), 0), 2)::float8 AS paid,
-            ROUND(COALESCE(SUM(total_amount - paid_amount), 0), 2)::float8 AS balance,
-            COUNT(*)::int AS "openCount"
-          FROM accounts_receivable WHERE status <> 'paid'
-        `,
-        this.prisma.$queryRaw<ThirdPartyBalanceRow[]>`
-          SELECT t.id AS "thirdPartyId", t.name,
-            ROUND(SUM(ap.total_amount - ap.paid_amount), 2)::float8 AS balance
-          FROM accounts_payable ap JOIN third_parties t ON t.id = ap.supplier_id
-          WHERE ap.status <> 'paid'
-          GROUP BY t.id, t.name
-          ORDER BY balance DESC, t.name
-          LIMIT ${limit}
-        `,
-        this.prisma.$queryRaw<ThirdPartyBalanceRow[]>`
-          SELECT t.id AS "thirdPartyId", t.name,
-            ROUND(SUM(ar.total_amount - ar.paid_amount), 2)::float8 AS balance
-          FROM accounts_receivable ar JOIN third_parties t ON t.id = ar.client_id
-          WHERE ar.status <> 'paid'
-          GROUP BY t.id, t.name
-          ORDER BY balance DESC, t.name
-          LIMIT ${limit}
-        `,
-      ],
-    );
-
-    const totalsFields = ['total', 'paid', 'balance', 'openCount'] as const;
-    return matchAccountsContract({
-      payable: toNumberFields(payable, totalsFields)[0],
-      receivable: toNumberFields(receivable, totalsFields)[0],
-      topSuppliers: toNumberFields(topSuppliers, ['balance']),
-      topCustomers: toNumberFields(topCustomers, ['balance']),
-    });
+  private sumOpenAccounts(accounts: OpenAccounts) {
+    return this.prisma.$queryRaw<AccountTotals[]>`
+      SELECT ROUND(COALESCE(SUM(total_amount), 0), 2)::float8 AS total,
+        ROUND(COALESCE(SUM(paid_amount), 0), 2)::float8 AS paid,
+        ROUND(COALESCE(SUM(total_amount - paid_amount), 0), 2)::float8 AS balance,
+        COUNT(*)::int AS "openCount"
+      FROM ${accounts.table} WHERE status <> 'paid'
+    `;
   }
 
-  async getSalesBySeller(range: DateRange) {
-    const [rawRows, rawTrendRows] = await Promise.all([
-      // La DVV no enlaza la venta original: se descuenta a la vendedora que tenga la propia DVV.
-      this.prisma.$queryRaw<
-        (Omit<SellerSalesRow, 'sellerId' | 'name'> & {
-          sellerId: string | null;
-          name: string | null;
-        })[]
-      >`
-        SELECT d.seller_id AS "sellerId", t.name,
-          ROUND(COALESCE(SUM(d.total) FILTER (WHERE d.type IN ('POS', 'COT')), 0), 2)::float8 AS "grossSales",
-          ROUND(COALESCE(SUM(d.total) FILTER (WHERE d.type = 'DVV'), 0), 2)::float8 AS returns,
-          COUNT(*) FILTER (WHERE d.type IN ('POS', 'COT'))::int AS "documentCount"
-        FROM document d
-        LEFT JOIN third_parties t ON t.id = d.seller_id
-        WHERE d.status = 'confirmed' AND d.type IN ('POS', 'COT', 'DVV')
-          AND d.date BETWEEN ${range.from}::date AND ${range.to}::date
-        GROUP BY d.seller_id, t.name
-      `,
-      this.prisma.$queryRaw<{ date: Date; netSales: number }[]>`
-        SELECT d.date,
-          ROUND(SUM(CASE WHEN d.type = 'DVV' THEN -d.total ELSE d.total END), 2)::float8 AS "netSales"
-        FROM document d
-        WHERE d.status = 'confirmed' AND d.type IN ('POS', 'COT', 'DVV')
-          AND d.date BETWEEN ${range.from}::date AND ${range.to}::date
-        GROUP BY d.date
-        ORDER BY d.date
-      `,
-    ]);
+  private findTopOpenBalances(accounts: OpenAccounts, limit: number) {
+    return this.prisma.$queryRaw<ThirdPartyBalanceRow[]>`
+      SELECT t.id AS "thirdPartyId", t.name,
+        ROUND(SUM(account.total_amount - account.paid_amount), 2)::float8 AS balance
+      FROM ${accounts.table} account
+      JOIN third_parties t ON t.id = account.${accounts.thirdPartyColumn}
+      WHERE account.status <> 'paid'
+      GROUP BY t.id, t.name
+      ORDER BY balance DESC, t.name
+      LIMIT ${limit}
+    `;
+  }
 
-    const rows = toNumberFields(rawRows, [
-      'grossSales',
-      'returns',
-      'documentCount',
-    ]);
-    const trendRows = toNumberFields(rawTrendRows, ['netSales']);
+  // La DVV no enlaza la venta original: se descuenta a la vendedora que tenga la propia DVV.
+  private findSalesBySellerRows(range: DateRange) {
+    return this.prisma.$queryRaw<SellerSalesQueryRow[]>`
+      SELECT d.seller_id AS "sellerId", t.name,
+        ROUND(COALESCE(SUM(d.total) FILTER (WHERE d.type IN ('POS', 'COT')), 0), 2)::float8 AS "grossSales",
+        ROUND(COALESCE(SUM(d.total) FILTER (WHERE d.type = 'DVV'), 0), 2)::float8 AS returns,
+        COUNT(*) FILTER (WHERE d.type IN ('POS', 'COT'))::int AS "documentCount"
+      FROM document d
+      LEFT JOIN third_parties t ON t.id = d.seller_id
+      WHERE d.status = 'confirmed' AND d.type IN ('POS', 'COT', 'DVV')
+        AND d.date BETWEEN ${range.from}::date AND ${range.to}::date
+      GROUP BY d.seller_id, t.name
+    `;
+  }
 
-    let unassignedSales = 0;
-    let unassignedReturns = 0;
+  private findDailyNetSales(range: DateRange) {
+    return this.prisma.$queryRaw<{ date: Date; netSales: number }[]>`
+      SELECT d.date,
+        ROUND(SUM(CASE WHEN d.type = 'DVV' THEN -d.total ELSE d.total END), 2)::float8 AS "netSales"
+      FROM document d
+      WHERE d.status = 'confirmed' AND d.type IN ('POS', 'COT', 'DVV')
+        AND d.date BETWEEN ${range.from}::date AND ${range.to}::date
+      GROUP BY d.date
+      ORDER BY d.date
+    `;
+  }
+
+  private buildSellerSales(rows: SellerSalesQueryRow[]) {
     const sellers: SellerSalesRow[] = [];
     for (const row of rows) {
-      // GROUP BY seller_id deja una sola fila con vendedora nula.
-      if (row.sellerId === null) {
-        unassignedSales = row.grossSales;
-        unassignedReturns = row.returns;
-        continue;
-      }
+      if (row.sellerId === null) continue;
       sellers.push({
         sellerId: row.sellerId,
         name: row.name ?? '',
         grossSales: row.grossSales,
         returns: row.returns,
-        netSales: roundMoney(row.grossSales - row.returns),
+        netSales: this.roundMoney(row.grossSales - row.returns),
         documentCount: row.documentCount,
       });
     }
-    sellers.sort((a, b) => b.netSales - a.netSales);
-
-    return matchSalesBySellerContract({
-      sellers,
-      unassignedSales,
-      unassignedReturns,
-      trend: fillDailyTrend(range, trendRows),
-    });
+    return sellers.sort((first, second) => second.netSales - first.netSales);
   }
-}
 
-function roundMoney(value: number) {
-  return Math.round(value * 100) / 100;
-}
-
-function toDateKey(date: Date) {
-  return date.toISOString().slice(0, 10);
-}
-
-// Días sin ventas van en 0 para que el gráfico de tendencia no salte fechas.
-function fillDailyTrend(
-  range: DateRange,
-  rows: { date: Date; netSales: number }[],
-) {
-  const byDay = new Map(rows.map((row) => [toDateKey(row.date), row.netSales]));
-  const trend: { date: string; netSales: number }[] = [];
-  for (
-    const day = new Date(range.from);
-    day <= range.to;
-    day.setUTCDate(day.getUTCDate() + 1)
+  // Días sin ventas van en 0 para que el gráfico de tendencia no salte fechas.
+  private fillDailyTrend(
+    range: DateRange,
+    rows: { date: Date; netSales: number }[],
   ) {
-    const key = toDateKey(day);
-    trend.push({ date: key, netSales: byDay.get(key) ?? 0 });
+    const byDay = new Map(
+      rows.map((row) => [this.toDateKey(row.date), row.netSales]),
+    );
+    const trend: { date: string; netSales: number }[] = [];
+    for (
+      const day = new Date(range.from);
+      day <= range.to;
+      day.setUTCDate(day.getUTCDate() + 1)
+    ) {
+      const key = this.toDateKey(day);
+      trend.push({ date: key, netSales: byDay.get(key) ?? 0 });
+    }
+    return trend;
   }
-  return trend;
+
+  private roundMoney(value: number) {
+    return Math.round(value * 100) / 100;
+  }
+
+  private toDateKey(date: Date) {
+    return date.toISOString().slice(0, 10);
+  }
 }

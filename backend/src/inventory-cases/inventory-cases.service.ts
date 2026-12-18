@@ -80,7 +80,40 @@ const MOVEMENT_SELECT = {
   user: USER_REF,
 } satisfies Prisma.InventoryMovementSelect;
 
+const CLOSED_CASE_TIMES_SELECT = {
+  cause: true,
+  createdAt: true,
+  closedAt: true,
+} satisfies Prisma.InventoryCaseSelect;
+
+const CASE_TO_CHANGE_SELECT = {
+  status: true,
+  cause: true,
+  document: { select: { status: true } },
+  productId: true,
+  warehouseId: true,
+  quantity: true,
+  documentItemId: true,
+} satisfies Prisma.InventoryCaseSelect;
+
+const REPORT_CASE_SELECT = {
+  status: true,
+  cause: true,
+  quantity: true,
+  productId: true,
+  warehouseId: true,
+  product: { select: { code: true, description: true } },
+  warehouse: { select: { name: true } },
+  documentItem: { select: { unitCost: true } },
+} satisfies Prisma.InventoryCaseSelect;
+
 type CaseRow = Prisma.InventoryCaseGetPayload<{ include: typeof ROW_INCLUDE }>;
+type ClosedCaseTimes = Prisma.InventoryCaseGetPayload<{
+  select: typeof CLOSED_CASE_TIMES_SELECT;
+}>;
+type CaseToChange = Prisma.InventoryCaseGetPayload<{
+  select: typeof CASE_TO_CHANGE_SELECT;
+}>;
 
 const TRAIL_SIZE = 10;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -95,10 +128,10 @@ const matchOpenCountContract = matchContract<InventoryCaseOpenCount>();
 export class InventoryCasesService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findAll(findInventoryCasesDto: FindInventoryCasesDto) {
+  async findInventoryCasesPage(findInventoryCasesDto: FindInventoryCasesDto) {
     const { page = 1, limit = 20 } = findInventoryCasesDto;
     const now = new Date();
-    const where = this.buildWhere(findInventoryCasesDto);
+    const where = this.buildCaseFilter(findInventoryCasesDto);
 
     const [items, total, openCount, closedThisMonth] =
       await this.prisma.$transaction([
@@ -119,19 +152,9 @@ export class InventoryCasesService {
             status: InventoryCaseStatus.closed,
             closedAt: { gte: startOfMonthInBogota(now) },
           },
-          select: { cause: true, createdAt: true, closedAt: true },
+          select: CLOSED_CASE_TIMES_SELECT,
         }),
       ]);
-
-    // Los cerrados por anulación del ajuste los cierra el sistema: no miden el trabajo del encargado.
-    const worked = closedThisMonth.filter(
-      (item) => item.cause !== InventoryCaseCause.ajuste_anulado,
-    );
-    const totalMs = worked.reduce(
-      (sum, item) =>
-        sum + (item.closedAt!.getTime() - item.createdAt.getTime()),
-      0,
-    );
 
     return matchListContract({
       items: items.map((item) => this.toRow(item, now)),
@@ -141,10 +164,7 @@ export class InventoryCasesService {
         limit,
         totalPages: Math.ceil(total / limit),
         openCount,
-        closedThisMonth: worked.length,
-        avgDaysToClose: worked.length
-          ? roundToOneDecimal(totalMs / worked.length / DAY_MS)
-          : null,
+        ...this.calculateClosingStats(closedThisMonth),
       },
     });
   }
@@ -159,32 +179,32 @@ export class InventoryCasesService {
     );
   }
 
-  async getOpenCount() {
+  async countOpenCases() {
     const count = await this.prisma.inventoryCase.count({
       where: { status: InventoryCaseStatus.open },
     });
     return matchOpenCountContract({ count });
   }
 
-  async findOne(id: string) {
-    const found = await this.prisma.inventoryCase.findUnique({
+  async findInventoryCaseDetail(id: string) {
+    const inventoryCase = await this.prisma.inventoryCase.findUnique({
       where: { id },
       include: DETAIL_INCLUDE,
     });
-    if (!found) throw new NotFoundException('Caso no encontrado');
+    if (!inventoryCase) throw new NotFoundException('Caso no encontrado');
 
     const { movements, suggestedOriginDocumentId } =
-      await this.findTrail(found);
+      await this.findTrail(inventoryCase);
 
     return matchDetailContract({
-      ...this.toRow(found, new Date()),
-      cause: found.cause,
-      justification: found.justification,
-      originDocument: found.originDocument,
-      closedBy: found.closedBy,
-      reopenedBy: found.reopenedBy,
-      reopenedAt: found.reopenedAt,
-      notes: found.document.notes,
+      ...this.toRow(inventoryCase, new Date()),
+      cause: inventoryCase.cause,
+      justification: inventoryCase.justification,
+      originDocument: inventoryCase.originDocument,
+      closedBy: inventoryCase.closedBy,
+      reopenedBy: inventoryCase.reopenedBy,
+      reopenedAt: inventoryCase.reopenedAt,
+      notes: inventoryCase.document.notes,
       movements,
       suggestedOriginDocumentId,
     });
@@ -196,35 +216,15 @@ export class InventoryCasesService {
     userId: string,
   ) {
     const { cause, originDocumentId } = closeInventoryCaseDto;
+    const justification = closeInventoryCaseDto.justification?.trim() ?? '';
+    this.assertCloseInputValid(cause, justification);
 
-    if (cause === InventoryCaseCause.ajuste_anulado) {
-      throw new BadRequestException(CLOSE_MESSAGES.systemCause);
-    }
-
-    const justification = closeInventoryCaseDto.justification?.trim();
-    if (!justification) {
-      throw new BadRequestException(CLOSE_MESSAGES.justificationRequired);
-    }
-    if (justification.length > 1000) {
-      throw new BadRequestException(CLOSE_MESSAGES.justificationTooLong);
-    }
-
-    const found = await this.findCaseToChange(id);
-    if (found.status !== InventoryCaseStatus.open) {
+    const inventoryCase = await this.findCaseToChange(id);
+    if (inventoryCase.status !== InventoryCaseStatus.open) {
       throw new ConflictException('El caso ya está cerrado');
     }
-
     if (originDocumentId) {
-      const { movements } = await this.findTrail(found);
-      if (
-        !movements.some(
-          (movement) => movement.document?.id === originDocumentId,
-        )
-      ) {
-        throw new BadRequestException(
-          'El documento de origen debe ser uno de los movimientos del caso',
-        );
-      }
+      await this.assertOriginIsCaseMovement(inventoryCase, originDocumentId);
     }
 
     // El filtro por estado evita que dos personas cierren el mismo caso a la vez.
@@ -243,25 +243,12 @@ export class InventoryCasesService {
       throw new ConflictException('El caso ya fue cerrado por otra persona');
     }
 
-    return this.findOne(id);
+    return this.findInventoryCaseDetail(id);
   }
 
   async reopen(id: string, userId: string) {
-    const found = await this.findCaseToChange(id);
-    if (found.status !== InventoryCaseStatus.closed) {
-      throw new ConflictException('Solo se pueden reabrir casos cerrados');
-    }
-    if (found.cause === InventoryCaseCause.ajuste_anulado) {
-      throw new BadRequestException(
-        'No se puede reabrir un caso cerrado por anulación del ajuste',
-      );
-    }
-    // Cerrado a mano y anulado después: reabrirlo dejaría un caso abierto sobre un ajuste que ya no existe.
-    if (found.document.status === DocumentStatus.voided) {
-      throw new BadRequestException(
-        'No se puede reabrir: el ajuste de este caso fue anulado',
-      );
-    }
+    const inventoryCase = await this.findCaseToChange(id);
+    this.assertCaseCanReopen(inventoryCase);
 
     const { count } = await this.prisma.inventoryCase.updateMany({
       where: { id, status: InventoryCaseStatus.closed },
@@ -280,32 +267,94 @@ export class InventoryCasesService {
       throw new ConflictException('El caso ya fue reabierto por otra persona');
     }
 
-    return this.findOne(id);
+    return this.findInventoryCaseDetail(id);
   }
 
-  async getReport(range: { from: Date; to: Date }, warehouseId: string | null) {
-    const day = (date: Date) => date.toISOString().slice(0, 10);
+  async findCasesReport(
+    range: { from: Date; to: Date },
+    warehouseId: string | null,
+  ) {
     const cases = await this.prisma.inventoryCase.findMany({
       where: {
-        createdAt: buildBogotaDayRange(day(range.from), day(range.to)),
+        createdAt: buildBogotaDayRange(
+          this.toDateKey(range.from),
+          this.toDateKey(range.to),
+        ),
         ...(warehouseId && { warehouseId }),
       },
-      select: {
-        status: true,
-        cause: true,
-        quantity: true,
-        productId: true,
-        warehouseId: true,
-        product: { select: { code: true, description: true } },
-        warehouse: { select: { name: true } },
-        documentItem: { select: { unitCost: true } },
-      },
+      select: REPORT_CASE_SELECT,
     });
 
     return matchReportContract(buildReport(cases));
   }
 
-  private buildWhere(
+  // Los cerrados por anulación del ajuste los cierra el sistema: no miden el trabajo del encargado.
+  private calculateClosingStats(closedCases: ClosedCaseTimes[]) {
+    const worked = closedCases.filter(
+      (closedCase) => closedCase.cause !== InventoryCaseCause.ajuste_anulado,
+    );
+    const totalMs = worked.reduce(
+      (sum, closedCase) =>
+        sum + (closedCase.closedAt!.getTime() - closedCase.createdAt.getTime()),
+      0,
+    );
+
+    return {
+      closedThisMonth: worked.length,
+      avgDaysToClose: worked.length
+        ? roundToOneDecimal(totalMs / worked.length / DAY_MS)
+        : null,
+    };
+  }
+
+  private assertCloseInputValid(
+    cause: InventoryCaseCause,
+    justification: string,
+  ) {
+    if (cause === InventoryCaseCause.ajuste_anulado) {
+      throw new BadRequestException(CLOSE_MESSAGES.systemCause);
+    }
+    if (!justification) {
+      throw new BadRequestException(CLOSE_MESSAGES.justificationRequired);
+    }
+    if (justification.length > 1000) {
+      throw new BadRequestException(CLOSE_MESSAGES.justificationTooLong);
+    }
+  }
+
+  private async assertOriginIsCaseMovement(
+    inventoryCase: CaseToChange,
+    originDocumentId: string,
+  ) {
+    const { movements } = await this.findTrail(inventoryCase);
+    const isCaseMovement = movements.some(
+      (movement) => movement.document?.id === originDocumentId,
+    );
+    if (!isCaseMovement) {
+      throw new BadRequestException(
+        'El documento de origen debe ser uno de los movimientos del caso',
+      );
+    }
+  }
+
+  private assertCaseCanReopen(inventoryCase: CaseToChange) {
+    if (inventoryCase.status !== InventoryCaseStatus.closed) {
+      throw new ConflictException('Solo se pueden reabrir casos cerrados');
+    }
+    if (inventoryCase.cause === InventoryCaseCause.ajuste_anulado) {
+      throw new BadRequestException(
+        'No se puede reabrir un caso cerrado por anulación del ajuste',
+      );
+    }
+    // Cerrado a mano y anulado después: reabrirlo dejaría un caso abierto sobre un ajuste que ya no existe.
+    if (inventoryCase.document.status === DocumentStatus.voided) {
+      throw new BadRequestException(
+        'No se puede reabrir: el ajuste de este caso fue anulado',
+      );
+    }
+  }
+
+  private buildCaseFilter(
     findInventoryCasesDto: FindInventoryCasesDto,
   ): Prisma.InventoryCaseWhereInput {
     const { status, warehouseId, from, to } = findInventoryCasesDto;
@@ -316,14 +365,16 @@ export class InventoryCasesService {
       ...(status && { status }),
       ...(warehouseId && { warehouseId }),
       ...(createdAt && { createdAt }),
-      ...(search && {
-        product: {
-          OR: [
-            { code: { contains: search, mode: 'insensitive' } },
-            { description: { contains: search, mode: 'insensitive' } },
-          ],
-        },
-      }),
+      ...(search && { product: this.buildProductSearchFilter(search) }),
+    };
+  }
+
+  private buildProductSearchFilter(search: string): Prisma.ProductWhereInput {
+    return {
+      OR: [
+        { code: { contains: search, mode: 'insensitive' } },
+        { description: { contains: search, mode: 'insensitive' } },
+      ],
     };
   }
 
@@ -355,21 +406,17 @@ export class InventoryCasesService {
     };
   }
 
+  private toDateKey(date: Date) {
+    return date.toISOString().slice(0, 10);
+  }
+
   private async findCaseToChange(id: string) {
-    const found = await this.prisma.inventoryCase.findUnique({
+    const inventoryCase = await this.prisma.inventoryCase.findUnique({
       where: { id },
-      select: {
-        status: true,
-        cause: true,
-        document: { select: { status: true } },
-        productId: true,
-        warehouseId: true,
-        quantity: true,
-        documentItemId: true,
-      },
+      select: CASE_TO_CHANGE_SELECT,
     });
-    if (!found) throw new NotFoundException('Caso no encontrado');
-    return found;
+    if (!inventoryCase) throw new NotFoundException('Caso no encontrado');
+    return inventoryCase;
   }
 
   /** Pistas del kardex: los últimos movimientos hasta el ajuste (incluido) y, como sugerencia, la salida anterior que sacó justo las unidades ajustadas. */

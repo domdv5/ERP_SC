@@ -77,7 +77,7 @@ describe('OfficialLedgerService.findProductMovements: fechas', () => {
   });
 });
 
-describe('OfficialLedgerService.findAll: los saldos salen como número aunque Postgres mande texto', () => {
+describe('OfficialLedgerService.findOfficialLedgerBalances: los saldos salen como número aunque Postgres mande texto', () => {
   const prisma = { $queryRaw: jest.fn(), $transaction: jest.fn() };
   const service = new OfficialLedgerService(prisma as unknown as PrismaService);
 
@@ -96,7 +96,10 @@ describe('OfficialLedgerService.findAll: los saldos salen como número aunque Po
       [{ total: BigInt(1), opening: '5', purchased: '3', sold: BigInt(2) }],
     ]);
 
-    const result = await service.findAll({ page: 1, limit: 20 });
+    const result = await service.findOfficialLedgerBalances({
+      page: 1,
+      limit: 20,
+    });
 
     expect(result.items).toEqual([
       {

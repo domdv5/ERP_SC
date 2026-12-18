@@ -148,7 +148,7 @@ describe('InventoryCasesService', () => {
 
   afterEach(() => jest.useRealTimers());
 
-  describe('findAll', () => {
+  describe('findInventoryCasesPage', () => {
     const mockList = (
       items: unknown[] = [],
       closedThisMonth: unknown[] = [],
@@ -164,7 +164,10 @@ describe('InventoryCasesService', () => {
 
     it('rechaza un rango con from posterior a to', async () => {
       await expect(
-        service.findAll({ from: '2026-11-10', to: '2026-11-01' }),
+        service.findInventoryCasesPage({
+          from: '2026-11-10',
+          to: '2026-11-01',
+        }),
       ).rejects.toThrow(
         new BadRequestException('from no puede ser posterior a to'),
       );
@@ -191,7 +194,9 @@ describe('InventoryCasesService', () => {
         7,
       );
 
-      const { meta } = await service.findAll({ status: 'closed' });
+      const { meta } = await service.findInventoryCasesPage({
+        status: 'closed',
+      });
 
       expect(meta.openCount).toBe(7);
       expect(meta.closedThisMonth).toBe(3);
@@ -224,7 +229,7 @@ describe('InventoryCasesService', () => {
         2,
       );
 
-      const { meta } = await service.findAll({});
+      const { meta } = await service.findInventoryCasesPage({});
 
       expect(meta.closedThisMonth).toBe(1);
       expect(meta.avgDaysToClose).toBe(2);
@@ -243,7 +248,7 @@ describe('InventoryCasesService', () => {
         ],
       );
 
-      const { meta } = await service.findAll({});
+      const { meta } = await service.findInventoryCasesPage({});
 
       expect(meta.closedThisMonth).toBe(0);
       expect(meta.avgDaysToClose).toBeNull();
@@ -259,7 +264,9 @@ describe('InventoryCasesService', () => {
         },
       ]);
 
-      const { items } = await service.findAll({ status: 'closed' });
+      const { items } = await service.findInventoryCasesPage({
+        status: 'closed',
+      });
 
       expect(items.map((item) => item.id)).toEqual(['case-1']);
     });
@@ -267,25 +274,25 @@ describe('InventoryCasesService', () => {
     it('sin casos cerrados este mes el promedio es null', async () => {
       mockList();
 
-      const { meta } = await service.findAll({});
+      const { meta } = await service.findInventoryCasesPage({});
 
       expect(meta.closedThisMonth).toBe(0);
       expect(meta.avgDaysToClose).toBeNull();
     });
   });
 
-  describe('getOpenCount', () => {
+  describe('countOpenCases', () => {
     it('cuenta solo los casos abiertos', async () => {
       prisma.inventoryCase.count.mockResolvedValue(4);
 
-      await expect(service.getOpenCount()).resolves.toEqual({ count: 4 });
+      await expect(service.countOpenCases()).resolves.toEqual({ count: 4 });
       expect(prisma.inventoryCase.count).toHaveBeenCalledWith({
         where: { status: 'open' },
       });
     });
   });
 
-  describe('findOne', () => {
+  describe('findInventoryCaseDetail', () => {
     beforeEach(() => {
       prisma.inventoryCase.findUnique.mockResolvedValue({
         ...baseCase,
@@ -296,7 +303,7 @@ describe('InventoryCasesService', () => {
     it('lanza 404 si el caso no existe', async () => {
       prisma.inventoryCase.findUnique.mockResolvedValue(null);
 
-      await expect(service.findOne('nope')).rejects.toThrow(
+      await expect(service.findInventoryCaseDetail('nope')).rejects.toThrow(
         new NotFoundException('Caso no encontrado'),
       );
     });
@@ -314,7 +321,7 @@ describe('InventoryCasesService', () => {
         EAI_MOVEMENT,
       ];
 
-      const detail = await service.findOne('case-1');
+      const detail = await service.findInventoryCaseDetail('case-1');
 
       expect(detail.notes).toBe('Conteo del jueves');
       expect(detail.movements.map((m) => m.id)).toEqual([
@@ -337,7 +344,7 @@ describe('InventoryCasesService', () => {
         EAI_MOVEMENT,
       ];
 
-      const detail = await service.findOne('case-1');
+      const detail = await service.findInventoryCaseDetail('case-1');
 
       expect(detail.movements).toHaveLength(10);
       expect(detail.movements.at(-1)?.id).toBe('m-eai');
@@ -353,7 +360,7 @@ describe('InventoryCasesService', () => {
         }),
       ];
 
-      const detail = await service.findOne('case-1');
+      const detail = await service.findInventoryCaseDetail('case-1');
 
       expect(detail.movements.map((m) => m.id)).toEqual(['m-eai']);
     });
@@ -384,7 +391,7 @@ describe('InventoryCasesService', () => {
         EAI_MOVEMENT,
       ];
 
-      const detail = await service.findOne('case-1');
+      const detail = await service.findInventoryCaseDetail('case-1');
 
       expect(detail.suggestedOriginDocumentId).toBe('d-match');
     });
@@ -410,7 +417,7 @@ describe('InventoryCasesService', () => {
         EAI_MOVEMENT,
       ];
 
-      const detail = await service.findOne('case-1');
+      const detail = await service.findInventoryCaseDetail('case-1');
 
       expect(detail.movements.map((m) => m.id)).not.toContain('m-far');
       expect(detail.suggestedOriginDocumentId).toBeNull();
@@ -428,7 +435,7 @@ describe('InventoryCasesService', () => {
         EAI_MOVEMENT,
       ];
 
-      const detail = await service.findOne('case-1');
+      const detail = await service.findInventoryCaseDetail('case-1');
 
       expect(detail.movements.map((m) => m.document?.id)).toContain(
         detail.suggestedOriginDocumentId,
@@ -447,7 +454,7 @@ describe('InventoryCasesService', () => {
         EAI_MOVEMENT,
       ];
 
-      const detail = await service.findOne('case-1');
+      const detail = await service.findInventoryCaseDetail('case-1');
 
       expect(detail.suggestedOriginDocumentId).toBeNull();
     });
@@ -464,7 +471,7 @@ describe('InventoryCasesService', () => {
         }),
       ];
 
-      const detail = await service.findOne('case-1');
+      const detail = await service.findInventoryCaseDetail('case-1');
 
       expect(detail.suggestedOriginDocumentId).toBeNull();
     });
@@ -490,7 +497,7 @@ describe('InventoryCasesService', () => {
         EAI_MOVEMENT,
       ];
 
-      const detail = await service.findOne('case-1');
+      const detail = await service.findInventoryCaseDetail('case-1');
 
       expect(detail.suggestedOriginDocumentId).toBeNull();
       expect(detail.movements.map((m) => m.id)).toEqual(['m-eai']);
@@ -713,7 +720,7 @@ describe('InventoryCasesService', () => {
     });
   });
 
-  describe('getReport', () => {
+  describe('findCasesReport', () => {
     const range = {
       from: at('2026-11-01T00:00:00.000Z'),
       to: at('2026-11-10T00:00:00.000Z'),
@@ -733,7 +740,7 @@ describe('InventoryCasesService', () => {
     it('filtra por el rango (día de Bogotá) y por bodega', async () => {
       prisma.inventoryCase.findMany.mockResolvedValue([]);
 
-      await service.getReport(range, 'w1');
+      await service.findCasesReport(range, 'w1');
 
       expect(prisma.inventoryCase.findMany.mock.calls[0][0].where).toEqual({
         createdAt: {
@@ -757,7 +764,7 @@ describe('InventoryCasesService', () => {
         }),
       ]);
 
-      const report = await service.getReport(range, null);
+      const report = await service.findCasesReport(range, null);
 
       expect(report.totals).toEqual({
         cases: 1,
@@ -776,7 +783,7 @@ describe('InventoryCasesService', () => {
     it('sin casos devuelve todo en cero', async () => {
       prisma.inventoryCase.findMany.mockResolvedValue([]);
 
-      await expect(service.getReport(range, null)).resolves.toEqual({
+      await expect(service.findCasesReport(range, null)).resolves.toEqual({
         totals: { cases: 0, closed: 0, open: 0, units: 0, approxCost: 0 },
         byCause: [],
         byWarehouse: [],
@@ -809,7 +816,7 @@ describe('InventoryCasesService', () => {
         }),
       ]);
 
-      const report = await service.getReport(range, null);
+      const report = await service.findCasesReport(range, null);
 
       expect(report.totals).toEqual({
         cases: 4,
@@ -867,7 +874,7 @@ describe('InventoryCasesService', () => {
         reportCase({ cause: 'perdida_faltante' }),
       ]);
 
-      const report = await service.getReport(range, null);
+      const report = await service.findCasesReport(range, null);
 
       expect(report.topProducts[0].mostCommonCause).toBe('perdida_faltante');
     });
@@ -882,7 +889,7 @@ describe('InventoryCasesService', () => {
         ),
       );
 
-      const report = await service.getReport(range, null);
+      const report = await service.findCasesReport(range, null);
 
       expect(report.topProducts).toHaveLength(10);
       expect(report.totals.cases).toBe(12);

@@ -3,7 +3,7 @@ import { ReportsService } from './reports.service';
 
 const day = (value: string) => new Date(`${value}T00:00:00.000Z`);
 
-describe('ReportsService.getSalesBySeller', () => {
+describe('ReportsService.findSalesBySeller', () => {
   const prisma = { $queryRaw: jest.fn() };
   const service = new ReportsService(prisma as unknown as PrismaService);
   const range = { from: day('2026-10-01'), to: day('2026-10-05') };
@@ -41,7 +41,7 @@ describe('ReportsService.getSalesBySeller', () => {
       },
     ]);
 
-    const { sellers } = await service.getSalesBySeller(range);
+    const { sellers } = await service.findSalesBySeller(range);
 
     expect(sellers.map((s) => [s.sellerId, s.netSales])).toEqual([
       ['c', 479.5],
@@ -68,7 +68,7 @@ describe('ReportsService.getSalesBySeller', () => {
       },
     ]);
 
-    const result = await service.getSalesBySeller(range);
+    const result = await service.findSalesBySeller(range);
 
     expect(result.unassignedReturns).toBe(35.25);
     expect(result.sellers).toHaveLength(1);
@@ -86,7 +86,7 @@ describe('ReportsService.getSalesBySeller', () => {
       },
     ]);
 
-    const result = await service.getSalesBySeller(range);
+    const result = await service.findSalesBySeller(range);
 
     expect(result.unassignedSales).toBe(100);
     expect(result.unassignedReturns).toBe(20);
@@ -102,7 +102,7 @@ describe('ReportsService.getSalesBySeller', () => {
       ],
     );
 
-    const { trend } = await service.getSalesBySeller(range);
+    const { trend } = await service.findSalesBySeller(range);
 
     expect(trend).toEqual([
       { date: '2026-10-01', netSales: 10 },
@@ -122,7 +122,7 @@ describe('ReportsService: los totales salen como número aunque Postgres mande t
 
   beforeEach(() => prisma.$queryRaw.mockReset());
 
-  it('getInventory', async () => {
+  it('findStockValueByWarehouse', async () => {
     prisma.$queryRaw
       .mockResolvedValueOnce([
         {
@@ -142,7 +142,7 @@ describe('ReportsService: los totales salen como número aunque Postgres mande t
       ])
       .mockResolvedValueOnce([{ productCount: BigInt(3) }]);
 
-    const result = await service.getInventory();
+    const result = await service.findStockValueByWarehouse();
 
     expect(result.warehouses[0]).toEqual({
       warehouseId: 'w1',
@@ -158,7 +158,7 @@ describe('ReportsService: los totales salen como número aunque Postgres mande t
     });
   });
 
-  it('getRotation', async () => {
+  it('findProductRotation', async () => {
     const row = {
       productId: 'p1',
       code: 'A',
@@ -169,13 +169,13 @@ describe('ReportsService: los totales salen como número aunque Postgres mande t
     };
     prisma.$queryRaw.mockResolvedValueOnce([row]).mockResolvedValueOnce([row]);
 
-    const result = await service.getRotation(range, null, 10);
+    const result = await service.findProductRotation(range, null, 10);
 
     const expected = { ...row, unitsSold: 5, salesAmount: 99.9, stock: 8 };
     expect(result).toEqual({ top: [expected], bottom: [expected] });
   });
 
-  it('getAccounts', async () => {
+  it('findPayableAndReceivableSummary', async () => {
     const totals = {
       total: '100.00',
       paid: '40',
@@ -189,7 +189,7 @@ describe('ReportsService: los totales salen como número aunque Postgres mande t
       .mockResolvedValueOnce([balance])
       .mockResolvedValueOnce([balance]);
 
-    const result = await service.getAccounts(5);
+    const result = await service.findPayableAndReceivableSummary(5);
 
     const expectedTotals = { total: 100, paid: 40, balance: 60, openCount: 2 };
     expect(result.payable).toEqual(expectedTotals);
@@ -198,7 +198,7 @@ describe('ReportsService: los totales salen como número aunque Postgres mande t
     expect(result.topCustomers).toEqual([{ ...balance, balance: 60 }]);
   });
 
-  it('getSalesBySeller', async () => {
+  it('findSalesBySeller', async () => {
     prisma.$queryRaw
       .mockResolvedValueOnce([
         {
@@ -218,7 +218,7 @@ describe('ReportsService: los totales salen como número aunque Postgres mande t
       ])
       .mockResolvedValueOnce([{ date: day('2026-10-01'), netSales: '60' }]);
 
-    const result = await service.getSalesBySeller(range);
+    const result = await service.findSalesBySeller(range);
 
     expect(result).toEqual({
       sellers: [

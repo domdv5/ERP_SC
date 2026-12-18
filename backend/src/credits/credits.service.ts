@@ -72,6 +72,38 @@ const SUPPLIER_CREDIT_INCLUDE = {
   },
 } satisfies Prisma.SupplierCreditInclude;
 
+const CUSTOMER_LIST_SELECT = {
+  id: true,
+  thirdParty: { select: THIRD_PARTY_SELECT },
+  customerCredits: {
+    select: { amount: true, balance: true, status: true, voidedAt: true },
+  },
+} satisfies Prisma.CustomerSelect;
+
+const SUPPLIER_LIST_SELECT = {
+  id: true,
+  thirdParty: { select: THIRD_PARTY_SELECT },
+  supplierCredits: {
+    select: { amount: true, balance: true, status: true },
+  },
+} satisfies Prisma.SupplierSelect;
+
+const CUSTOMER_DETAIL_SELECT = {
+  thirdParty: { select: THIRD_PARTY_SELECT },
+  customerCredits: {
+    include: CUSTOMER_CREDIT_INCLUDE,
+    orderBy: { createdAt: 'desc' },
+  },
+} satisfies Prisma.CustomerSelect;
+
+const SUPPLIER_DETAIL_SELECT = {
+  thirdParty: { select: THIRD_PARTY_SELECT },
+  supplierCredits: {
+    include: SUPPLIER_CREDIT_INCLUDE,
+    orderBy: { createdAt: 'desc' },
+  },
+} satisfies Prisma.SupplierSelect;
+
 type CustomerCreditRow = Prisma.CustomerCreditGetPayload<{
   include: typeof CUSTOMER_CREDIT_INCLUDE;
 }>;
@@ -86,92 +118,11 @@ interface CreditAmounts {
   voidedAt?: Date | null;
 }
 
-function buildListItem(
-  id: string,
-  thirdParty: { name: string; documentNumber: string },
-  credits: CreditAmounts[],
-) {
-  return {
-    id,
-    name: thirdParty.name,
-    documentNumber: thirdParty.documentNumber,
-    creditCount: credits.length,
-    availableTotal: calculateAvailableTotal(credits),
-  };
-}
-
-function buildMeta(total: number, page: number, limit: number) {
-  return { total, page, limit, totalPages: Math.ceil(total / limit) };
-}
-
-function buildOrigin(
-  kind: 'devolucion' | 'excedente',
-  sourceDocument: { type: string; number: string } | null,
-) {
-  return {
-    kind,
-    documentType: sourceDocument?.type ?? null,
-    documentNumber: sourceDocument?.number ?? null,
-  };
-}
-
-function buildCreditBase(
-  credit: CreditAmounts & {
-    id: string;
-    createdAt: Date;
-    date?: Date | null;
-    sourceDocument: { date: Date } | null;
-  },
-) {
-  return {
-    id: credit.id,
-    date: credit.sourceDocument?.date ?? credit.date ?? credit.createdAt,
-    amount: credit.amount,
-    used: calculateUsed(credit),
-    balance: credit.balance,
-    status: deriveCreditStatus(credit),
-    voidedAt: credit.voidedAt ?? null,
-  };
-}
-
-function buildCustomerCredit(credit: CustomerCreditRow) {
-  return {
-    ...buildCreditBase(credit),
-    origin: buildOrigin(credit.kind, credit.sourceDocument),
-    usableIn: credit.usableIn,
-    branchName: credit.customerBranch?.name ?? null,
-    applications: credit.applications.map((application) => ({
-      id: application.id,
-      documentType: application.saleDocument?.type ?? 'RC',
-      documentNumber:
-        application.saleDocument?.number ??
-        application.customerPayment?.number ??
-        null,
-      amount: application.amount,
-      date: application.appliedAt,
-    })),
-  };
-}
-
-function buildSupplierCredit(credit: SupplierCreditRow) {
-  return {
-    ...buildCreditBase(credit),
-    origin: buildOrigin(credit.kind, credit.sourceDocument),
-    applications: credit.applications.map((application) => ({
-      id: application.id,
-      documentType: application.supplierPayment ? 'EG' : null,
-      documentNumber: application.supplierPayment?.number ?? null,
-      amount: application.amount,
-      date: application.appliedAt,
-    })),
-  };
-}
-
 @Injectable()
 export class CreditsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findCustomers(findCreditsDto: FindCreditsDto) {
+  async findCustomersWithCredits(findCreditsDto: FindCreditsDto) {
     const { page = 1, limit = 20, search, onlyAvailable } = findCreditsDto;
     const where: Prisma.CustomerWhereInput = {
       customerCredits: {
@@ -183,18 +134,7 @@ export class CreditsService {
     const [rows, total] = await this.prisma.$transaction([
       this.prisma.customer.findMany({
         where,
-        select: {
-          id: true,
-          thirdParty: { select: THIRD_PARTY_SELECT },
-          customerCredits: {
-            select: {
-              amount: true,
-              balance: true,
-              status: true,
-              voidedAt: true,
-            },
-          },
-        },
+        select: CUSTOMER_LIST_SELECT,
         orderBy: [{ thirdParty: { name: 'asc' } }, { id: 'asc' }],
         skip: (page - 1) * limit,
         take: limit,
@@ -204,13 +144,13 @@ export class CreditsService {
 
     return matchListContract({
       items: rows.map((row) =>
-        buildListItem(row.id, row.thirdParty, row.customerCredits),
+        this.buildListItem(row.id, row.thirdParty, row.customerCredits),
       ),
-      meta: buildMeta(total, page, limit),
+      meta: this.buildMeta(total, page, limit),
     });
   }
 
-  async findSuppliers(findCreditsDto: FindCreditsDto) {
+  async findSuppliersWithCredits(findCreditsDto: FindCreditsDto) {
     const { page = 1, limit = 20, search, onlyAvailable } = findCreditsDto;
     const where: Prisma.SupplierWhereInput = {
       supplierCredits: { some: onlyAvailable ? AVAILABLE_SUPPLIER_CREDIT : {} },
@@ -220,13 +160,7 @@ export class CreditsService {
     const [rows, total] = await this.prisma.$transaction([
       this.prisma.supplier.findMany({
         where,
-        select: {
-          id: true,
-          thirdParty: { select: THIRD_PARTY_SELECT },
-          supplierCredits: {
-            select: { amount: true, balance: true, status: true },
-          },
-        },
+        select: SUPPLIER_LIST_SELECT,
         orderBy: [{ thirdParty: { name: 'asc' } }, { id: 'asc' }],
         skip: (page - 1) * limit,
         take: limit,
@@ -236,24 +170,17 @@ export class CreditsService {
 
     return matchListContract({
       items: rows.map((row) =>
-        buildListItem(row.id, row.thirdParty, row.supplierCredits),
+        this.buildListItem(row.id, row.thirdParty, row.supplierCredits),
       ),
-      meta: buildMeta(total, page, limit),
+      meta: this.buildMeta(total, page, limit),
     });
   }
 
-  async findCustomerDetail(customerId: string) {
+  async findCustomerCreditsDetail(customerId: string) {
     const customer = await this.prisma.customer.findUnique({
       where: { id: customerId },
-      select: {
-        thirdParty: { select: THIRD_PARTY_SELECT },
-        customerCredits: {
-          include: CUSTOMER_CREDIT_INCLUDE,
-          orderBy: { createdAt: 'desc' },
-        },
-      },
+      select: CUSTOMER_DETAIL_SELECT,
     });
-
     if (!customer) {
       throw new NotFoundException('Cliente no encontrado');
     }
@@ -265,22 +192,17 @@ export class CreditsService {
         documentNumber: customer.thirdParty.documentNumber,
         availableTotal: calculateAvailableTotal(customer.customerCredits),
       },
-      credits: customer.customerCredits.map(buildCustomerCredit),
+      credits: customer.customerCredits.map((credit) =>
+        this.buildCustomerCredit(credit),
+      ),
     });
   }
 
-  async findSupplierDetail(supplierId: string) {
+  async findSupplierCreditsDetail(supplierId: string) {
     const supplier = await this.prisma.supplier.findUnique({
       where: { id: supplierId },
-      select: {
-        thirdParty: { select: THIRD_PARTY_SELECT },
-        supplierCredits: {
-          include: SUPPLIER_CREDIT_INCLUDE,
-          orderBy: { createdAt: 'desc' },
-        },
-      },
+      select: SUPPLIER_DETAIL_SELECT,
     });
-
     if (!supplier) {
       throw new NotFoundException('Proveedor no encontrado');
     }
@@ -292,7 +214,90 @@ export class CreditsService {
         documentNumber: supplier.thirdParty.documentNumber,
         availableTotal: calculateAvailableTotal(supplier.supplierCredits),
       },
-      credits: supplier.supplierCredits.map(buildSupplierCredit),
+      credits: supplier.supplierCredits.map((credit) =>
+        this.buildSupplierCredit(credit),
+      ),
     });
+  }
+
+  private buildListItem(
+    id: string,
+    thirdParty: { name: string; documentNumber: string },
+    credits: CreditAmounts[],
+  ) {
+    return {
+      id,
+      name: thirdParty.name,
+      documentNumber: thirdParty.documentNumber,
+      creditCount: credits.length,
+      availableTotal: calculateAvailableTotal(credits),
+    };
+  }
+
+  private buildMeta(total: number, page: number, limit: number) {
+    return { total, page, limit, totalPages: Math.ceil(total / limit) };
+  }
+
+  private buildOrigin(
+    kind: 'devolucion' | 'excedente',
+    sourceDocument: { type: string; number: string } | null,
+  ) {
+    return {
+      kind,
+      documentType: sourceDocument?.type ?? null,
+      documentNumber: sourceDocument?.number ?? null,
+    };
+  }
+
+  private buildCreditBase(
+    credit: CreditAmounts & {
+      id: string;
+      createdAt: Date;
+      date?: Date | null;
+      sourceDocument: { date: Date } | null;
+    },
+  ) {
+    return {
+      id: credit.id,
+      date: credit.sourceDocument?.date ?? credit.date ?? credit.createdAt,
+      amount: credit.amount,
+      used: calculateUsed(credit),
+      balance: credit.balance,
+      status: deriveCreditStatus(credit),
+      voidedAt: credit.voidedAt ?? null,
+    };
+  }
+
+  private buildCustomerCredit(credit: CustomerCreditRow) {
+    return {
+      ...this.buildCreditBase(credit),
+      origin: this.buildOrigin(credit.kind, credit.sourceDocument),
+      usableIn: credit.usableIn,
+      branchName: credit.customerBranch?.name ?? null,
+      applications: credit.applications.map((application) => ({
+        id: application.id,
+        documentType: application.saleDocument?.type ?? 'RC',
+        documentNumber:
+          application.saleDocument?.number ??
+          application.customerPayment?.number ??
+          null,
+        amount: application.amount,
+        date: application.appliedAt,
+      })),
+    };
+  }
+
+  private buildSupplierCredit(credit: SupplierCreditRow) {
+    return {
+      ...this.buildCreditBase(credit),
+      origin: this.buildOrigin(credit.kind, credit.sourceDocument),
+      applications: credit.applications.map((application) => ({
+        id: application.id,
+        documentType: application.supplierPayment ? 'EG' : null,
+        documentNumber: application.supplierPayment?.number ?? null,
+        amount: application.amount,
+        date: application.appliedAt,
+      })),
+    };
   }
 }
