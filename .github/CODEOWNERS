@@ -1,0 +1,12 @@
+# Archivos que deciden qué pasa y qué se bloquea: todo cambio necesita la revisión del dueño
+/.github/                          @domdv5
+/.githooks/                        @domdv5
+/.claude/settings.json             @domdv5
+/.pi/extensions/                   @domdv5
+/REVIEW.md                         @domdv5
+/CLAUDE.md                         @domdv5
+/backend/prisma/schema.prisma      @domdv5
+/backend/prisma/migrations/        @domdv5
+/backend/prisma/seed.ts            @domdv5
+/backend/src/auth/                 @domdv5
+/backend/src/contracts/            @domdv5

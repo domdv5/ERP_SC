@@ -18,6 +18,8 @@ Do NOT change without explicit instruction and confirmation first:
 
 If a change requires touching any of the above, state clearly what and why, and wait for confirmation before implementing.
 
+**Reglas que se hacen cumplir, no solo se piden** (2026-12-18): lo irreversible (leer los `.env`, `prisma migrate reset`, `git reset --hard`, `git clean`, descartar todo el árbol, push forzado o a `main`, `gh pr merge`) está en `permissions.deny` de `.claude/settings.json`. Claude Code lo aplica solo; Pi no lee ese archivo, así que `.pi/extensions/deny-guard/` aplica esa misma lista. Para bloquear algo nuevo se agrega ahí, una sola vez; Pi solo entiende reglas `Bash(...)` y `Read(...)` con ruta exacta. Si `settings.json` queda roto, deny-guard falla cerrado: bloquea bash y lecturas hasta arreglarlo con edit. Prueba: `node --test .pi/extensions/deny-guard/rules.test.ts` (también corre en CI). Las reglas miran el texto del comando (`sh -c '…'` o un script se les escapan): frenan errores, no reemplazan al CI ni a la regla de rama.
+
 ## Code Documentation Conventions
 
 Un comentario es **1 línea**, en español, y solo existe si sin él el lector no entendería qué hacer. Nada de explicar el código — eso ya lo dicen los nombres.
@@ -195,7 +197,7 @@ El dueño del repo diseña y decide; la IA ejecuta. Objetivo: que el dueño enti
 3. **"Dónde mirar" en cada commit** — después de commitear, listar 3-5 `archivo:línea` con lo
    importante del cambio para que el dueño lo lea en ~2 minutos.
 4. **"Mapa de revisión" en cada PR** — el dueño revisa por riesgo de contenido, no línea por línea ni por ruta:
-   - Lo clasifica un revisor que no escribió el código (subagente o lente `risk` de la review nativa), no el writer. Si la review nativa no corre, lo arma `jd-judge-a` en solo lectura.
+   - Lo clasifica un revisor que no escribió el código (subagente o lente `risk` de la review nativa), no el writer. Si la review nativa no corre, lo arma `jd-judge-a` en solo lectura. Qué cuenta como grave está en `REVIEW.md`; los archivos que deciden qué se bloquea, en `.github/CODEOWNERS`.
    - Judgment Day completo (dos jueces + arreglos) solo si el dueño lo pide; recomendarlo para dinero, stock, seguridad o migraciones.
    - Cada 🔴 trae `archivo:línea` + una frase de negocio verificable: qué cambia y qué se rompe si está mal.
      Lo que no tenga consecuencia de negocio concreta no es 🔴 y no se le pide revisar.
