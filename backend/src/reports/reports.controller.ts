@@ -13,12 +13,12 @@ export class ReportsController {
 
   @Get('inventory')
   getInventory() {
-    return this.reportsService.getInventory();
+    return this.reportsService.findStockValueByWarehouse();
   }
 
   @Get('rotation')
   getRotation(@Query() query: RotationQueryDto) {
-    return this.reportsService.getRotation(
+    return this.reportsService.findProductRotation(
       resolveReportRange(query.from, query.to),
       query.warehouseId ?? null,
       query.limit ?? 10,
@@ -27,12 +27,14 @@ export class ReportsController {
 
   @Get('accounts')
   getAccounts(@Query() query: ReportLimitDto) {
-    return this.reportsService.getAccounts(query.limit ?? 10);
+    return this.reportsService.findPayableAndReceivableSummary(
+      query.limit ?? 10,
+    );
   }
 
   @Get('sales-by-seller')
   getSalesBySeller(@Query() query: ReportRangeDto) {
-    return this.reportsService.getSalesBySeller(
+    return this.reportsService.findSalesBySeller(
       resolveReportRange(query.from, query.to),
     );
   }

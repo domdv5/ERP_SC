@@ -18,7 +18,7 @@ All commands run from the `backend/` directory using `pnpm`. See `backend/packag
 
 - Los tests viven junto al archivo que prueban, con nombre `*.spec.ts` (Jest + ts-jest, el alias `@/` ya está mapeado en `package.json`).
 - Correr desde `backend/`: `pnpm test` (todo), `pnpm test:watch` (modo vigilancia), `pnpm test tax.helpers` (un solo archivo, por parte del nombre) o `pnpm test:cov` (cobertura).
-- Cobertura actual: solo helpers/utilidades puras — IVA y totales (`documents/helpers/tax.helpers`, `documents/print/helpers/pdf-totals.helper`), montos e IVA por tipo (`documents/helpers/document-amounts`), costo promedio (`documents/helpers/stock.helpers`: `computeNewAvgCost`/`calculateAvgCostAfterVoid`), estado de conversión PV/REM (`pv-status.helper`), `common/utils/money.util` y `date-range.util`, el validador `IsValidChequeReference`, y `reports` (`helpers/resolve-report-range`, post-proceso de `ReportsService.getSalesBySeller` con `$queryRaw` mockeado); no hay tests de services, controllers ni e2e.
+- Cobertura actual: solo helpers/utilidades puras — IVA y totales (`documents/helpers/tax.helpers`, `documents/print/helpers/pdf-totals.helper`), montos e IVA por tipo (`documents/helpers/document-amounts`), costo promedio (`documents/helpers/stock.helpers`: `computeNewAvgCost`/`calculateAvgCostAfterVoid`), estado de conversión PV/REM (`pv-status.helper`), `common/utils/money.util` y `date-range.util`, el validador `IsValidChequeReference`, y `reports` (`helpers/resolve-report-range`, post-proceso de `ReportsService.findSalesBySeller` con `$queryRaw` mockeado); no hay tests de services, controllers ni e2e.
 
 ## Architecture
 
