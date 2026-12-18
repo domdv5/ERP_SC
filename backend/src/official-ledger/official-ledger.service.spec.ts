@@ -77,7 +77,7 @@ describe('OfficialLedgerService.findProductMovements: fechas', () => {
   });
 });
 
-describe('OfficialLedgerService.findAll: los saldos salen como número aunque Postgres mande texto', () => {
+describe('OfficialLedgerService.findOfficialLedgerBalances: los saldos salen como número aunque Postgres mande texto', () => {
   const prisma = { $queryRaw: jest.fn(), $transaction: jest.fn() };
   const service = new OfficialLedgerService(prisma as unknown as PrismaService);
 

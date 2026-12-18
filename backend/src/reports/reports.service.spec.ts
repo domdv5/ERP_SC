@@ -198,7 +198,7 @@ describe('ReportsService: los totales salen como número aunque Postgres mande t
     expect(result.topCustomers).toEqual([{ ...balance, balance: 60 }]);
   });
 
-  it('getSalesBySeller', async () => {
+  it('findSalesBySeller', async () => {
     prisma.$queryRaw
       .mockResolvedValueOnce([
         {
