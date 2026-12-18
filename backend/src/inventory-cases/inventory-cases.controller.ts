@@ -25,14 +25,16 @@ export class InventoryCasesController {
   @Get()
   @Permissions('inventory_case.read')
   findAll(@Query() findInventoryCasesDto: FindInventoryCasesDto) {
-    return this.inventoryCasesService.findAll(findInventoryCasesDto);
+    return this.inventoryCasesService.findInventoryCasesPage(
+      findInventoryCasesDto,
+    );
   }
 
   // Las rutas fijas van antes de ':id'.
   @Get('open-count')
   @Permissions('inventory_case.read')
   getOpenCount() {
-    return this.inventoryCasesService.getOpenCount();
+    return this.inventoryCasesService.countOpenCases();
   }
 
   @Get('warehouses')
@@ -44,7 +46,7 @@ export class InventoryCasesController {
   @Get('report')
   @Permissions('inventory_case.read')
   getReport(@Query() query: InventoryCaseReportQueryDto) {
-    return this.inventoryCasesService.getReport(
+    return this.inventoryCasesService.findCasesReport(
       resolveReportRange(query.from, query.to),
       query.warehouseId ?? null,
     );
@@ -53,7 +55,7 @@ export class InventoryCasesController {
   @Get(':id')
   @Permissions('inventory_case.read')
   findOne(@Param('id', ParseUUIDPipe) id: string) {
-    return this.inventoryCasesService.findOne(id);
+    return this.inventoryCasesService.findInventoryCaseDetail(id);
   }
 
   @Post(':id/close')
