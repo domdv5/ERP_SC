@@ -18,26 +18,32 @@ function findProjectRoot(cwd: string): string {
 
 function loadRules(root: string): DenyRule[] {
   const settings = JSON.parse(readFileSync(join(root, '.claude', 'settings.json'), 'utf8'));
-  return parseDenyRules(settings?.permissions?.deny);
+  const deny = settings?.permissions?.deny;
+  if (!Array.isArray(deny)) throw new Error('no tiene la lista permissions.deny');
+  return parseDenyRules(deny);
 }
 
 export default function (pi: ExtensionAPI) {
   pi.on('tool_call', async (event, ctx) => {
     const input = event.input as Record<string, unknown>;
-    const root = findProjectRoot(ctx.cwd);
-    let rules: DenyRule[];
-    try {
-      rules = loadRules(root);
-    } catch (error) {
-      if (ctx.hasUI) ctx.ui.notify(`deny-guard: no pude leer .claude/settings.json (${String(error)})`, 'warning');
-      return undefined;
-    }
+    const isGuarded = event.toolName === 'bash' || PATH_TOOLS.has(event.toolName);
+    if (!isGuarded) return undefined;
 
+    const root = findProjectRoot(ctx.cwd);
     let match: DenyRule | undefined;
-    if (event.toolName === 'bash' && typeof input.command === 'string') {
-      match = findBashMatch(input.command, ctx.cwd, root, rules);
-    } else if (PATH_TOOLS.has(event.toolName) && typeof input.path === 'string') {
-      match = findReadMatch(input.path, ctx.cwd, root, rules);
+    try {
+      const rules = loadRules(root);
+      if (event.toolName === 'bash' && typeof input.command === 'string') {
+        match = findBashMatch(input.command, ctx.cwd, root, rules);
+      } else if (typeof input.path === 'string') {
+        match = findReadMatch(input.path, ctx.cwd, root, rules);
+      }
+    } catch (error) {
+      // Falla cerrado: un settings.json roto no puede apagar la protección; edit/write siguen libres para arreglarlo
+      return {
+        block: true,
+        reason: `deny-guard no pudo aplicar .claude/settings.json (${error instanceof Error ? error.message : String(error)}). Mientras tanto bloquea bash y las lecturas; arreglá el archivo con edit.`,
+      };
     }
     if (!match) return undefined;
 

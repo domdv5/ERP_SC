@@ -15,17 +15,31 @@ export function parseDenyRules(entries: unknown): DenyRule[] {
 }
 
 function escapeRegex(text: string): string {
-  return text.replace(/[.+?^${}()|[\]\\]/g, '\\$&');
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 function globToRegex(glob: string): RegExp {
   return new RegExp(`^${glob.split('*').map(escapeRegex).join('[\\s\\S]*')}$`);
 }
 
-// Cada tramo de `a && b; c | d` se revisa solo, para que `cd x && git clean` no se escape
+const REDIRECTION = /\s*\d*[<>]>?&?\s*[^\s;|&()]+/g;
+const SEGMENT_PREFIX = /^(?:(?:then|do|else|if|while|until|!|\(|\{)\s*|\w+=\S*\s+)+/;
+
+function normalizeSegment(segment: string): string {
+  return segment
+    .trim()
+    .replace(SEGMENT_PREFIX, '')
+    .replace(/[)}\s]+$/, '')
+    .replace(/^git\s+-C\s+\S+\s+/, 'git ');
+}
+
+// Cada tramo de `a && b; c | d` se revisa solo, como en Claude Code: `cd x && git clean` no se escapa y `gh pr create --base main` no se bloquea
 function splitCommand(command: string): string[] {
-  const segments = command.split(/&&|\|\||[;|\n]/).map((segment) => segment.trim());
-  return [command.trim(), ...segments].filter((segment) => segment.length > 0);
+  return command
+    .replace(REDIRECTION, '')
+    .split(/&&|\|\||[;|&\n]/)
+    .map(normalizeSegment)
+    .filter((segment) => segment.length > 0);
 }
 
 function toProjectPath(rulePath: string): string {
