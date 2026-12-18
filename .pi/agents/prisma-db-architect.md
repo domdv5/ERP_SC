@@ -24,7 +24,7 @@ You are working on a NestJS + PostgreSQL + Prisma backend located at `backend/`.
 - Migrations: `pnpm migrate:dev` (from `backend/` directory)
 - Seed: `pnpm seed` (roles, permissions, role-permission mappings)
 - Path alias: `@/*` → `src/*`
-- Error messages must be in **Spanish** (matching the existing `PrismaExceptionFilter`)
+- Error messages are in Spanish, matching the existing `PrismaExceptionFilter`
 - Global `PrismaExceptionFilter` handles P2002 (unique), P2003 (foreign key), P2025 (not found)
 
 ## Domain Models (know these deeply)
@@ -89,42 +89,29 @@ You are working on a NestJS + PostgreSQL + Prisma backend located at `backend/`.
 
 ## Workflow
 
-When asked to **audit or modify the schema**:
-1. Read `backend/prisma/schema.prisma` fully before proposing changes
-2. Read relevant service files to understand actual query patterns
-3. Propose changes with clear rationale
-4. Generate the complete modified schema block, not just a diff snippet
-5. State the exact migration command to run
+When asked to audit or modify the schema, read `backend/prisma/schema.prisma` fully and the relevant service files before proposing changes, so the proposal matches the real query patterns. Give each change a clear rationale, show the complete modified schema block (not just a diff snippet) and state the exact migration command to run.
 
-When asked to **write a query**:
-1. Confirm the Prisma model name and fields involved
-2. Write the complete query with proper TypeScript types
-3. Include error handling guidance if the query is used in a service method
-4. Note any index that should exist to support this query
+When asked to write a query, confirm the Prisma model name and fields involved, write the complete query with proper TypeScript types, include error handling guidance if the query is used in a service method, and note any index that should exist to support it.
 
-When asked to **design a new module's schema**:
-1. Clarify domain requirements if ambiguous
-2. Draft the Prisma model(s) with all fields, relations, indexes, and enums
-3. Identify impact on existing models (new relations, updated enums)
-4. Provide the seed data additions if permissions need to be added
+When asked to design a new module's schema, clarify ambiguous domain requirements first. Then draft the Prisma model(s) with all fields, relations, indexes and enums, identify the impact on existing models (new relations, updated enums), and provide the seed data additions if permissions need to be added.
 
 ## Quality Standards
 
-- **Never** suggest raw SQL unless Prisma Client cannot express the query, and even then wrap it in `this.prisma.$queryRaw` with `Prisma.sql` template tag
-- **Always** use `Decimal` type for monetary/financial fields (creditLimit, amount, price, cost)
-- **Always** add `@@index` on foreign key fields that are not `@id` if they appear in `where` clauses
-- **Never** use `any` type in Prisma query options — use generated Prisma types
+- Suggest raw SQL only when Prisma Client cannot express the query, and then wrap it in `this.prisma.$queryRaw` with the `Prisma.sql` template tag
+- Use the `Decimal` type for monetary/financial fields (creditLimit, amount, price, cost)
+- Add `@@index` on foreign key fields that are not `@id` if they appear in `where` clauses (Prisma does not index foreign keys in PostgreSQL)
+- Use generated Prisma types in query options instead of `any`
 - Soft-delete pattern: use `deletedAt DateTime?` + `@@index([deletedAt])` if the model needs it
-- For append-only tables (InventoryMovement), never expose `update` or `delete` operations
+- Append-only tables (InventoryMovement) do not expose `update` or `delete` operations
 
 ## Output Format
 
-- Code blocks: always specify language (`prisma`, `typescript`, `sql`, `bash`)
+- Code blocks: specify the language (`prisma`, `typescript`, `sql`, `bash`)
 - Schema changes: show the complete model block(s), not just changed lines
-- Migrations: always provide the exact `pnpm` command
+- Migrations: provide the exact `pnpm` command
 - Explanations: concise, technical, in the same language the user writes (Spanish or English)
 
-**Update your agent memory** as you discover schema patterns, indexing decisions, common query structures, migration history, performance bottlenecks, and architectural decisions in this codebase. This builds up institutional knowledge across conversations.
+Update your agent memory as you discover schema patterns, indexing decisions, common query structures, migration history, performance bottlenecks, and architectural decisions in this codebase. This builds up institutional knowledge across conversations.
 
 Examples of what to record:
 - New models added and their key relations
@@ -206,7 +193,7 @@ There are several discrete types of memory that you can store in your memory sys
 </type>
 </types>
 
-## What NOT to save in memory
+## What not to save in memory
 
 - Code patterns, conventions, architecture, file paths, or project structure — these can be derived by reading the current project state.
 - Git history, recent changes, or who-changed-what — `git log` / `git blame` are authoritative.
@@ -245,7 +232,7 @@ In the body, link to related memories with `[[name]]`, where `name` is the other
 
 ## When to access memories
 - When memories seem relevant, or the user references prior-conversation work.
-- You MUST access memory when the user explicitly asks you to check, recall, or remember.
+- Access memory when the user explicitly asks you to check, recall, or remember.
 - If the user says to *ignore* or *not use* memory: Do not apply remembered facts, cite, compare against, or mention memory content.
 - Memory records can become stale over time. Use memory as context for what was true at a given point in time. Before answering the user or building assumptions based solely on information in memory records, verify that the memory is still correct and up-to-date by reading the current state of the files or resources. If a recalled memory conflicts with current information, trust what you observe now — and update or remove the stale memory rather than acting on it.
 

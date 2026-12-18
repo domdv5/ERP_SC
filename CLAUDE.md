@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Safety Rules
 
-Do NOT change without explicit instruction and confirmation first:
+Do not change without explicit instruction and confirmation first:
 
 - **Auth flow** (`AuthModule`, `JwtAuthGuard`, `PermissionsGuard`, JWT payload shape) — every route in the app depends on the current token contract; a silent change locks out users or opens routes.
 - **Prisma schema migrations** — always use the manual workaround in `backend/CLAUDE.md`'s Commands section; never run destructive migration commands (`migrate reset`, `db push --force-reset`).
@@ -22,9 +22,9 @@ If a change requires touching any of the above, state clearly what and why, and 
 
 Un comentario es **1 línea**, en español, y solo existe si sin él el lector no entendería qué hacer. Nada de explicar el código — eso ya lo dicen los nombres.
 
-- **Comentar**: solo lo que un lector competente NO puede deducir del código — una regla de negocio, un invariante, un workaround puntual a un bug específico. La pregunta es "¿qué necesita saber el que lee esto para no romperlo?", no "¿cómo le explico todo el contexto?".
+- **Comentar**: solo lo que un lector competente no puede deducir del código — una regla de negocio, un invariante, un workaround puntual a un bug específico. La pregunta es "¿qué necesita saber el que lee esto para no romperlo?", no "¿cómo le explico todo el contexto?".
 - **No comentar**: CRUD, getters, destructuring, condicionales obvios, nada que se infiera de nombres/tipos. Ante la duda, no comentar — default es cero comentarios, no default es documentar todo.
-- **Largo máximo: 1 línea.** Si de verdad no entra, 2 — nunca más, nunca un bloque. Prohibido: explicar el mecanismo paso a paso, justificar por qué NO se usó otro enfoque, ejemplos, o referencias a "antes"/"previamente". Se dice la regla, no la clase sobre la regla.
+- **Largo máximo: 1 línea.** Si de verdad no entra, 2 — nunca más, nunca un bloque. Prohibido: explicar el mecanismo paso a paso, justificar por qué no se usó otro enfoque, ejemplos, o referencias a "antes"/"previamente". Se dice la regla, no la clase sobre la regla.
 - Ejemplo real (modelo `Sequence`, consecutivo por documento):
   - ❌ un bloque `///` de 7 líneas explicando qué es un `SEQUENCE` de Postgres, por qué no se usó, aislamiento de transacciones, etc.
   - ✅ `// Consecutivo atómico: INSERT...ON CONFLICT bloquea la fila hasta el COMMIT, sin huecos`
@@ -95,83 +95,29 @@ ERP Supply Chain — full-stack application for managing products, inventory, wa
 
 ## Routing Rules
 
-Defines when to delegate to a subagent or invoke a skill. **Read the trigger condition; if it matches, invoke that tool BEFORE generating any response.** Triggers are written en lenguaje natural — reconocer la intención aunque la frase exacta difiera.
+Los subagentes y las skills son herramientas disponibles, no pasos obligatorios. Un solo agente que carga la skill que necesita suele rendir igual o mejor que repartir el trabajo entre especialistas, y delegar por defecto cuesta más contexto y tokens. Las skills (`.claude/skills/`) se eligen por su `description`; no hay tabla de disparadores.
 
 ### Subagents
 
-Los agentes del proyecto existen dos veces: `.claude/agents/` (Claude Code) y `.pi/agents/` (Pi, mismo cuerpo, frontmatter con `tools` de Pi) — al editar uno, actualizar el otro. En Pi no existe `Skill(...)`: el prompt de delegación pasa la ruta `.claude/skills/<skill>/SKILL.md` para que el agente la lea primero.
+Los agentes del proyecto existen dos veces: `.claude/agents/` (Claude Code) y `.pi/agents/` (Pi, mismo cuerpo, frontmatter con `tools` de Pi) — al editar uno, actualizar el otro. En Pi no existe `Skill(...)`: por eso los agentes, y el prompt de delegación cuando pase una skill extra, usan la ruta `.claude/skills/<skill>/SKILL.md`.
 
-| Trigger | Subagent | Notes |
-|---------|----------|-------|
-| Cualquier implementación de frontend: crear O modificar páginas, componentes, hooks, features, formularios, tablas, secciones — "hazme una página de…", "agrega el módulo de…", "necesito la pantalla de…", "crea el form para…", "arregla el bug en…", "cambia el componente de…", "edita la tabla de…", "modifica el form de…" | `react-code-crafter` | Invocar skills `vercel-react-best-practices` **y** `typescript-advanced-types` ANTES de lanzar el agente (siempre ambas, no solo cuando el trigger de tipos avanzados aplica explícitamente). **No alcanza con invocarlas en la sesión orquestadora** — el subagente corre en contexto aislado (`.claude/agents/react-code-crafter.md`, copia para Pi en `.pi/agents/`), así que no hereda skills cargadas afuera. El prompt de delegación en sí mismo debe instruir explícitamente al agente a invocar `Skill(vercel-react-best-practices)` y `Skill(typescript-advanced-types)` como su propio primer paso, antes de escribir código. Genera código React alineado con los patrones del proyecto (TanStack Query, react-hook-form, tokens de diseño, debounce, paginación) — ver `frontend/CLAUDE.md` |
-| Cualquier implementación de backend NestJS: crear O modificar módulos, controllers, services, DTOs, guards, interceptors, estrategias — "agrega el endpoint de…", "crea el módulo de…", "arregla el bug en el service de…", "cambia el controller de…", "implementa la estrategia para…" | `nestjs-code-crafter` | Invocar skills `nestjs-best-practices` **y** `typescript-advanced-types` ANTES de lanzar el agente (siempre ambas). **No alcanza con invocarlas en la sesión orquestadora** — mismo motivo que `react-code-crafter`, contexto aislado (`.claude/agents/` y `.pi/agents/`), no hereda skills cargadas afuera. El prompt de delegación debe instruir explícitamente al agente a invocar `Skill(nestjs-best-practices)` y `Skill(typescript-advanced-types)` como su propio primer paso. Genera código NestJS alineado con la arquitectura del proyecto (RBAC, DTOs, Prisma, response format, regla híbrida de imports) — ver `backend/CLAUDE.md`; respeta las Safety Rules — si la tarea toca AuthModule/migraciones/bootstrap/seed RBAC/invariante BinStock, debe detenerse y pedir confirmación en vez de proceder |
-| Base de datos / Prisma: "agrega índices", "revisa el schema", "audita las tablas", "optimiza queries", "mira mis tablas", "hay duplicados en…", "el query es lento", "diseña las tablas para…", "cómo modelar…" | `prisma-db-architect` | Audita schema.prisma, identifica índices faltantes, modela relaciones, optimiza queries |
-| Exploración de código abierta >3 búsquedas: "¿dónde está X?", "¿qué archivos usan Y?", "busca dónde se define…" | `Explore` | Solo lectura; no usar para review ni análisis cross-file profundo |
-| Investigación compleja multistep o búsqueda sin dirección clara | `general-purpose` | Cuando Explore o Grep solos no son suficientes |
-| Diseñar arquitectura o planificar antes de implementar: "¿cómo deberíamos estructurar…?", "diseña el flujo de…", "planifica la implementación de…", "qué enfoque recomiendas para…" | `Plan` | Devuelve plan paso a paso antes de implementar |
+Delegar conviene cuando ahorra contexto (una tarea grande cuyo detalle no hace falta en la conversación principal) o permite trabajo en paralelo (backend y frontend de una misma feature a la vez). Un cambio chico o acotado se hace directo, cargando la skill de convenciones del lado que se toca (`backend-conventions` o `frontend-conventions`). Al delegar, el prompt lleva el objetivo, el porqué y el criterio de terminado; cada agente ya sabe qué skills leer.
+
+| Agente | Disponible para | Cuándo conviene |
+|--------|-----------------|-----------------|
+| `nestjs-code-crafter` | Backend NestJS: módulos, controllers, services, DTOs, estrategias | Trabajo de backend grande o en paralelo; delegar cuando ahorre contexto, no por defecto. Lee `backend-conventions` y se detiene ante las Safety Rules |
+| `react-code-crafter` | Frontend React: páginas, componentes, hooks, formularios, tablas | Trabajo de frontend grande o en paralelo; delegar cuando ahorre contexto, no por defecto. Lee `frontend-conventions` |
+| `prisma-db-architect` | Schema, índices, relaciones, migraciones, queries lentas | Auditar o diseñar el schema, o diagnosticar un query lento; delegar cuando ahorre contexto, no por defecto |
+| `Explore` | Búsquedas abiertas de solo lectura: "¿dónde está X?", "¿qué archivos usan Y?" | Cuando harían falta más de 3 búsquedas y solo importa la respuesta; no para review ni análisis cross-file profundo |
+| `general-purpose` | Investigación multistep o búsqueda sin dirección clara | Cuando Explore o Grep solos no alcanzan |
+| `Plan` | Diseñar arquitectura o planificar antes de implementar | Cuando hay varias alternativas de diseño; devuelve un plan paso a paso |
+| `claude-code-guide` | Preguntas sobre Claude Code CLI, hooks, settings, Agent SDK, API de Anthropic | Verificar si ya hay uno activo antes de lanzar otro |
 
 **Regla TODO(human) al delegar a `react-code-crafter`/`nestjs-code-crafter`** (Learning output style): antes de escribir el prompt de delegación, evaluar si la tarea tiene un punto de decisión de lógica de negocio real (regla condicional, algoritmo, forma de un DTO/interfaz, rama de validación) — no una maquetación pura.
 
-- **Maquetación frontend** (layout, JSX, CSS/estilos, estructura de formulario, componentes visuales): delegar 100% al agente, cero checkpoints — nunca pedirle al usuario que la escriba.
-- **Cualquier otra cosa con decisión de negocio real** (backend o frontend): implementar esa pieza específica YO MISMO primero, en el archivo real, con código funcionando (no un stub) — después delegar solo el scaffolding/boilerplate alrededor al agente. No mandar el punto de decisión dentro del prompt del subagente, ni como TODO ni de ninguna otra forma.
+- **Maquetación frontend** (layout, JSX, CSS/estilos, estructura de formulario, componentes visuales): se delega entera al agente, sin checkpoints; no se le pide al usuario que la escriba.
+- **Cualquier otra cosa con decisión de negocio real** (backend o frontend): la sesión que orquesta implementa esa pieza primero, en el archivo real, con código funcionando (no un stub), y después delega solo el scaffolding/boilerplate alrededor. El punto de decisión no va dentro del prompt del subagente, ni como TODO ni de otra forma.
 - **Excepción**: si el usuario pide explícitamente que se implemente todo sin intervención ("hazlo todo", "impleméntalo completo"), se salta este checkpoint para esa tarea puntual, sin objetar.
-| Preguntas sobre Claude Code CLI, hooks, settings, Agent SDK, API de Anthropic | `claude-code-guide` | Verificar si hay un agente activo antes de lanzar uno nuevo |
-
-### Skills — Diseño UI / Frontend
-
-| Trigger | Skill |
-|---------|-------|
-| Preguntas sobre diseño visual, UX, colores, qué se ve mejor, cómo mejorar visualmente, jerarquía, layout, espaciado, qué color usar, iconos, contraste, modo oscuro, dashboard looks, recomendación de UI — "¿cómo se ve?", "¿qué recomiendas para…?", "¿queda bien así?", "mejora el diseño de…", "hay mucho verde", "quiero variedad de colores", "no me gusta cómo se ve" | `interface-design` |
-| Cualquier trabajo de frontend React: crear, modificar, revisar, o hablar sobre componentes, páginas, hooks, estado, performance, bundle — siempre invocar antes de delegar al agente `react-code-crafter` | `vercel-react-best-practices` |
-| TypeScript avanzado: genéricos, tipos condicionales, mapped types, infer, utility types, errores de tipo difíciles | `typescript-advanced-types` |
-
-### Skills — Backend NestJS / Node.js
-
-| Trigger | Skill |
-|---------|-------|
-| Crear o revisar módulos NestJS: providers, guards, interceptors, pipes, decorators, módulos, controladores — "cómo hago un guard", "necesito un interceptor", "agrega un pipe de validación" — siempre invocar antes de delegar al agente `nestjs-code-crafter` | `nestjs-best-practices` |
-| Patrones de middleware, autenticación JWT, error handling, diseño de endpoints REST, rate limiting, CORS — "cómo manejo el error de…", "cómo estructuro este endpoint", "necesito middleware para…" | `nodejs-backend-patterns` |
-| Decisiones de arquitectura Node.js: framework, async/await patterns, seguridad, variables de entorno, estructura de proyecto | `nodejs-best-practices` |
-
-### Skills — Prisma / Base de Datos
-
-| Trigger | Skill |
-|---------|-------|
-| Comandos CLI de Prisma: `migrate`, `generate`, `db push`, `studio`, `seed`, `introspect` — "cómo corro la migración", "el generate está fallando" | `prisma-cli` |
-| Escribir queries Prisma: `findMany`, `create`, `update`, `upsert`, `$transaction`, `include`, `select`, filtros, paginación — "cómo hago un query que…", "necesito filtrar por…" | `prisma-client-api` |
-| Configurar Prisma con PostgreSQL, MySQL, SQLite, MongoDB — conexión, datasource, adapter | `prisma-database-setup` |
-| Prisma Postgres cloud (Console, Management API) | `prisma-postgres` |
-
-### Skills — Calidad de Código
-| Trigger | Skill |
-|---------|-------|
-| Revisar código por bugs, correctness o reutilización: "revisa el diff", "revisa el PR", "¿está bien esto?", "busca errores en…" | `code-review` |
-| Simplificar o refactorizar: "simplifica esto", "está muy largo", "refactoriza el código de…", "hay mucha repetición" | `simplify` |
-| Revisión de seguridad: "¿es seguro esto?", "revisa vulnerabilidades", "hay algún problema de seguridad" | `security-review` |
-| Verificar que algo funciona en la app: "confirma que el fix está bien", "prueba que funciona", "¿quedó bien el cambio?" | `verify` |
-| Arrancar la app o mostrar resultado en pantalla: "corre el proyecto", "muéstrame cómo queda", "arranca el servidor" | `run` |
-| Revisar un PR de GitHub por número: "revisa el PR #N" | `review` |
-
-### Skills — Claude API
-
-| Trigger | Skill |
-|---------|-------|
-| Mención de modelos claude-*, Anthropic API, Opus/Sonnet/Haiku, streaming, tool use, MCP, caching de tokens, precios de modelos | `claude-api` |
-
-### Skills — Configuración de Claude Code
-
-| Trigger | Skill |
-|---------|-------|
-| Cambiar comportamiento de Claude Code: "desde ahora cuando X…", "agrega permiso para…", "configura el hook…", "quiero que siempre…", cambios a `settings.json` | `update-config` |
-| Cambiar atajos de teclado: "cambia el shortcut de…", "reasigna la tecla…", `keybindings.json` | `keybindings-help` |
-| Reducir prompts de permisos repetitivos | `fewer-permission-prompts` |
-
-### Skills — Automatización
-
-| Trigger | Skill |
-|---------|-------|
-| Repetir una tarea periódicamente: "ejecuta X cada N minutos", "repite este comando", "corre esto en loop" | `loop` |
-| Programar una tarea a una hora específica: "programa esto para las 3pm", "crea un cron job" | `schedule` |
 
 ## Hábitos de trabajo con IA (evitar deuda de comprensión)
 
@@ -229,7 +175,7 @@ El dueño del repo diseña y decide; la IA ejecuta. Objetivo: que el dueño enti
    cierra con un OK explícito "se probó el ciclo completo" solo si todo pasó; si algo falla, se reporta con
    la evidencia y sin OK. Los scripts van en la carpeta temporal del sistema, no al repo (no son pruebas
    nuevas; el hábito 7 sigue igual).
-   - Se prueba TODO lo que el cambio tocó (dueño, 2026-12-14): la lista de flujos sale del diff — cada método,
+   - Se prueba todo lo que el cambio tocó (dueño, 2026-12-14): la lista de flujos sale del diff — cada método,
      regla y rama tocada, y cada pantalla o flujo que la usa (ej. reservas PV y REM, no solo PV). Antes de
      correr, se le muestra la lista al dueño. Solo queda afuera lo que la pantalla no permite o no puede pasar,
      con su motivo. Si la lista es larga, se reparte entre varios agentes verificadores en paralelo.
