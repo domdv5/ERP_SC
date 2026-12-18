@@ -46,6 +46,8 @@ describe('deny-guard con la lista real de .claude/settings.json', () => {
       'if true; then git clean -fd; fi',
       'FORCE=1 git clean -fd',
       'git -C backend clean -fd',
+      'git push origin x \\\n  --force-with-lease',
+      'do git clean -fd',
     ];
     for (const command of blocked) assert.ok(findBashMatch(command, root, root, rules), `debió bloquear: ${command}`);
   });
@@ -64,12 +66,14 @@ describe('deny-guard con la lista real de .claude/settings.json', () => {
       'cat backend/.env.example',
       'pnpm test 2>&1 | tail -5',
       'git stash',
+      'docker compose ps',
+      'dotnet --version',
     ];
     for (const command of allowed) assert.equal(findBashMatch(command, root, root, rules)?.source, undefined, `no debió bloquear: ${command}`);
   });
 
   it('protege los .env por bash desde la raíz y desde backend/', () => {
-    for (const command of ['cat backend/.env', 'type backend\\.env', 'head -5 ./frontend/.env.local']) {
+    for (const command of ['cat backend/.env', 'cat < backend/.env', 'cat <backend/.env', '0<frontend/.env.local cat', 'export $(xargs <backend/.env)', 'head -5 ./frontend/.env.local']) {
       assert.ok(findBashMatch(command, root, root, rules), `debió bloquear: ${command}`);
     }
     for (const command of ['cat .env', 'head ./.env', 'cat ../frontend/.env.local']) {
@@ -79,7 +83,9 @@ describe('deny-guard con la lista real de .claude/settings.json', () => {
   });
 
   it('protege los .env por read desde la raíz y desde backend/', () => {
-    for (const path of ['backend/.env', './backend/.env', 'backend\\.env', 'frontend/.env.local', join(root, 'frontend/.env')]) {
+    // La barra invertida solo separa carpetas en Windows; en Linux es parte del nombre
+    const windowsOnly = process.platform === 'win32' ? ['backend\\.env'] : [];
+    for (const path of ['backend/.env', './backend/.env', ...windowsOnly, 'frontend/.env.local', join(root, 'frontend/.env')]) {
       assert.ok(findReadMatch(path, root, root, rules), `debió bloquear: ${path}`);
     }
     for (const path of ['.env', '../frontend/.env']) assert.ok(findReadMatch(path, backend, root, rules), `debió bloquear desde backend: ${path}`);
@@ -91,6 +97,12 @@ describe('deny-guard con la lista real de .claude/settings.json', () => {
   it('una regla Read con comodín no rompe la revisión de bash', () => {
     const withGlob = parseDenyRules(['Read(/secrets/**)']);
     assert.doesNotThrow(() => findBashMatch('pnpm test', root, root, withGlob));
+  });
+
+  it('una regla nueva que empieza como palabra de shell (do, if) sigue funcionando', () => {
+    const custom = parseDenyRules(['Bash(docker compose down*)', 'Bash(ifconfig*)']);
+    assert.ok(findBashMatch('docker compose down -v', root, root, custom));
+    assert.ok(findBashMatch('ifconfig eth0 down', root, root, custom));
   });
 });
 
@@ -119,13 +131,19 @@ describe('deny-guard como extensión', () => {
       assert.match(result?.reason ?? '', /no pudo aplicar \.claude\/settings\.json/);
     }
     assert.equal(await handler({ toolName: 'edit', input: { path: '.claude/settings.json' } }, ctx), undefined);
+    assert.equal(await handler({ toolName: 'read', input: { path: '.claude/settings.json' } }, ctx), undefined);
   });
 
   it('falla cerrado si settings.json no tiene permissions.deny', async () => {
     const project = mkdtempSync(join(tmpdir(), 'deny-guard-'));
     mkdirSync(join(project, '.claude'));
     writeFileSync(join(project, '.claude', 'settings.json'), '{ "hooks": {} }');
-    const result = await loadHandler()({ toolName: 'bash', input: { command: 'git status' } }, { cwd: project, hasUI: false });
-    assert.equal(result?.block, true);
+    const handler = loadHandler();
+    for (const event of [
+      { toolName: 'bash', input: { command: 'git status' } },
+      { toolName: 'read', input: { path: 'README.md' } },
+    ]) {
+      assert.equal((await handler(event, { cwd: project, hasUI: false }))?.block, true, `debió bloquear ${event.toolName}`);
+    }
   });
 });

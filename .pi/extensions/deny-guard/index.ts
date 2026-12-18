@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import type { ExtensionAPI } from '@earendil-works/pi-coding-agent';
 import { findBashMatch, findReadMatch, parseDenyRules, type DenyRule } from './rules.ts';
 
@@ -39,6 +39,8 @@ export default function (pi: ExtensionAPI) {
         match = findReadMatch(input.path, ctx.cwd, root, rules);
       }
     } catch (error) {
+      const settingsPath = join(root, '.claude', 'settings.json');
+      if (event.toolName !== 'bash' && typeof input.path === 'string' && resolve(ctx.cwd, input.path) === settingsPath) return undefined;
       // Falla cerrado: un settings.json roto no puede apagar la protección; edit/write siguen libres para arreglarlo
       return {
         block: true,

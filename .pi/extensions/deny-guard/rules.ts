@@ -23,7 +23,7 @@ function globToRegex(glob: string): RegExp {
 }
 
 const REDIRECTION = /\s*\d*[<>]>?&?\s*[^\s;|&()]+/g;
-const SEGMENT_PREFIX = /^(?:(?:then|do|else|if|while|until|!|\(|\{)\s*|\w+=\S*\s+)+/;
+const SEGMENT_PREFIX = /^(?:(?:then|do|else|if|while|until)(?:\s+|$)|[!({]\s*|\w+=\S*\s+)+/;
 
 function normalizeSegment(segment: string): string {
   return segment
@@ -36,6 +36,7 @@ function normalizeSegment(segment: string): string {
 // Cada tramo de `a && b; c | d` se revisa solo, como en Claude Code: `cd x && git clean` no se escapa y `gh pr create --base main` no se bloquea
 function splitCommand(command: string): string[] {
   return command
+    .replace(/\\\r?\n/g, ' ')
     .replace(REDIRECTION, '')
     .split(/&&|\|\||[;|&\n]/)
     .map(normalizeSegment)
@@ -48,7 +49,7 @@ function toProjectPath(rulePath: string): string {
 
 function mentionsPath(command: string, projectPath: string): boolean {
   const pathPattern = projectPath.split('/').map(escapeRegex).join('[\\\\/]');
-  return new RegExp(`(^|[\\s'"=/\\\\])${pathPattern}(?![\\w.-])`, 'i').test(command);
+  return new RegExp(`(^|[\\s'"=/\\\\<>])${pathPattern}(?![\\w.-])`, 'i').test(command);
 }
 
 // La regla es relativa a la raíz del proyecto; el comando, a la carpeta donde corre
