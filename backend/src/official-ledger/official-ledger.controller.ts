@@ -13,7 +13,9 @@ export class OfficialLedgerController {
 
   @Get()
   findAll(@Query() findOfficialLedgerDto: FindOfficialLedgerDto) {
-    return this.officialLedgerService.findAll(findOfficialLedgerDto);
+    return this.officialLedgerService.findOfficialLedgerBalances(
+      findOfficialLedgerDto,
+    );
   }
 
   @Get('products/:productId')
