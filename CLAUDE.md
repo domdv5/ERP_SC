@@ -18,6 +18,8 @@ Do NOT change without explicit instruction and confirmation first:
 
 If a change requires touching any of the above, state clearly what and why, and wait for confirmation before implementing.
 
+**Reglas que se hacen cumplir, no solo se piden** (2026-12-18): lo irreversible (leer los `.env`, `prisma migrate reset`, `git reset --hard`, `git clean`, descartar todo el árbol, push forzado o a `main`, `gh pr merge`) está en `permissions.deny` de `.claude/settings.json`. Claude Code lo aplica solo; Pi no lee ese archivo, así que `.pi/extensions/deny-guard/` aplica esa misma lista. Para bloquear algo nuevo se agrega ahí, una sola vez. Las reglas miran el texto del comando (`sh -c '…'` o un script se les escapan): frenan errores, no reemplazan al CI ni a la regla de rama.
+
 ## Code Documentation Conventions
 
 Un comentario es **1 línea**, en español, y solo existe si sin él el lector no entendería qué hacer. Nada de explicar el código — eso ya lo dicen los nombres.

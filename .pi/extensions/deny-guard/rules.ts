@@ -1,0 +1,55 @@
+import { relative, resolve } from 'node:path';
+
+export type DenyRule = { tool: 'Bash' | 'Read'; pattern: string; source: string };
+
+const RULE_SHAPE = /^(Bash|Read)\((.+)\)$/;
+
+export function parseDenyRules(entries: unknown): DenyRule[] {
+  if (!Array.isArray(entries)) return [];
+  return entries.flatMap((entry) => {
+    if (typeof entry !== 'string') return [];
+    const match = RULE_SHAPE.exec(entry.trim());
+    if (!match) return [];
+    return [{ tool: match[1] as DenyRule['tool'], pattern: match[2], source: entry }];
+  });
+}
+
+function escapeRegex(text: string): string {
+  return text.replace(/[.+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function globToRegex(glob: string): RegExp {
+  return new RegExp(`^${glob.split('*').map(escapeRegex).join('[\\s\\S]*')}$`);
+}
+
+// Cada tramo de `a && b; c | d` se revisa solo, para que `cd x && git clean` no se escape
+function splitCommand(command: string): string[] {
+  const segments = command.split(/&&|\|\||[;|\n]/).map((segment) => segment.trim());
+  return [command.trim(), ...segments].filter((segment) => segment.length > 0);
+}
+
+function toProjectPath(rulePath: string): string {
+  return rulePath.replace(/^\.?\//, '');
+}
+
+function mentionsPath(command: string, projectPath: string): boolean {
+  const pathPattern = projectPath.split('/').map(escapeRegex).join('[\\\\/]');
+  return new RegExp(`(^|[\\s'"=/\\\\])${pathPattern}(?![\\w.-])`, 'i').test(command);
+}
+
+export function findBashMatch(command: string, rules: DenyRule[]): DenyRule | undefined {
+  const segments = splitCommand(command);
+  return rules.find((rule) =>
+    rule.tool === 'Bash'
+      ? segments.some((segment) => globToRegex(rule.pattern).test(segment))
+      : mentionsPath(command, toProjectPath(rule.pattern)),
+  );
+}
+
+export function findReadMatch(path: string, cwd: string, rules: DenyRule[]): DenyRule | undefined {
+  const target = resolve(cwd, path.replace(/^@/, ''));
+  return rules.find((rule) => {
+    if (rule.tool !== 'Read') return false;
+    return relative(resolve(cwd, toProjectPath(rule.pattern)), target) === '';
+  });
+}
