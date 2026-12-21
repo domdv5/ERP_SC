@@ -42,7 +42,9 @@ describe('DocumentsService.void: recibos anulados no bloquean', () => {
       receivable({ customerPaymentAllocations: [voidedCustomerPayment] }),
     ]);
 
-    await expect(service.void('doc-1', fullUser)).resolves.toBeDefined();
+    await expect(
+      service.voidConfirmedDocument('doc-1', fullUser),
+    ).resolves.toBeDefined();
 
     // Una fila de recibo vigente debe quedar para que la FK aborte la anulación.
     const onlyVoided = {
@@ -72,9 +74,9 @@ describe('DocumentsService.void: recibos anulados no bloquean', () => {
       ],
     });
 
-    await expect(service.void('doc-1', fullUser)).rejects.toThrow(
-      ConflictException,
-    );
+    await expect(
+      service.voidConfirmedDocument('doc-1', fullUser),
+    ).rejects.toThrow(ConflictException);
     expect(prisma.$transaction).not.toHaveBeenCalled();
   });
 
@@ -88,9 +90,9 @@ describe('DocumentsService.void: recibos anulados no bloquean', () => {
       receivable({ customerPaymentAllocations: [liveCustomerPayment] }),
     ]);
 
-    await expect(service.void('doc-1', fullUser)).rejects.toThrow(
-      ConflictException,
-    );
+    await expect(
+      service.voidConfirmedDocument('doc-1', fullUser),
+    ).rejects.toThrow(ConflictException);
     expect(tx.accountsReceivable.deleteMany).not.toHaveBeenCalled();
   });
 
@@ -104,9 +106,9 @@ describe('DocumentsService.void: recibos anulados no bloquean', () => {
       ],
     });
 
-    await expect(service.void('doc-1', fullUser)).rejects.toThrow(
-      ConflictException,
-    );
+    await expect(
+      service.voidConfirmedDocument('doc-1', fullUser),
+    ).rejects.toThrow(ConflictException);
   });
 
   it('anula una DVV cuyo saldo solo se usó en recibos anulados y borra esas aplicaciones', async () => {
@@ -114,7 +116,9 @@ describe('DocumentsService.void: recibos anulados no bloquean', () => {
       customerCredits: [{ applications: [voidedCustomerPayment] }],
     });
 
-    await expect(service.void('doc-1', fullUser)).resolves.toBeDefined();
+    await expect(
+      service.voidConfirmedDocument('doc-1', fullUser),
+    ).resolves.toBeDefined();
 
     expect(tx.customerCreditApplication.deleteMany).toHaveBeenCalledWith({
       where: {
@@ -136,9 +140,9 @@ describe('DocumentsService.void: recibos anulados no bloquean', () => {
         ],
       });
 
-      await expect(service.void('doc-1', fullUser)).rejects.toThrow(
-        ConflictException,
-      );
+      await expect(
+        service.voidConfirmedDocument('doc-1', fullUser),
+      ).rejects.toThrow(ConflictException);
     }
     expect(prisma.$transaction).not.toHaveBeenCalled();
   });

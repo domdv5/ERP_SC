@@ -55,7 +55,11 @@ export class DocumentVoidService {
   ) {}
 
   /** Anular es genérico para todos los tipos: revierte los movimientos de inventario y borra las CxP/CxC del documento. */
-  async void(id: string, user: JwtPayload, dto: VoidDocumentDto = {}) {
+  async voidConfirmedDocument(
+    id: string,
+    user: JwtPayload,
+    dto: VoidDocumentDto = {},
+  ) {
     const document = await this.prisma.document.findUnique({
       where: { id },
       include: DOCUMENT_TO_VOID_INCLUDE,

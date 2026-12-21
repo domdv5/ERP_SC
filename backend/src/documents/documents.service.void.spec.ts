@@ -46,7 +46,10 @@ describe('DocumentsService.void: validaciones y estado', () => {
       });
 
       await expect(
-        service.void('doc-1', fullUser, { reason: 'otro', reasonOther: 'x' }),
+        service.voidConfirmedDocument('doc-1', fullUser, {
+          reason: 'otro',
+          reasonOther: 'x',
+        }),
       ).rejects.toThrow(BadRequestException);
       expect(prisma.$transaction).not.toHaveBeenCalled();
       expect(tx.document.updateMany).not.toHaveBeenCalled();
@@ -56,7 +59,9 @@ describe('DocumentsService.void: validaciones y estado', () => {
     it('CM sin motivo: 400 y el documento sigue confirmado', async () => {
       loadDocument(DocumentType.CM);
 
-      await expect(service.void('doc-1', fullUser, {})).rejects.toThrow(
+      await expect(
+        service.voidConfirmedDocument('doc-1', fullUser, {}),
+      ).rejects.toThrow(
         new BadRequestException('Elige el motivo de la anulación'),
       );
       expect(prisma.$transaction).not.toHaveBeenCalled();
@@ -67,7 +72,10 @@ describe('DocumentsService.void: validaciones y estado', () => {
       loadDocument(DocumentType.CM);
 
       await expect(
-        service.void('doc-1', fullUser, { reason: 'otro', reasonOther: '  ' }),
+        service.voidConfirmedDocument('doc-1', fullUser, {
+          reason: 'otro',
+          reasonOther: '  ',
+        }),
       ).rejects.toThrow(
         new BadRequestException('Escribe el motivo de la anulación'),
       );
@@ -78,7 +86,9 @@ describe('DocumentsService.void: validaciones y estado', () => {
       loadDocument(DocumentType.CM);
 
       await expect(
-        service.void('doc-1', fullUser, { reason: 'cliente_equivocado' }),
+        service.voidConfirmedDocument('doc-1', fullUser, {
+          reason: 'cliente_equivocado',
+        }),
       ).rejects.toThrow(BadRequestException);
       expect(tx.document.updateMany).not.toHaveBeenCalled();
     });
@@ -86,7 +96,7 @@ describe('DocumentsService.void: validaciones y estado', () => {
     it('CM con motivo válido lo guarda al anular', async () => {
       loadDocument(DocumentType.CM, { inventoryMovements: [makeMovement()] });
 
-      await service.void('doc-1', fullUser, {
+      await service.voidConfirmedDocument('doc-1', fullUser, {
         reason: 'otro',
         reasonOther: ' Se digitó en otra bodega ',
       });
@@ -104,7 +114,11 @@ describe('DocumentsService.void: validaciones y estado', () => {
     it('una venta se anula sin body, con document.void.POS, y guarda motivo null', async () => {
       loadDocument(DocumentType.POS);
 
-      await service.void('doc-1', makeUser(['document.void.POS']), {});
+      await service.voidConfirmedDocument(
+        'doc-1',
+        makeUser(['document.void.POS']),
+        {},
+      );
 
       expect(tx.document.updateMany).toHaveBeenCalledWith({
         where: { id: 'doc-1', status: DocumentStatus.confirmed },
@@ -120,9 +134,9 @@ describe('DocumentsService.void: validaciones y estado', () => {
     it('lanza 404 si el documento no existe', async () => {
       prisma.document.findUnique.mockResolvedValue(null);
 
-      await expect(service.void('doc-1', fullUser)).rejects.toThrow(
-        new NotFoundException('Documento no encontrado'),
-      );
+      await expect(
+        service.voidConfirmedDocument('doc-1', fullUser),
+      ).rejects.toThrow(new NotFoundException('Documento no encontrado'));
       expect(prisma.$transaction).not.toHaveBeenCalled();
     });
 
@@ -130,7 +144,10 @@ describe('DocumentsService.void: validaciones y estado', () => {
       loadDocument(DocumentType.POS);
 
       await expect(
-        service.void('doc-1', makeUser(['document.create.POS'])),
+        service.voidConfirmedDocument(
+          'doc-1',
+          makeUser(['document.create.POS']),
+        ),
       ).rejects.toThrow(
         new ForbiddenException(
           'No tiene permiso para anular documentos de tipo POS',
@@ -145,7 +162,10 @@ describe('DocumentsService.void: validaciones y estado', () => {
         loadDocument(type);
 
         await expect(
-          service.void('doc-1', makeUser([`document.void.${type}`])),
+          service.voidConfirmedDocument(
+            'doc-1',
+            makeUser([`document.void.${type}`]),
+          ),
         ).resolves.toBe(found);
       },
     );
@@ -154,7 +174,7 @@ describe('DocumentsService.void: validaciones y estado', () => {
       loadDocument(DocumentType.CM);
 
       await expect(
-        service.void('doc-1', makeUser(['document.void.CM'])),
+        service.voidConfirmedDocument('doc-1', makeUser(['document.void.CM'])),
       ).rejects.toThrow(
         new ForbiddenException(
           'No tiene permiso para crear documentos de tipo CM',
@@ -162,7 +182,10 @@ describe('DocumentsService.void: validaciones y estado', () => {
       );
 
       await expect(
-        service.void('doc-1', makeUser(['document.create.CM'])),
+        service.voidConfirmedDocument(
+          'doc-1',
+          makeUser(['document.create.CM']),
+        ),
       ).resolves.toBe(found);
     });
 
@@ -171,7 +194,9 @@ describe('DocumentsService.void: validaciones y estado', () => {
       async (status) => {
         loadDocument(DocumentType.CM, { status });
 
-        await expect(service.void('doc-1', fullUser)).rejects.toThrow(
+        await expect(
+          service.voidConfirmedDocument('doc-1', fullUser),
+        ).rejects.toThrow(
           new ConflictException('Solo se pueden anular documentos confirmados'),
         );
         expect(prisma.$transaction).not.toHaveBeenCalled();
@@ -188,7 +213,9 @@ describe('DocumentsService.void: validaciones y estado', () => {
           ],
         });
 
-        await expect(service.void('doc-1', fullUser)).rejects.toThrow(
+        await expect(
+          service.voidConfirmedDocument('doc-1', fullUser),
+        ).rejects.toThrow(
           new ConflictException(
             'No se puede anular: este documento fue convertido a una venta. Anule primero el documento de venta derivado.',
           ),
@@ -210,7 +237,9 @@ describe('DocumentsService.void: validaciones y estado', () => {
           accountsPayable: [{ ...empty, ...used }],
         });
 
-        await expect(service.void('doc-1', fullUser)).rejects.toThrow(
+        await expect(
+          service.voidConfirmedDocument('doc-1', fullUser),
+        ).rejects.toThrow(
           new ConflictException(
             'No se puede anular: la cuenta por pagar ya tiene pagos registrados',
           ),
@@ -230,7 +259,9 @@ describe('DocumentsService.void: validaciones y estado', () => {
         ],
       });
 
-      await expect(service.void('doc-1', fullUser)).rejects.toThrow(
+      await expect(
+        service.voidConfirmedDocument('doc-1', fullUser),
+      ).rejects.toThrow(
         new ConflictException(
           'No se puede anular: la cuenta por pagar ya tiene pagos registrados',
         ),
@@ -245,7 +276,9 @@ describe('DocumentsService.void: validaciones y estado', () => {
         ],
       });
 
-      await expect(service.void('doc-1', fullUser)).rejects.toThrow(
+      await expect(
+        service.voidConfirmedDocument('doc-1', fullUser),
+      ).rejects.toThrow(
         new ConflictException(
           'No se puede anular: la cuenta por cobrar ya tiene pagos registrados',
         ),
@@ -258,7 +291,9 @@ describe('DocumentsService.void: validaciones y estado', () => {
         supplierCredits: [{ applications: [{ id: 'a1' }] }],
       });
 
-      await expect(service.void('doc-1', fullUser)).rejects.toThrow(
+      await expect(
+        service.voidConfirmedDocument('doc-1', fullUser),
+      ).rejects.toThrow(
         new ConflictException(
           'No se puede anular: la nota crédito generada por este documento ya fue aplicada a un pago',
         ),
@@ -271,7 +306,9 @@ describe('DocumentsService.void: validaciones y estado', () => {
         customerCredits: [{ applications: [{ id: 'a1' }] }],
       });
 
-      await expect(service.void('doc-1', fullUser)).rejects.toThrow(
+      await expect(
+        service.voidConfirmedDocument('doc-1', fullUser),
+      ).rejects.toThrow(
         new ConflictException(
           'No se puede anular: el saldo a favor generado por esta devolución ya fue aplicado en una venta',
         ),
@@ -283,7 +320,9 @@ describe('DocumentsService.void: validaciones y estado', () => {
       for (const used of [{ customerPaymentAllocations: [{ id: 'x' }] }]) {
         loadDocument(DocumentType.COT, { accountsReceivable: [used] });
 
-        await expect(service.void('doc-1', fullUser)).rejects.toThrow(
+        await expect(
+          service.voidConfirmedDocument('doc-1', fullUser),
+        ).rejects.toThrow(
           new ConflictException(
             'No se puede anular: la cuenta por cobrar ya tiene pagos registrados',
           ),
@@ -296,7 +335,9 @@ describe('DocumentsService.void: validaciones y estado', () => {
         accountsReceivable: [{ customerPaymentAllocations: [{ id: 'r1' }] }],
       });
 
-      await expect(service.void('doc-1', fullUser)).rejects.toThrow(
+      await expect(
+        service.voidConfirmedDocument('doc-1', fullUser),
+      ).rejects.toThrow(
         new ConflictException(
           'No se puede anular: la cuenta por cobrar ya tiene pagos registrados',
         ),
@@ -309,7 +350,7 @@ describe('DocumentsService.void: validaciones y estado', () => {
     it('marca el documento como anulado con quién y cuándo', async () => {
       loadDocument(DocumentType.POSO);
 
-      const result = await service.void('doc-1', fullUser);
+      const result = await service.voidConfirmedDocument('doc-1', fullUser);
 
       expect(tx.document.updateMany).toHaveBeenCalledWith({
         where: { id: 'doc-1', status: DocumentStatus.confirmed },
@@ -334,7 +375,9 @@ describe('DocumentsService.void: validaciones y estado', () => {
       });
       tx.document.updateMany.mockResolvedValue({ count: 0 });
 
-      await expect(service.void('doc-1', fullUser)).rejects.toThrow(
+      await expect(
+        service.voidConfirmedDocument('doc-1', fullUser),
+      ).rejects.toThrow(
         new ConflictException('Solo se pueden anular documentos confirmados'),
       );
       expect(applyStockChange).not.toHaveBeenCalled();
@@ -344,7 +387,7 @@ describe('DocumentsService.void: validaciones y estado', () => {
     it('bloquea con FOR UPDATE las cuentas y la nota crédito del documento', async () => {
       loadDocument(DocumentType.DVC);
 
-      await service.void('doc-1', fullUser);
+      await service.voidConfirmedDocument('doc-1', fullUser);
 
       const sql = rawSql();
       expect(sql).toHaveLength(3);
@@ -363,7 +406,9 @@ describe('DocumentsService.void: validaciones y estado', () => {
         },
       ]);
 
-      await expect(service.void('doc-1', fullUser)).rejects.toThrow(
+      await expect(
+        service.voidConfirmedDocument('doc-1', fullUser),
+      ).rejects.toThrow(
         new ConflictException(
           'No se puede anular: la cuenta por pagar ya tiene pagos registrados',
         ),
@@ -381,7 +426,9 @@ describe('DocumentsService.void: validaciones y estado', () => {
         },
       ]);
 
-      await expect(service.void('doc-1', fullUser)).rejects.toThrow(
+      await expect(
+        service.voidConfirmedDocument('doc-1', fullUser),
+      ).rejects.toThrow(
         new ConflictException(
           'No se puede anular: la cuenta por pagar ya tiene pagos registrados',
         ),
@@ -395,7 +442,9 @@ describe('DocumentsService.void: validaciones y estado', () => {
         { customerPaymentAllocations: [], paidAmount: '50000' },
       ]);
 
-      await expect(service.void('doc-1', fullUser)).rejects.toThrow(
+      await expect(
+        service.voidConfirmedDocument('doc-1', fullUser),
+      ).rejects.toThrow(
         new ConflictException(
           'No se puede anular: la cuenta por cobrar ya tiene pagos registrados',
         ),
@@ -409,7 +458,9 @@ describe('DocumentsService.void: validaciones y estado', () => {
         { customerPaymentAllocations: [{ id: 'r1' }] },
       ]);
 
-      await expect(service.void('doc-1', fullUser)).rejects.toThrow(
+      await expect(
+        service.voidConfirmedDocument('doc-1', fullUser),
+      ).rejects.toThrow(
         new ConflictException(
           'No se puede anular: la cuenta por cobrar ya tiene pagos registrados',
         ),
@@ -425,7 +476,7 @@ describe('DocumentsService.void: validaciones y estado', () => {
         { customerPaymentAllocations: [] },
       ]);
 
-      await service.void('doc-1', fullUser);
+      await service.voidConfirmedDocument('doc-1', fullUser);
 
       expect(tx.accountsReceivable.deleteMany).toHaveBeenCalledWith({
         where: { documentId: 'doc-1' },
@@ -438,7 +489,9 @@ describe('DocumentsService.void: validaciones y estado', () => {
         { customerPaymentAllocations: [{ id: 'p1' }] },
       ]);
 
-      await expect(service.void('doc-1', fullUser)).rejects.toThrow(
+      await expect(
+        service.voidConfirmedDocument('doc-1', fullUser),
+      ).rejects.toThrow(
         new ConflictException(
           'No se puede anular: la cuenta por cobrar ya tiene pagos registrados',
         ),
@@ -454,7 +507,9 @@ describe('DocumentsService.void: validaciones y estado', () => {
         applications: [{ id: 'a1' }],
       });
 
-      await expect(service.void('doc-1', fullUser)).rejects.toThrow(
+      await expect(
+        service.voidConfirmedDocument('doc-1', fullUser),
+      ).rejects.toThrow(
         new ConflictException(
           'No se puede anular: la nota crédito generada por este documento ya fue aplicada a un pago',
         ),
