@@ -1,16 +1,16 @@
 // Fila de lecturas del lector: se procesan una a una y en orden, ninguna se descarta
-export function createScanQueue(
-  process: (code: string) => Promise<void>,
+export function createScanQueue<Entry = string>(
+  process: (entry: Entry) => Promise<void>,
   onPendingChange?: (pending: number) => void,
 ) {
   let tail: Promise<void> = Promise.resolve()
   let pending = 0
 
-  const enqueue = (code: string) => {
+  const enqueue = (entry: Entry) => {
     pending += 1
     onPendingChange?.(pending)
     tail = tail
-      .then(() => process(code))
+      .then(() => process(entry))
       .catch(() => {})
       .finally(() => {
         pending -= 1
