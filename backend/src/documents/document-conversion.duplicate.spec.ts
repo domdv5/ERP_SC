@@ -97,7 +97,7 @@ describe('DocumentConversionService.duplicatePurchase', () => {
         quantity: 2,
         unitCost: 5,
         unitPrice: 0,
-        observaciones: null,
+        observaciones: undefined,
         subtotal: 10,
       },
       {

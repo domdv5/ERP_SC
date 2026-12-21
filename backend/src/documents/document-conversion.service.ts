@@ -48,7 +48,7 @@ type DuplicateItemRow = {
   quantity: number;
   unitCost: number;
   unitPrice: number;
-  observaciones: string | null;
+  observaciones?: string;
   subtotal: number;
 };
 
@@ -171,7 +171,7 @@ export class DocumentConversionService {
       };
       return {
         ...row,
-        observaciones: item.observaciones,
+        observaciones: item.observaciones ?? undefined,
         subtotal: computeItemSubtotal(row, DocumentType.CM),
       };
     });
@@ -197,7 +197,7 @@ export class DocumentConversionService {
         receiverId: source.receiverId,
         notes: source.notes,
         documentItems: { create: itemRows },
-        total: itemRows.reduce((sum, row) => sum + row.subtotal, 0),
+        total: computeTotal(itemRows, DocumentType.CM),
       },
       include: DETAIL_INCLUDE,
     });
