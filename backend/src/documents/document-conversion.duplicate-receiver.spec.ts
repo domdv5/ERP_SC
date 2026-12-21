@@ -30,7 +30,7 @@ const makeSource = (receiverId: string | null) => ({
   ],
 });
 
-describe('DocumentConversionService.duplicate: recibido por', () => {
+describe('DocumentConversionService.duplicatePurchase: recibido por', () => {
   const tx = { document: { create: jest.fn() } };
   const prisma = {
     document: { findUnique: jest.fn() },
@@ -71,7 +71,7 @@ describe('DocumentConversionService.duplicate: recibido por', () => {
     prisma.document.findUnique.mockResolvedValue(makeSource('rec-1'));
     const validateCreate = jest.spyOn(strategy, 'validateCreate');
 
-    await service.duplicate('cm-1', user);
+    await service.duplicatePurchase('cm-1', user);
 
     expect(validateCreate).toHaveBeenCalledWith(
       expect.objectContaining({ receiverId: 'rec-1' }),
@@ -86,7 +86,7 @@ describe('DocumentConversionService.duplicate: recibido por', () => {
   it('rechaza duplicar una compra sin receptor y no crea nada', async () => {
     prisma.document.findUnique.mockResolvedValue(makeSource(null));
 
-    await expect(service.duplicate('cm-1', user)).rejects.toThrow(
+    await expect(service.duplicatePurchase('cm-1', user)).rejects.toThrow(
       new BadRequestException(
         'La compra requiere indicar quién recibió la mercancía',
       ),

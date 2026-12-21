@@ -4,6 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { DocumentStatus, DocumentType } from '@/common/enums';
 import { matchContract, type JwtPayload } from '@/common/types';
 import type { DocumentDetail } from '@/contracts';
@@ -25,6 +26,34 @@ import { DocumentEffectsRegistry } from './strategies/index';
 // Si lo que devuelve el service deja de cumplir el contrato, el backend no compila.
 const matchDetailContract = matchContract<DocumentDetail>();
 
+const PURCHASE_TO_DUPLICATE_INCLUDE = {
+  documentItems: true,
+} satisfies Prisma.DocumentInclude;
+
+const RESERVATION_TO_CONVERT_INCLUDE = {
+  documentItems: true,
+  derivedDocuments: { select: { id: true, status: true } },
+} satisfies Prisma.DocumentInclude;
+
+type PurchaseToDuplicate = Prisma.DocumentGetPayload<{
+  include: typeof PURCHASE_TO_DUPLICATE_INCLUDE;
+}>;
+
+type ReservationToConvert = Prisma.DocumentGetPayload<{
+  include: typeof RESERVATION_TO_CONVERT_INCLUDE;
+}>;
+
+type PendingItem = {
+  item: ReservationToConvert['documentItems'][number];
+  pending: number;
+};
+
+const NOT_CONVERTIBLE_MESSAGE =
+  'Solo se pueden convertir preventas o remisiones confirmadas';
+
+const ACTIVE_DERIVED_SALE_MESSAGE =
+  'Este documento ya tiene una venta derivada activa. Anúlela antes de convertir de nuevo.';
+
 @Injectable()
 export class DocumentConversionService {
   constructor(
@@ -33,26 +62,80 @@ export class DocumentConversionService {
     private readonly sequenceService: SequenceService,
   ) {}
 
-  async duplicate(id: string, user: JwtPayload) {
-    const source = await this.prisma.document.findUnique({
-      where: { id },
-      include: { documentItems: true },
+  async duplicatePurchase(id: string, user: JwtPayload) {
+    const source = await this.findPurchaseToDuplicateOrThrow(id);
+    assertDocumentPermission(user, source.type);
+    this.assertIsPurchase(source.type);
+    await this.assertPurchaseCanBeCreated(source);
+
+    const itemRows = this.buildDuplicateItemRows(source);
+    const document = await this.prisma.$transaction((tx) =>
+      this.insertPurchaseDraft(tx, source, itemRows, user),
+    );
+
+    return matchDetailContract(withPvStatus(document));
+  }
+
+  /** Convierte una preventa o remisión confirmada en una venta real; el descuento de la reserva ocurre al confirmar la derivada, no acá. */
+  async convertReservationToSale(
+    sourceId: string,
+    dto: ConvertDocumentDto,
+    user: JwtPayload,
+  ) {
+    const source = await this.findReservationToConvertOrThrow(sourceId);
+    this.assertIsConfirmedReservation(source);
+    // El permiso depende del tipo de origen: convertir preventas o convertir remisiones.
+    assertDocumentPermission(user, source.type, 'convert');
+    this.assertSupportedTargetType(dto.targetType);
+    this.assertHasNoActiveDerivedSale(source);
+
+    const pendingItems = this.findPendingItems(source);
+    const saleInput = this.buildSaleInput(source, dto.targetType, pendingItems);
+
+    // Revalida contra las reglas del tipo destino (p. ej. cupo de crédito); si el piso de precio subió, puede rechazarse — es lo esperado.
+    const targetStrategy = this.effectsRegistry.get(dto.targetType);
+    await targetStrategy.validateCreate?.(saleInput);
+
+    const store = await findActiveStore(this.prisma);
+
+    const sale = await this.prisma.$transaction(async (tx) => {
+      await this.lockAndRecheckSource(tx, source.id);
+      const created = await this.insertSaleDraft(tx, {
+        source,
+        saleInput,
+        usesTodayDate: targetStrategy.usesTodayDate,
+        warehouseId: store.id,
+        userId: user.sub,
+      });
+      await this.markSourceAsConverted(tx, source.id, user.sub);
+      return created;
     });
 
+    // La respuesta es la venta derivada, así que el bloque de conversión sale
+    // vacío; se mantiene la misma forma que el resto de las lecturas.
+    return matchDetailContract(withPvStatus(sale));
+  }
+
+  private async findPurchaseToDuplicateOrThrow(id: string) {
+    const source = await this.prisma.document.findUnique({
+      where: { id },
+      include: PURCHASE_TO_DUPLICATE_INCLUDE,
+    });
     if (!source) {
       throw new NotFoundException('Documento no encontrado');
     }
+    return source;
+  }
 
-    assertDocumentPermission(user, source.type);
-
-    if (source.type !== DocumentType.CM) {
+  private assertIsPurchase(type: DocumentType) {
+    if (type !== DocumentType.CM) {
       throw new BadRequestException('Solo se pueden duplicar compras (CM)');
     }
+  }
 
-    // Igual que al crear: revalida que los productos sigan perteneciendo a una
-    // marca del proveedor (pudo cambiar desde que se creó el documento original).
-    const strategy = this.effectsRegistry.get(DocumentType.CM);
-    const validateCreateDto: CreateDocumentDto = {
+  // Igual que al crear: revalida receptor y que los productos sigan en una marca del proveedor.
+  private async assertPurchaseCanBeCreated(source: PurchaseToDuplicate) {
+    const purchaseInput: CreateDocumentDto = {
       type: DocumentType.CM,
       date: new Date().toISOString(),
       thirdPartyId: source.thirdPartyId ?? undefined,
@@ -62,99 +145,91 @@ export class DocumentConversionService {
         quantity: item.quantity,
       })),
     };
-    await strategy.validateCreate?.(validateCreateDto);
+    await this.effectsRegistry
+      .get(DocumentType.CM)
+      .validateCreate?.(purchaseInput);
+  }
 
-    const document = await this.prisma.$transaction(async (tx) => {
-      const consecutive = await this.sequenceService.next(tx, DocumentType.CM);
-
-      const items = source.documentItems.map((item) => ({
+  private buildDuplicateItemRows(source: PurchaseToDuplicate) {
+    return source.documentItems.map((item) => {
+      const line = {
         productId: item.productId,
         quantity: item.quantity,
         unitCost: Number(item.unitCost),
         unitPrice: Number(item.unitPrice),
-        observaciones: item.observaciones ?? undefined,
-      }));
-
-      const document = await tx.document.create({
-        data: {
-          type: DocumentType.CM,
-          number: consecutive,
-          status: DocumentStatus.draft,
-          date: new Date(),
-          userId: user.sub,
-          // Acá no se recalcula la tienda activa: se copia la del original. Si la
-          // tienda activa cambió, el duplicado apunta a la bodega vieja (aceptado por ahora).
-          warehouseId: source.warehouseId,
-          thirdPartyId: source.thirdPartyId,
-          receiverId: source.receiverId,
-          notes: source.notes,
-          documentItems: {
-            create: items.map((item) => ({
-              productId: item.productId,
-              quantity: item.quantity,
-              unitCost: item.unitCost,
-              unitPrice: item.unitPrice,
-              observaciones: item.observaciones ?? null,
-              subtotal: computeItemSubtotal(item, DocumentType.CM),
-            })),
-          },
-          total: computeTotal(items, DocumentType.CM),
-        },
-        include: DETAIL_INCLUDE,
-      });
-
-      return document;
+      };
+      return {
+        ...line,
+        observaciones: item.observaciones,
+        subtotal: computeItemSubtotal(line, DocumentType.CM),
+      };
     });
-
-    return matchDetailContract(withPvStatus(document));
   }
 
-  /** Convierte una preventa o remisión confirmada en una venta real; el descuento de la reserva ocurre al confirmar la derivada, no acá. */
-  async convert(sourceId: string, dto: ConvertDocumentDto, user: JwtPayload) {
-    const source = await this.prisma.document.findUnique({
-      where: { id: sourceId },
-      include: {
-        documentItems: { include: { product: true } },
-        derivedDocuments: { select: { id: true, status: true } },
+  private async insertPurchaseDraft(
+    tx: Prisma.TransactionClient,
+    source: PurchaseToDuplicate,
+    itemRows: ReturnType<DocumentConversionService['buildDuplicateItemRows']>,
+    user: JwtPayload,
+  ) {
+    const number = await this.sequenceService.next(tx, DocumentType.CM);
+    return tx.document.create({
+      data: {
+        type: DocumentType.CM,
+        number,
+        status: DocumentStatus.draft,
+        date: new Date(),
+        userId: user.sub,
+        // Se copia la bodega del original: si la tienda activa cambió, el duplicado apunta a la vieja (aceptado por ahora).
+        warehouseId: source.warehouseId,
+        thirdPartyId: source.thirdPartyId,
+        receiverId: source.receiverId,
+        notes: source.notes,
+        documentItems: { create: itemRows },
+        total: itemRows.reduce((sum, row) => sum + row.subtotal, 0),
       },
+      include: DETAIL_INCLUDE,
     });
+  }
 
+  private async findReservationToConvertOrThrow(id: string) {
+    const source = await this.prisma.document.findUnique({
+      where: { id },
+      include: RESERVATION_TO_CONVERT_INCLUDE,
+    });
     if (!source) {
       throw new NotFoundException('Documento no encontrado');
     }
+    return source;
+  }
 
+  private assertIsConfirmedReservation(source: ReservationToConvert) {
     if (
       !RESERVATION_TYPES.includes(source.type) ||
       source.status !== DocumentStatus.confirmed
     ) {
-      throw new BadRequestException(
-        'Solo se pueden convertir preventas o remisiones confirmadas',
-      );
+      throw new BadRequestException(NOT_CONVERTIBLE_MESSAGE);
     }
+  }
 
-    // El permiso depende del tipo de origen: convertir preventas o convertir remisiones.
-    assertDocumentPermission(user, source.type, 'convert');
-
-    // Confirmar la venta derivada ya exige su propio permiso de creación; acá
-    // solo se restringe a los tipos de venta que admiten conversión.
-    if (
-      dto.targetType !== DocumentType.POS &&
-      dto.targetType !== DocumentType.COT
-    ) {
-      throw new BadRequestException(
-        `Conversión a ${dto.targetType} no soportada`,
-      );
+  // Confirmar la venta derivada ya exige su propio permiso de creación; acá solo se restringe a los tipos de venta que admiten conversión.
+  private assertSupportedTargetType(targetType: DocumentType) {
+    if (targetType !== DocumentType.POS && targetType !== DocumentType.COT) {
+      throw new BadRequestException(`Conversión a ${targetType} no soportada`);
     }
+  }
 
-    // Solo conversión total: una segunda conversión sin este guard dejaría un borrador que nunca se puede confirmar.
-    if (
-      source.derivedDocuments.some((d) => d.status !== DocumentStatus.voided)
-    ) {
-      throw new ConflictException(
-        'Este documento ya tiene una venta derivada activa. Anúlela antes de convertir de nuevo.',
-      );
+  // Solo conversión total: una segunda conversión sin este guard dejaría un borrador que nunca se puede confirmar.
+  private assertHasNoActiveDerivedSale(source: ReservationToConvert) {
+    const hasActiveDerivedSale = source.derivedDocuments.some(
+      (derivedDocument) => derivedDocument.status !== DocumentStatus.voided,
+    );
+    if (hasActiveDerivedSale) {
+      throw new ConflictException(ACTIVE_DERIVED_SALE_MESSAGE);
     }
+  }
 
+  private findPendingItems(source: ReservationToConvert): PendingItem[] {
     const pendingItems = source.documentItems
       .map((item) => ({
         item,
@@ -167,9 +242,16 @@ export class DocumentConversionService {
         'El documento ya fue completamente convertido o liberado',
       );
     }
+    return pendingItems;
+  }
 
-    const validateCreateDto: CreateDocumentDto = {
-      type: dto.targetType,
+  private buildSaleInput(
+    source: ReservationToConvert,
+    targetType: DocumentType,
+    pendingItems: PendingItem[],
+  ): CreateDocumentDto {
+    return {
+      type: targetType,
       date: new Date().toISOString(),
       thirdPartyId: source.thirdPartyId ?? undefined,
       sellerId: source.sellerId ?? undefined,
@@ -180,76 +262,75 @@ export class DocumentConversionService {
         unitPrice: Number(item.unitPrice),
       })),
     };
+  }
 
-    // Revalida contra las reglas del tipo destino (p. ej. cupo de crédito); si el piso de precio subió, puede rechazarse — es lo esperado.
-    const targetStrategy = this.effectsRegistry.get(dto.targetType);
-    await targetStrategy.validateCreate?.(validateCreateDto);
-
-    const store = await findActiveStore(this.prisma);
-
-    const derived = await this.prisma.$transaction(async (tx) => {
-      // Bloquea el origen y re-chequea: dos conversiones simultáneas pasarían ambas el chequeo de arriba.
-      const status = await lockDocumentStatus(tx, source.id);
-      if (status !== DocumentStatus.confirmed) {
-        throw new ConflictException(
-          'Solo se pueden convertir preventas o remisiones confirmadas',
-        );
-      }
-      const activeDerived = await tx.document.count({
-        where: {
-          sourceDocumentId: source.id,
-          status: { not: DocumentStatus.voided },
-        },
-      });
-      if (activeDerived > 0) {
-        throw new ConflictException(
-          'Este documento ya tiene una venta derivada activa. Anúlela antes de convertir de nuevo.',
-        );
-      }
-
-      const number = await this.sequenceService.next(tx, dto.targetType);
-      const total = computeTotal(validateCreateDto.items, dto.targetType);
-
-      const created = await tx.document.create({
-        data: {
-          type: dto.targetType,
-          number,
-          date: resolveDocumentDate(
-            this.effectsRegistry.get(dto.targetType).usesTodayDate,
-            new Date().toISOString(),
-          ),
-          thirdPartyId: source.thirdPartyId,
-          sellerId: source.sellerId,
-          customerBranchId: source.customerBranchId,
-          userId: user.sub,
-          status: DocumentStatus.draft,
-          total,
-          warehouseId: store.id,
-          sourceDocumentId: source.id,
-          documentItems: {
-            create: validateCreateDto.items.map((item) => ({
-              productId: item.productId,
-              quantity: item.quantity,
-              unitPrice: item.unitPrice ?? 0,
-              subtotal: computeItemSubtotal(item, dto.targetType),
-            })),
-          },
-        },
-        include: DETAIL_INCLUDE,
-      });
-
-      // Deja registrado en el origen quién y cuándo lo convirtió. El descuento
-      // real de la reserva ocurre al confirmar la venta derivada.
-      await tx.document.update({
-        where: { id: source.id },
-        data: { convertedById: user.sub, convertedAt: new Date() },
-      });
-
-      return created;
+  // Bloquea el origen y re-chequea: dos conversiones simultáneas pasarían ambas los chequeos de afuera.
+  private async lockAndRecheckSource(
+    tx: Prisma.TransactionClient,
+    sourceId: string,
+  ) {
+    const status = await lockDocumentStatus(tx, sourceId);
+    if (status !== DocumentStatus.confirmed) {
+      throw new ConflictException(NOT_CONVERTIBLE_MESSAGE);
+    }
+    const activeDerived = await tx.document.count({
+      where: {
+        sourceDocumentId: sourceId,
+        status: { not: DocumentStatus.voided },
+      },
     });
+    if (activeDerived > 0) {
+      throw new ConflictException(ACTIVE_DERIVED_SALE_MESSAGE);
+    }
+  }
 
-    // La respuesta es la venta derivada, así que el bloque de conversión sale
-    // vacío; se mantiene la misma forma que el resto de las lecturas.
-    return matchDetailContract(withPvStatus(derived));
+  private async insertSaleDraft(
+    tx: Prisma.TransactionClient,
+    sale: {
+      source: ReservationToConvert;
+      saleInput: CreateDocumentDto;
+      usesTodayDate: boolean;
+      warehouseId: string;
+      userId: string;
+    },
+  ) {
+    const { source, saleInput, usesTodayDate, warehouseId, userId } = sale;
+    const number = await this.sequenceService.next(tx, saleInput.type);
+    return tx.document.create({
+      data: {
+        type: saleInput.type,
+        number,
+        date: resolveDocumentDate(usesTodayDate, new Date().toISOString()),
+        thirdPartyId: source.thirdPartyId,
+        sellerId: source.sellerId,
+        customerBranchId: source.customerBranchId,
+        userId,
+        status: DocumentStatus.draft,
+        total: computeTotal(saleInput.items, saleInput.type),
+        warehouseId,
+        sourceDocumentId: source.id,
+        documentItems: {
+          create: saleInput.items.map((item) => ({
+            productId: item.productId,
+            quantity: item.quantity,
+            unitPrice: item.unitPrice ?? 0,
+            subtotal: computeItemSubtotal(item, saleInput.type),
+          })),
+        },
+      },
+      include: DETAIL_INCLUDE,
+    });
+  }
+
+  // El descuento real de la reserva ocurre al confirmar la venta derivada; acá solo queda quién y cuándo convirtió.
+  private markSourceAsConverted(
+    tx: Prisma.TransactionClient,
+    sourceId: string,
+    userId: string,
+  ) {
+    return tx.document.update({
+      where: { id: sourceId },
+      data: { convertedById: userId, convertedAt: new Date() },
+    });
   }
 }
