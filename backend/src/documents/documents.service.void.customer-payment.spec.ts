@@ -62,6 +62,25 @@ describe('DocumentsService.void: recibos anulados no bloquean', () => {
     expect(tx.accountsReceivable.deleteMany).toHaveBeenCalled();
   });
 
+  it('borra el historial de recibos anulados antes que la CxC', async () => {
+    loadDocument(DocumentType.COT, {
+      accountsReceivable: [
+        receivable({ customerPaymentAllocations: [voidedCustomerPayment] }),
+      ],
+    });
+
+    await service.voidConfirmedDocument('doc-1', fullUser);
+
+    const receivableDeleted =
+      tx.accountsReceivable.deleteMany.mock.invocationCallOrder[0];
+    expect(
+      tx.customerPaymentAllocation.deleteMany.mock.invocationCallOrder[0],
+    ).toBeLessThan(receivableDeleted);
+    expect(
+      tx.customerCreditApplication.deleteMany.mock.invocationCallOrder[0],
+    ).toBeLessThan(receivableDeleted);
+  });
+
   it('sigue bloqueando una COT con un abono de un recibo vigente', async () => {
     loadDocument(DocumentType.COT, {
       accountsReceivable: [

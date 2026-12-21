@@ -59,6 +59,25 @@ describe('DocumentsService.void: egresos anulados no bloquean', () => {
     expect(tx.accountsPayable.deleteMany).toHaveBeenCalled();
   });
 
+  it('borra el historial de egresos anulados antes que la CxP', async () => {
+    loadDocument(DocumentType.CM, {
+      accountsPayable: [
+        payable({ supplierPaymentAllocations: [voidedSupplierPayment] }),
+      ],
+    });
+
+    await service.voidConfirmedDocument('doc-1', fullUser);
+
+    const payableDeleted =
+      tx.accountsPayable.deleteMany.mock.invocationCallOrder[0];
+    expect(
+      tx.supplierPaymentAllocation.deleteMany.mock.invocationCallOrder[0],
+    ).toBeLessThan(payableDeleted);
+    expect(
+      tx.supplierCreditApplication.deleteMany.mock.invocationCallOrder[0],
+    ).toBeLessThan(payableDeleted);
+  });
+
   it('sigue bloqueando una CM con un abono de un egreso vigente', async () => {
     loadDocument(DocumentType.CM, {
       accountsPayable: [
