@@ -45,7 +45,9 @@ describe('DocumentsService.void: egresos anulados no bloquean', () => {
       payable({ supplierPaymentAllocations: [voidedSupplierPayment] }),
     ]);
 
-    await expect(service.void('doc-1', fullUser)).resolves.toBeDefined();
+    await expect(
+      service.voidConfirmedDocument('doc-1', fullUser),
+    ).resolves.toBeDefined();
 
     // Solo borra filas de egresos anulados: una vigente debe quedar para que la FK aborte.
     expect(tx.supplierPaymentAllocation.deleteMany).toHaveBeenCalledWith({
@@ -55,6 +57,25 @@ describe('DocumentsService.void: egresos anulados no bloquean', () => {
       },
     });
     expect(tx.accountsPayable.deleteMany).toHaveBeenCalled();
+  });
+
+  it('borra el historial de egresos anulados antes que la CxP', async () => {
+    loadDocument(DocumentType.CM, {
+      accountsPayable: [
+        payable({ supplierPaymentAllocations: [voidedSupplierPayment] }),
+      ],
+    });
+
+    await service.voidConfirmedDocument('doc-1', fullUser);
+
+    const payableDeleted =
+      tx.accountsPayable.deleteMany.mock.invocationCallOrder[0];
+    expect(
+      tx.supplierPaymentAllocation.deleteMany.mock.invocationCallOrder[0],
+    ).toBeLessThan(payableDeleted);
+    expect(
+      tx.supplierCreditApplication.deleteMany.mock.invocationCallOrder[0],
+    ).toBeLessThan(payableDeleted);
   });
 
   it('sigue bloqueando una CM con un abono de un egreso vigente', async () => {
@@ -69,9 +90,9 @@ describe('DocumentsService.void: egresos anulados no bloquean', () => {
       ],
     });
 
-    await expect(service.void('doc-1', fullUser)).rejects.toThrow(
-      ConflictException,
-    );
+    await expect(
+      service.voidConfirmedDocument('doc-1', fullUser),
+    ).rejects.toThrow(ConflictException);
     expect(prisma.$transaction).not.toHaveBeenCalled();
   });
 
@@ -83,7 +104,9 @@ describe('DocumentsService.void: egresos anulados no bloquean', () => {
       applications: [voidedSupplierPayment],
     });
 
-    await expect(service.void('doc-1', fullUser)).resolves.toBeDefined();
+    await expect(
+      service.voidConfirmedDocument('doc-1', fullUser),
+    ).resolves.toBeDefined();
 
     expect(tx.supplierCreditApplication.deleteMany).toHaveBeenCalledWith({
       where: {
@@ -105,9 +128,9 @@ describe('DocumentsService.void: egresos anulados no bloquean', () => {
         ],
       });
 
-      await expect(service.void('doc-1', fullUser)).rejects.toThrow(
-        ConflictException,
-      );
+      await expect(
+        service.voidConfirmedDocument('doc-1', fullUser),
+      ).rejects.toThrow(ConflictException);
     }
     expect(prisma.$transaction).not.toHaveBeenCalled();
   });

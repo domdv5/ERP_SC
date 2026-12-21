@@ -53,7 +53,7 @@ describe('DocumentsService.void: compra y costos', () => {
     });
 
     it('revierte el stock, recalcula costo promedio y último costo, y registra el movimiento de anulación', async () => {
-      await service.void('doc-1', fullUser);
+      await service.voidConfirmedDocument('doc-1', fullUser);
 
       expect(applyStockChange).toHaveBeenCalledTimes(1);
       expect(applyStockChange).toHaveBeenCalledWith(tx, {
@@ -98,7 +98,7 @@ describe('DocumentsService.void: compra y costos', () => {
     });
 
     it('borra la cuenta por pagar y no toca cuentas por cobrar ni créditos', async () => {
-      await service.void('doc-1', fullUser);
+      await service.voidConfirmedDocument('doc-1', fullUser);
 
       expect(tx.accountsPayable.deleteMany).toHaveBeenCalledWith({
         where: { documentId: 'doc-1' },
@@ -114,7 +114,7 @@ describe('DocumentsService.void: compra y costos', () => {
     it('no toca lastCost si hay una compra posterior (el servicio devuelve undefined)', async () => {
       jest.mocked(findLastPurchaseCostAfterVoid).mockResolvedValue(undefined);
 
-      await service.void('doc-1', fullUser);
+      await service.voidConfirmedDocument('doc-1', fullUser);
 
       expect(tx.product.update).toHaveBeenCalledWith({
         where: { id: 'p1' },
@@ -125,7 +125,7 @@ describe('DocumentsService.void: compra y costos', () => {
     it('lastCost vuelve a 0 si no hay compra previa viva', async () => {
       jest.mocked(findLastPurchaseCostAfterVoid).mockResolvedValue(0);
 
-      await service.void('doc-1', fullUser);
+      await service.voidConfirmedDocument('doc-1', fullUser);
 
       expect(tx.product.update).toHaveBeenCalledWith({
         where: { id: 'p1' },
@@ -134,7 +134,7 @@ describe('DocumentsService.void: compra y costos', () => {
     });
 
     it('busca consumo posterior excluyendo el documento, traslados y anulaciones', async () => {
-      await service.void('doc-1', fullUser);
+      await service.voidConfirmedDocument('doc-1', fullUser);
 
       expect(tx.inventoryMovement.findFirst).toHaveBeenCalledWith({
         where: {
@@ -152,9 +152,9 @@ describe('DocumentsService.void: compra y costos', () => {
         createdAt: new Date('2026-10-02T10:00:00Z'),
       });
 
-      await expect(service.void('doc-1', fullUser)).rejects.toThrow(
-        ConflictException,
-      );
+      await expect(
+        service.voidConfirmedDocument('doc-1', fullUser),
+      ).rejects.toThrow(ConflictException);
       expect(tx.product.update).not.toHaveBeenCalled();
       expect(applyStockChange).not.toHaveBeenCalled();
       expect(tx.inventoryMovement.create).not.toHaveBeenCalled();
@@ -165,7 +165,9 @@ describe('DocumentsService.void: compra y costos', () => {
         createdAt: new Date('2026-09-30T10:00:00Z'),
       });
 
-      await expect(service.void('doc-1', fullUser)).resolves.toBe(found);
+      await expect(
+        service.voidConfirmedDocument('doc-1', fullUser),
+      ).resolves.toBe(found);
       expect(applyStockChange).toHaveBeenCalledTimes(1);
     });
 
@@ -177,7 +179,7 @@ describe('DocumentsService.void: compra y costos', () => {
         ],
       });
 
-      await service.void('doc-1', fullUser);
+      await service.voidConfirmedDocument('doc-1', fullUser);
 
       expect(tx.inventoryMovement.findFirst).toHaveBeenCalledTimes(1);
       expect(applyStockChange).toHaveBeenCalledTimes(2);
@@ -187,7 +189,7 @@ describe('DocumentsService.void: compra y costos', () => {
     it('en bodega tienda valida que quitar el stock no pise reservas', async () => {
       tx.warehouse.findUniqueOrThrow.mockResolvedValue({ type: 'store' });
 
-      await service.void('doc-1', fullUser);
+      await service.voidConfirmedDocument('doc-1', fullUser);
 
       expect(assertAvailableForReservation).toHaveBeenCalledWith(
         tx,
@@ -216,15 +218,15 @@ describe('DocumentsService.void: compra y costos', () => {
         .mocked(assertAvailableForReservation)
         .mockRejectedValue(new ConflictException('reservado'));
 
-      await expect(service.void('doc-1', fullUser)).rejects.toThrow(
-        ConflictException,
-      );
+      await expect(
+        service.voidConfirmedDocument('doc-1', fullUser),
+      ).rejects.toThrow(ConflictException);
       expect(applyStockChange).not.toHaveBeenCalled();
       expect(tx.inventoryMovement.create).not.toHaveBeenCalled();
     });
 
     it('en bodegas que no son tienda no valida reservas', async () => {
-      await service.void('doc-1', fullUser);
+      await service.voidConfirmedDocument('doc-1', fullUser);
 
       expect(tx.warehouse.findUniqueOrThrow).toHaveBeenCalledTimes(1);
       expect(assertAvailableForReservation).not.toHaveBeenCalled();
@@ -238,7 +240,7 @@ describe('DocumentsService.void: compra y costos', () => {
         ],
       });
 
-      await service.void('doc-1', fullUser);
+      await service.voidConfirmedDocument('doc-1', fullUser);
 
       expect(tx.warehouse.findUniqueOrThrow).toHaveBeenCalledTimes(1);
     });
@@ -250,7 +252,7 @@ describe('DocumentsService.void: compra y costos', () => {
         inventoryMovements: [makeMovement({ documentItem: null })],
       });
 
-      await service.void('doc-1', fullUser);
+      await service.voidConfirmedDocument('doc-1', fullUser);
 
       expect(calculateAvgCostAfterVoid).toHaveBeenCalledTimes(1);
       expect(findLastPurchaseCostAfterVoid).toHaveBeenCalledTimes(1);
@@ -267,7 +269,7 @@ describe('DocumentsService.void: compra y costos', () => {
         ],
       });
 
-      await service.void('doc-1', fullUser);
+      await service.voidConfirmedDocument('doc-1', fullUser);
 
       expect(calculateAvgCostAfterVoid).toHaveBeenCalledWith(
         tx,
@@ -304,7 +306,7 @@ describe('DocumentsService.void: compra y costos', () => {
         .mockResolvedValueOnce(75)
         .mockResolvedValueOnce(70);
 
-      await service.void('doc-1', fullUser);
+      await service.voidConfirmedDocument('doc-1', fullUser);
 
       const calls = jest.mocked(calculateAvgCostAfterVoid).mock.calls;
       expect(calls[0]).toEqual([tx, 'p1', 80, 5, 100, 0]);
@@ -323,9 +325,9 @@ describe('DocumentsService.void: compra y costos', () => {
         createdAt: new Date('2026-10-05T10:00:00Z'),
       });
 
-      await expect(service.void('doc-1', fullUser)).rejects.toThrow(
-        ConflictException,
-      );
+      await expect(
+        service.voidConfirmedDocument('doc-1', fullUser),
+      ).rejects.toThrow(ConflictException);
       expect(applyStockChange).not.toHaveBeenCalled();
     });
 
@@ -337,7 +339,7 @@ describe('DocumentsService.void: compra y costos', () => {
         inventoryMovements: [makeMovement(overrides)],
       });
 
-      await service.void('doc-1', fullUser);
+      await service.voidConfirmedDocument('doc-1', fullUser);
 
       expect(tx.inventoryMovement.findFirst).not.toHaveBeenCalled();
       expect(calculateAvgCostAfterVoid).not.toHaveBeenCalled();
@@ -362,7 +364,7 @@ describe('DocumentsService.void: compra y costos', () => {
           inventoryMovements: [makeMovement({ quantity })],
         });
 
-        await service.void('doc-1', fullUser);
+        await service.voidConfirmedDocument('doc-1', fullUser);
 
         expect(tx.inventoryMovement.findFirst).not.toHaveBeenCalled();
         expect(calculateAvgCostAfterVoid).not.toHaveBeenCalled();

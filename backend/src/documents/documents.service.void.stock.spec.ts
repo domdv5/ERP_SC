@@ -38,7 +38,7 @@ describe('DocumentsService.void: stock por tipo', () => {
       });
       tx.warehouse.findUniqueOrThrow.mockResolvedValue({ type: 'store' });
 
-      await service.void('doc-1', fullUser);
+      await service.voidConfirmedDocument('doc-1', fullUser);
 
       expect(assertAvailableForReservation).toHaveBeenCalledWith(
         tx,
@@ -57,7 +57,7 @@ describe('DocumentsService.void: stock por tipo', () => {
         appliedCustomerCredits: [{ id: 'ac1' }],
       });
 
-      await service.void('doc-1', fullUser);
+      await service.voidConfirmedDocument('doc-1', fullUser);
 
       expect(applyStockChange).toHaveBeenCalledWith(tx, {
         productId: 'p1',
@@ -81,7 +81,7 @@ describe('DocumentsService.void: stock por tipo', () => {
         inventoryMovements: [makeMovement({ quantity: -3 })],
       });
 
-      await service.void('doc-1', fullUser);
+      await service.voidConfirmedDocument('doc-1', fullUser);
 
       expect(undoCustomerCreditApplications).not.toHaveBeenCalled();
     });
@@ -93,7 +93,7 @@ describe('DocumentsService.void: stock por tipo', () => {
         appliedCustomerCredits: [{ id: 'ac1' }, { id: 'ac2' }],
       });
 
-      await service.void('doc-1', fullUser);
+      await service.voidConfirmedDocument('doc-1', fullUser);
 
       expect(applyStockChange).toHaveBeenCalledWith(tx, {
         productId: 'p1',
@@ -112,7 +112,7 @@ describe('DocumentsService.void: stock por tipo', () => {
         appliedCustomerCredits: [{ id: 'ac1' }],
       });
 
-      await service.void('doc-1', fullUser);
+      await service.voidConfirmedDocument('doc-1', fullUser);
 
       const deleteOrder =
         tx.accountsReceivable.deleteMany.mock.invocationCallOrder[0];
@@ -128,7 +128,7 @@ describe('DocumentsService.void: stock por tipo', () => {
       async (type) => {
         loadDocument(type);
 
-        await service.void('doc-1', fullUser);
+        await service.voidConfirmedDocument('doc-1', fullUser);
 
         expect(tx.document.updateMany).toHaveBeenCalledTimes(1);
         expect(applyStockChange).not.toHaveBeenCalled();
@@ -147,7 +147,7 @@ describe('DocumentsService.void: stock por tipo', () => {
         supplierCredits: [{ applications: [] }],
       });
 
-      await service.void('doc-1', fullUser);
+      await service.voidConfirmedDocument('doc-1', fullUser);
 
       expect(applyStockChange).toHaveBeenCalledWith(tx, {
         productId: 'p1',
@@ -166,7 +166,7 @@ describe('DocumentsService.void: stock por tipo', () => {
         customerCredits: [{ applications: [] }],
       });
 
-      await service.void('doc-1', fullUser);
+      await service.voidConfirmedDocument('doc-1', fullUser);
 
       expect(applyStockChange).toHaveBeenCalledWith(tx, {
         productId: 'p1',
@@ -185,7 +185,7 @@ describe('DocumentsService.void: stock por tipo', () => {
         supplierCredits: [],
       });
 
-      await service.void('doc-1', fullUser);
+      await service.voidConfirmedDocument('doc-1', fullUser);
 
       expect(applyStockChange).toHaveBeenCalledWith(tx, {
         productId: 'p1',
@@ -203,7 +203,7 @@ describe('DocumentsService.void: stock por tipo', () => {
         customerCredits: [],
       });
 
-      await service.void('doc-1', fullUser);
+      await service.voidConfirmedDocument('doc-1', fullUser);
 
       expect(applyStockChange).toHaveBeenCalledWith(tx, {
         productId: 'p1',
@@ -221,7 +221,7 @@ describe('DocumentsService.void: stock por tipo', () => {
       });
       tx.warehouse.findUniqueOrThrow.mockResolvedValue({ type: 'store' });
 
-      await service.void('doc-1', fullUser);
+      await service.voidConfirmedDocument('doc-1', fullUser);
 
       expect(assertAvailableForReservation).toHaveBeenCalledWith(
         tx,
@@ -254,7 +254,7 @@ describe('DocumentsService.void: stock por tipo', () => {
     });
 
     it('revierte origen y destino con el mismo delta en stock y en bulto', async () => {
-      await service.void('doc-1', fullUser);
+      await service.voidConfirmedDocument('doc-1', fullUser);
 
       expect(applyStockChange).toHaveBeenNthCalledWith(1, tx, {
         productId: 'p1',
@@ -282,7 +282,7 @@ describe('DocumentsService.void: stock por tipo', () => {
     });
 
     it('registra los movimientos de anulación con su bulto y sin tocar costos', async () => {
-      await service.void('doc-1', fullUser);
+      await service.voidConfirmedDocument('doc-1', fullUser);
 
       expect(tx.inventoryMovement.create).toHaveBeenCalledTimes(2);
       expect(tx.inventoryMovement.create).toHaveBeenNthCalledWith(1, {
@@ -312,7 +312,7 @@ describe('DocumentsService.void: stock por tipo', () => {
           }),
       );
 
-      await service.void('doc-1', fullUser);
+      await service.voidConfirmedDocument('doc-1', fullUser);
 
       expect(assertAvailableForReservation).toHaveBeenCalledTimes(1);
       expect(assertAvailableForReservation).toHaveBeenCalledWith(

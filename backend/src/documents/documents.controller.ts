@@ -120,7 +120,7 @@ export class DocumentsController {
     @Body() dto: VoidDocumentDto,
     @Req() req: RequestWithUser,
   ) {
-    return this.documentVoid.void(id, req.user, dto);
+    return this.documentVoid.voidConfirmedDocument(id, req.user, dto);
   }
 
   @Post(':id/duplicate')

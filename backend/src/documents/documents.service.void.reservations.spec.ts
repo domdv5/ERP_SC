@@ -39,7 +39,7 @@ describe('DocumentsService.void: reservas y conversión', () => {
           { id: 'i3', quantity: 6, releasedQuantity: 0, convertedQuantity: 0 },
         ]);
 
-        await service.void('doc-1', fullUser);
+        await service.voidConfirmedDocument('doc-1', fullUser);
 
         expect(tx.documentItem.findMany).toHaveBeenCalledWith({
           where: { documentId: 'doc-1' },
@@ -76,7 +76,7 @@ describe('DocumentsService.void: reservas y conversión', () => {
         { id: 'i1', quantity: 5, releasedQuantity: 2, convertedQuantity: 3 },
       ]);
 
-      await service.void('doc-1', fullUser);
+      await service.voidConfirmedDocument('doc-1', fullUser);
 
       expect(tx.reservationRelease.createMany).not.toHaveBeenCalled();
     });
@@ -86,14 +86,16 @@ describe('DocumentsService.void: reservas y conversión', () => {
         derivedDocuments: [{ id: 'd1', status: DocumentStatus.voided }],
       });
 
-      await expect(service.void('doc-1', fullUser)).resolves.toBe(found);
+      await expect(
+        service.voidConfirmedDocument('doc-1', fullUser),
+      ).resolves.toBe(found);
       expect(tx.document.updateMany).toHaveBeenCalledTimes(1);
     });
 
     it('los tipos que no son reserva no releen líneas ni crean liberaciones', async () => {
       loadDocument(DocumentType.POS);
 
-      await service.void('doc-1', fullUser);
+      await service.voidConfirmedDocument('doc-1', fullUser);
 
       expect(tx.documentItem.findMany).not.toHaveBeenCalled();
       expect(tx.reservationRelease.createMany).not.toHaveBeenCalled();
@@ -141,7 +143,7 @@ describe('DocumentsService.void: reservas y conversión', () => {
         sourceRow('src-2', 'p2', 3),
       ]);
 
-      await service.void('doc-1', fullUser);
+      await service.voidConfirmedDocument('doc-1', fullUser);
 
       expect(tx.document.findUnique).toHaveBeenCalledWith({
         where: { id: 'pv-1' },
@@ -165,7 +167,7 @@ describe('DocumentsService.void: reservas y conversión', () => {
         sourceRow('src-2', 'p2', 3),
       ]);
 
-      await service.void('doc-1', fullUser);
+      await service.voidConfirmedDocument('doc-1', fullUser);
 
       expect(conversionUpdates()).toHaveLength(2);
     });
@@ -185,7 +187,7 @@ describe('DocumentsService.void: reservas y conversión', () => {
         sourceRow('src-3', 'pD', 20),
       ]);
 
-      await service.void('doc-1', fullUser);
+      await service.voidConfirmedDocument('doc-1', fullUser);
 
       expect(conversionArgs()).toEqual([
         [20, 'src-1'],
@@ -199,7 +201,7 @@ describe('DocumentsService.void: reservas y conversión', () => {
       tx.document.findUnique.mockResolvedValue({ type: DocumentType.PV });
       tx.documentItem.findMany.mockResolvedValue([sourceRow('src-2', 'p2', 3)]);
 
-      await service.void('doc-1', fullUser);
+      await service.voidConfirmedDocument('doc-1', fullUser);
 
       expect(conversionArgs()).toEqual([[3, 'src-2']]);
     });
@@ -208,7 +210,7 @@ describe('DocumentsService.void: reservas y conversión', () => {
       convertedSale();
       tx.document.findUnique.mockResolvedValue({ type: DocumentType.COT });
 
-      await service.void('doc-1', fullUser);
+      await service.voidConfirmedDocument('doc-1', fullUser);
 
       expect(conversionUpdates()).toHaveLength(0);
       expect(conversionUpdates()).toHaveLength(0);
@@ -218,7 +220,7 @@ describe('DocumentsService.void: reservas y conversión', () => {
       convertedSale();
       tx.document.findUnique.mockResolvedValue(null);
 
-      await service.void('doc-1', fullUser);
+      await service.voidConfirmedDocument('doc-1', fullUser);
 
       expect(conversionUpdates()).toHaveLength(0);
       expect(conversionUpdates()).toHaveLength(0);
@@ -227,7 +229,7 @@ describe('DocumentsService.void: reservas y conversión', () => {
     it('un documento sin origen no consulta el origen', async () => {
       loadDocument(DocumentType.POS);
 
-      await service.void('doc-1', fullUser);
+      await service.voidConfirmedDocument('doc-1', fullUser);
 
       expect(tx.document.findUnique).not.toHaveBeenCalled();
     });
