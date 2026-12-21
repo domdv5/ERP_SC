@@ -8,6 +8,7 @@ import {
   FormField,
   FormInput,
   FormSelect,
+  RequiredFieldsLegend,
   ThousandsInput,
 } from '@/components/shared'
 import type { ProductListItem } from '../types'
@@ -81,6 +82,7 @@ export function ProductForm({
           className="flex flex-col flex-1 overflow-hidden"
         >
           <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6">
+            <RequiredFieldsLegend />
             <section>
               <p className="text-xs font-semibold text-content-faint uppercase tracking-wider mb-3">
                 Identificación
@@ -93,7 +95,7 @@ export function ProductForm({
                     isEdit ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1',
                   )}
                 >
-                  <FormField label="Código">
+                  <FormField label="Código" required>
                     <div className="space-y-1.5">
                       <div className="flex items-center gap-2">
                         {/* Prefijo auto-calculado */}
@@ -141,7 +143,7 @@ export function ProductForm({
                   )}
                 </div>
 
-                <FormField label="Descripción">
+                <FormField label="Descripción" required>
                   <FormInput
                     {...register('description')}
                     placeholder="Nombre completo del producto"
@@ -165,11 +167,12 @@ export function ProductForm({
                   control={control}
                   name="brandId"
                   label="Marca"
+                  required
                   options={brands.map((brand) => ({ id: brand.id, label: brand.name }))}
                   placeholder="Buscar marca..."
                   disabled={isEdit}
                 />
-                <FormField label="Género">
+                <FormField label="Género" required>
                   <FormSelect {...register('genderId')} disabled={isEdit}>
                     <option value="">Selecciona...</option>
                     {genders.map((gender) => (
@@ -183,6 +186,7 @@ export function ProductForm({
                   control={control}
                   name="categoryId"
                   label="Categoría"
+                  required
                   options={categories.map((category) => ({
                     id: category.id,
                     label: category.name,
@@ -190,7 +194,7 @@ export function ProductForm({
                   placeholder="Buscar categoría..."
                   disabled={isEdit}
                 />
-                <FormField label="Unidad de medida">
+                <FormField label="Unidad de medida" required>
                   <FormSelect {...register('unitOfMeasure')}>
                     <option value="unidad">Unidad</option>
                     <option value="docena">Docena</option>
@@ -204,7 +208,7 @@ export function ProductForm({
                 Precios
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <FormField label="Precio de venta">
+                <FormField label="Precio de venta" required>
                   <Controller
                     control={control}
                     name="salePrice"
@@ -220,7 +224,7 @@ export function ProductForm({
                     )}
                   />
                 </FormField>
-                <FormField label="Precio mínimo de venta">
+                <FormField label="Precio mínimo de venta" required>
                   <Controller
                     control={control}
                     name="minSalePrice"
