@@ -239,3 +239,63 @@ Dos verificadores en paralelo sobre :5173 → :3000. 11/11 flujos PASS, con stoc
 - Por API, 5 secuencias (POS → DVV → PATCH → confirmar → detalle → confirmar otra vez 409) en `main` (:3001) y en la rama (:3000): 2.759 valores comparados, stock y registros de dinero (`customer_credit`, `accounts_receivable`, `customer_payment`, `document_payment`, `inventory_movements`) iguales. 0 diferencias.
 - No probado: `administracion` con cliente con sucursal (solo sin sucursal; en pantalla ya pasó en `e2e-stock`); anular estas DVV.
 - Datos: cliente `ZZ TA7 DVV Cliente 58770`, productos `ED587701`–`ED587706`, 13 POS y 13 DVV, 8 saldos a favor por $1.100.000. Scripts en `ta7/e2e-dvv/`.
+
+## TA8 — document-void (foto de la API, mutaciones)
+
+Fecha: 2026-12-21, rama `refactor/document-void-service` (d34885c renombre, e1160a6 pasos). Verificador independiente; scripts y salidas fuera del repo (`void-scenario.mjs`, `mutations.mjs`, `run-mutations.sh`), carpeta temporal ya borrada.
+
+### Foto de la API
+- `main` (cd1499b) compilado en 127.0.0.1:3001 y la rama en 127.0.0.1:3000, misma base de dev; `DATABASE_URL` <redacted>.
+- `void-scenario.mjs` crea por corrida 5 productos, 1 bulto, 28 documentos, 1 EG y 1 RC, y anula: POS contado y crédito (CxC), COT, POSO, CM (CxP; costo bloqueado → 409), CMO, EAI (motivo "otro" recortado, caso cerrado), DVV (saldo a favor), DVC (nota crédito), PV/REM (reserva liberada), POS←PV y COT←REM (`converted_quantity` devuelta), T con bulto (origen y destino; anular T_A antes que T_B → 409), POS con saldo a favor aplicado (restituido).
+- Errores: 404, id mal formado, borrador 409, ya anulado 409, PV/REM convertidas 409, CxP con egreso, CxC con recibo, nota crédito aplicada a un egreso, saldo de DVV aplicado en venta, reserva de la tienda (CM y EAI), motivos faltantes o que no aplican (CM, CMO, DVC, DVV, EAI), SAJ 400, DTO 400, 403 en POS y CM. Tras anular el egreso o el recibo se anula el documento y se verifica que se borró su historial anulado.
+- Por caso: estado HTTP y cuerpo, guardado (estado y campos de anulación, ítems, kardex, CxP, CxC, notas, saldos, aplicaciones, casos, liberaciones), stock por bodega y bulto (delta), costos e invariante.
+- 191 casos por corrida (~8.400 valores). W1 = W2 (main), W1 = W3 (rama), W1 = final (rama tras mutaciones): 0 diferencias.
+
+### Mutaciones (sobre e1160a6, restauradas byte a byte; `git diff --quiet HEAD -- backend/` verdadero)
+| Id | Regla rota | jest | Foto |
+|---|---|---|---|
+| M1 | claim después de revertir | DETECTADA (1) | NO (secuencial) |
+| M2 | no ajusta el bulto | DETECTADA (1) | DETECTADA (36) |
+| M3 | otro orden de FOR UPDATE | DETECTADA (1) | NO |
+| M4 | sin re-chequeo CxP | DETECTADA (2) | NO (carrera) |
+| M5 | sin re-chequeo CxC | DETECTADA (4) | NO (carrera) |
+| M6 | sin re-chequeo nota crédito | DETECTADA (1) | NO (carrera) |
+| M7 | restituir saldos antes de borrar | DETECTADA (1) | NO |
+| M8 | no devuelve converted_quantity | DETECTADA (4) | DETECTADA (84) |
+| M9 | sin assertNotConvertedToSale | DETECTADA (2) | DETECTADA (114) |
+| M10 | sin chequeo de reserva de la tienda | DETECTADA (5) | DETECTADA (corrida cortada) |
+| M11 | texto 409 cambiado | DETECTADA (3) | DETECTADA (3) |
+| M12 | borra cuentas antes que el historial | NO | DETECTADA (126; 400 FK) |
+| M13 | sin assertIsConfirmed | DETECTADA (2) | NO (el claim da el mismo 409) |
+| M14 | sin chequeo saldo DVV aplicado | DETECTADA (2) | DETECTADA (4) |
+| M15 | no restituye saldos | DETECTADA (3) | DETECTADA (89) |
+| M16 | sin pre-chequeo CxP | DETECTADA (3) | NO (el re-chequeo da el mismo 409) |
+| M17 | no revierte stock | DETECTADA (11) | DETECTADA (696) |
+
+17/17 DETECTADAS (jest 16, foto 9). jest `src/documents` 453/453 (43 suites), `tsc --noEmit` OK, build OK.
+
+### No probado
+Carreras reales (re-chequeos y orden de locks solo con jest mockeado), DVV cambio_producto/devolución, reserva de tienda al anular DVV/T (solo jest), T entre bodegas, Playwright (aparte). Con M10 la petición de anular EAI_R quedó colgada ~4 min (ECONNRESET); solo ocurre con código mutado.
+
+### Datos que quedaron (24 corridas)
+120 productos `T8<RUN>n` ("ZZ TA8"), 24 bultos; CM-000140–231, DVC-000051–094, EAI-000138–181, SAJ-000082–103, COT-000105–172, POS-000267–380, REM-000095–138, DVV-000101–144, T-000106–149, PV-000173–238, CMO-000040–061, POSO-000035–058, EG-000090–111, RC-000035–056. Datos inconsistentes por mutación: `T8MXXK8UEV1` (Bodega: inventario 0, bultos 2), `T8MXXJVR4H5` (stock 4, reservado 12, PV-000211), corridas `MXXK5621` y `MXXK6XJ0`.
+
+### Playwright (hábito 8, flujos aprobados en L-TA8b)
+Backend de e1160a6 en :3000, frontend :5173, datos por API (corrida 09503), cada anulación por pantalla. Capturas fuera del repo (`Temp/gpn8zokA/ta8pw/shots/`).
+| # | Flujo | Resultado | Números (pantalla = API) |
+|---|---|---|---|
+| 1 | POS-000381 contado | PASS | Almacén 46→48, ANULADO |
+| 2 | COT-000173 crédito sin pagos | PASS | CxC sale de cartera; deuda $600.000→$500.000 |
+| 3 | COT-000174 con RC-000057 | PASS | 409 "la cuenta por cobrar ya tiene pagos registrados"; CxC intacta |
+| 4 | POS-000382 con saldo a favor | PASS | saldo DVV-000145 0→50.000; disponible 40.000→90.000 |
+| 5 | CM-000234 / CM-000235 con EG-000112 | PASS | stock 55→50, CxP sale (7.731.000→7.721.000); 409 con egreso |
+| 6 | DVV-000146 / DVV-000147 | PASS | saldo sale, stock 51→50; 409 saldo aplicado; tras anular POS-000383 se anula |
+| 7 | DVC-000095 / DVC-000096 con EG-000113 | PASS | nota sale (62.000→60.000), stock 49→51; 409 nota aplicada |
+| 8 | PV-000239, REM-000139, PV-000240→COT-000175 | PASS | disponible 41→46; PV convertida sin botón y API 409; convertida 4→0 |
+| 9 | T-000150 con bulto #601047 | PASS | Bodega 4→0, bulto 4→0, Almacén 46→50; bultos = inventario |
+| 10 | EAI-000183, SAJ-000104 | PASS | EAI exige motivo, stock 55→52; SAJ no se anula (400) |
+| 11 | usuario `zzta8_fact_09503` (billing) | PASS | sin botón; API 403; nada cambia |
+
+Consola: solo los 409 esperados. No probado en pantalla: mensaje "convertido a una venta" (se oculta el botón; visto por API), convertir REM, carreras, comparación en vivo contra main. Hallazgo previo (Bajo, fuera de esta rama): el 409 de costo de `base-effect.strategy.ts` muestra el UUID del producto en vez del código. Datos que quedaron: terceros "ZZ TA8 PW … 09503", usuario `zzta8_fact_09503`, productos V80950301–310 y V80404701–710, bulto #601047, CM-000232–236, COT-000173–175, DVC-000095/96, DVV-000145–147, EAI-000182/183, SAJ-000104, POS-000381–385, PV-000239/240, REM-000139, T-000150, RC-000057, EG-000112/113.
+
+**Se probó el ciclo completo.**
