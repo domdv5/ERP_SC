@@ -78,6 +78,22 @@ describe('DocumentConversionService.convertReservationToSale: cantidades y regla
     ]);
   });
 
+  it('después de crear la venta marca el origen con quién y cuándo lo convirtió', async () => {
+    await service.convertReservationToSale(
+      'pv-1',
+      { targetType: DocumentType.POS },
+      user,
+    );
+
+    expect(tx.document.update).toHaveBeenCalledWith({
+      where: { id: 'pv-1' },
+      data: { convertedById: 'u1', convertedAt: expect.any(Date) },
+    });
+    expect(tx.document.update.mock.invocationCallOrder[0]).toBeGreaterThan(
+      tx.document.create.mock.invocationCallOrder[0],
+    );
+  });
+
   it('si la venta destino no pasa sus reglas (cupo, precio) no se crea nada', async () => {
     validateCreate.mockRejectedValueOnce(
       new BadRequestException('Supera el cupo de crédito'),

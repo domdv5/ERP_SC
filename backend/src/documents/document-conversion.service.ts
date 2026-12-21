@@ -43,9 +43,18 @@ type ReservationToConvert = Prisma.DocumentGetPayload<{
   include: typeof RESERVATION_TO_CONVERT_INCLUDE;
 }>;
 
+type DuplicateItemRow = {
+  productId: string;
+  quantity: number;
+  unitCost: number;
+  unitPrice: number;
+  observaciones: string | null;
+  subtotal: number;
+};
+
 type PendingItem = {
   item: ReservationToConvert['documentItems'][number];
-  pending: number;
+  pendingQuantity: number;
 };
 
 const NOT_CONVERTIBLE_MESSAGE =
@@ -70,7 +79,7 @@ export class DocumentConversionService {
 
     const itemRows = this.buildDuplicateItemRows(source);
     const document = await this.prisma.$transaction((tx) =>
-      this.insertPurchaseDraft(tx, source, itemRows, user),
+      this.insertPurchaseDraft(tx, source, itemRows, user.sub),
     );
 
     return matchDetailContract(withPvStatus(document));
@@ -89,7 +98,7 @@ export class DocumentConversionService {
     this.assertSupportedTargetType(dto.targetType);
     this.assertHasNoActiveDerivedSale(source);
 
-    const pendingItems = this.findPendingItems(source);
+    const pendingItems = this.findPendingItemsOrThrow(source);
     const saleInput = this.buildSaleInput(source, dto.targetType, pendingItems);
 
     // Revalida contra las reglas del tipo destino (p. ej. cupo de crédito); si el piso de precio subió, puede rechazarse — es lo esperado.
@@ -98,7 +107,7 @@ export class DocumentConversionService {
 
     const store = await findActiveStore(this.prisma);
 
-    const sale = await this.prisma.$transaction(async (tx) => {
+    const saleDraft = await this.prisma.$transaction(async (tx) => {
       await this.lockAndRecheckSource(tx, source.id);
       const created = await this.insertSaleDraft(tx, {
         source,
@@ -113,7 +122,7 @@ export class DocumentConversionService {
 
     // La respuesta es la venta derivada, así que el bloque de conversión sale
     // vacío; se mantiene la misma forma que el resto de las lecturas.
-    return matchDetailContract(withPvStatus(sale));
+    return matchDetailContract(withPvStatus(saleDraft));
   }
 
   private async findPurchaseToDuplicateOrThrow(id: string) {
@@ -150,18 +159,20 @@ export class DocumentConversionService {
       .validateCreate?.(purchaseInput);
   }
 
-  private buildDuplicateItemRows(source: PurchaseToDuplicate) {
+  private buildDuplicateItemRows(
+    source: PurchaseToDuplicate,
+  ): DuplicateItemRow[] {
     return source.documentItems.map((item) => {
-      const line = {
+      const row = {
         productId: item.productId,
         quantity: item.quantity,
         unitCost: Number(item.unitCost),
         unitPrice: Number(item.unitPrice),
       };
       return {
-        ...line,
+        ...row,
         observaciones: item.observaciones,
-        subtotal: computeItemSubtotal(line, DocumentType.CM),
+        subtotal: computeItemSubtotal(row, DocumentType.CM),
       };
     });
   }
@@ -169,8 +180,8 @@ export class DocumentConversionService {
   private async insertPurchaseDraft(
     tx: Prisma.TransactionClient,
     source: PurchaseToDuplicate,
-    itemRows: ReturnType<DocumentConversionService['buildDuplicateItemRows']>,
-    user: JwtPayload,
+    itemRows: DuplicateItemRow[],
+    userId: string,
   ) {
     const number = await this.sequenceService.next(tx, DocumentType.CM);
     return tx.document.create({
@@ -179,7 +190,7 @@ export class DocumentConversionService {
         number,
         status: DocumentStatus.draft,
         date: new Date(),
-        userId: user.sub,
+        userId,
         // Se copia la bodega del original: si la tienda activa cambió, el duplicado apunta a la vieja (aceptado por ahora).
         warehouseId: source.warehouseId,
         thirdPartyId: source.thirdPartyId,
@@ -229,13 +240,14 @@ export class DocumentConversionService {
     }
   }
 
-  private findPendingItems(source: ReservationToConvert): PendingItem[] {
+  private findPendingItemsOrThrow(source: ReservationToConvert): PendingItem[] {
     const pendingItems = source.documentItems
       .map((item) => ({
         item,
-        pending: item.quantity - item.releasedQuantity - item.convertedQuantity,
+        pendingQuantity:
+          item.quantity - item.releasedQuantity - item.convertedQuantity,
       }))
-      .filter(({ pending }) => pending > 0);
+      .filter(({ pendingQuantity }) => pendingQuantity > 0);
 
     if (pendingItems.length === 0) {
       throw new BadRequestException(
@@ -256,9 +268,9 @@ export class DocumentConversionService {
       thirdPartyId: source.thirdPartyId ?? undefined,
       sellerId: source.sellerId ?? undefined,
       customerBranchId: source.customerBranchId ?? undefined,
-      items: pendingItems.map(({ item, pending }) => ({
+      items: pendingItems.map(({ item, pendingQuantity }) => ({
         productId: item.productId,
-        quantity: pending,
+        quantity: pendingQuantity,
         unitPrice: Number(item.unitPrice),
       })),
     };
@@ -286,7 +298,7 @@ export class DocumentConversionService {
 
   private async insertSaleDraft(
     tx: Prisma.TransactionClient,
-    sale: {
+    draftData: {
       source: ReservationToConvert;
       saleInput: CreateDocumentDto;
       usesTodayDate: boolean;
@@ -294,7 +306,7 @@ export class DocumentConversionService {
       userId: string;
     },
   ) {
-    const { source, saleInput, usesTodayDate, warehouseId, userId } = sale;
+    const { source, saleInput, usesTodayDate, warehouseId, userId } = draftData;
     const number = await this.sequenceService.next(tx, saleInput.type);
     return tx.document.create({
       data: {
@@ -322,7 +334,6 @@ export class DocumentConversionService {
     });
   }
 
-  // El descuento real de la reserva ocurre al confirmar la venta derivada; acá solo queda quién y cuándo convirtió.
   private markSourceAsConverted(
     tx: Prisma.TransactionClient,
     sourceId: string,

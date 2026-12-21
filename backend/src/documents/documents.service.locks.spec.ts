@@ -26,7 +26,6 @@ const makeSource = () => ({
       releasedQuantity: 0,
       convertedQuantity: 0,
       unitPrice: 10,
-      product: { code: 'PRD-1' },
     },
   ],
   derivedDocuments: [],
@@ -104,7 +103,7 @@ describe('DocumentsService: lock del documento antes de liberar o convertir', ()
     });
   });
 
-  describe('convert', () => {
+  describe('convertReservationToSale', () => {
     it('rechaza con 409 si una conversión concurrente ya creó una venta derivada activa', async () => {
       tx.$queryRaw.mockResolvedValue([{ status: DocumentStatus.confirmed }]);
       tx.document.count.mockResolvedValue(1);
