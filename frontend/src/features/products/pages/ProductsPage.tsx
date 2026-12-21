@@ -35,6 +35,7 @@ import {
   SegmentedToggle,
   FilterRow,
   Tooltip,
+  Combobox,
 } from '@/components/shared'
 import type { CreateProductPayload, ProductListItem } from '../types'
 import { getAvailableToSell, getStockQuantity } from '../products.rules'
@@ -226,18 +227,18 @@ export default function ProductsPage() {
             onRefresh={refetch}
           />
           <FilterRow>
-            <select
-              value={brandId}
-              onChange={(event) => setBrandId(event.target.value)}
-              className="input-hard text-sm px-3 py-1.5 max-w-full"
-            >
-              <option value="">Todas las marcas</option>
-              {brands.map((brand) => (
-                <option key={brand.id} value={brand.id}>
-                  {brand.name}
-                </option>
-              ))}
-            </select>
+            <div className="w-full sm:w-64">
+              <Combobox
+                value={brandId}
+                onChange={(id) => setBrandId(id)}
+                onClear={() => setBrandId('')}
+                options={[
+                  { id: '', label: 'Todas las marcas' },
+                  ...brands.map((brand) => ({ id: brand.id, label: brand.name })),
+                ]}
+                placeholder="Todas las marcas"
+              />
+            </div>
           </FilterRow>
         </div>
 

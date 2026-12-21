@@ -26,6 +26,8 @@ interface ComboboxProps {
 
 // Alto del menú abierto: buscador + lista (max-h-52) + bordes
 const MENU_HEIGHT = 270
+// Con miles de opciones dibujarlas todas traba la lista; las demás se encuentran buscando
+const MAX_VISIBLE_OPTIONS = 100
 
 // Menú con createPortal a document.body para no quedar recortado por overflow:hidden del padre
 // Sin soporte de teclado (solo mouse) — por eso el escaneo de código de barras usa BarcodeScanInput aparte
@@ -51,11 +53,14 @@ export function Combobox({
   const searchValue = isControlled ? externalSearch : localSearch
   const handleSearch = (v: string) => (isControlled ? onSearchChange?.(v) : setLocalSearch(v))
 
-  const displayedOptions = isControlled
+  const matchingOptions = isControlled
     ? options
     : options.filter(
         (o) => !localSearch || o.label.toLowerCase().includes(localSearch.toLowerCase()),
       )
+  const displayedOptions = isControlled
+    ? matchingOptions
+    : matchingOptions.slice(0, MAX_VISIBLE_OPTIONS)
 
   const selectedLabel = options.find((o) => o.id === value)?.label ?? ''
 
@@ -204,6 +209,12 @@ export function Combobox({
                     {opt.sublabel && <p className="text-xs text-content-faint">{opt.sublabel}</p>}
                   </button>
                 ))}
+              {!isLoading && matchingOptions.length > displayedOptions.length && (
+                <p className="text-xs text-content-faint text-center py-2 border-t border-ui-divide">
+                  Mostrando {displayedOptions.length.toLocaleString('es-CO')} de{' '}
+                  {matchingOptions.length.toLocaleString('es-CO')} resultados
+                </p>
+              )}
             </div>
           </div>,
           document.body,
