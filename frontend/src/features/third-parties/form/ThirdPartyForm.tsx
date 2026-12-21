@@ -3,7 +3,15 @@ import { X, Plus, Trash2, Lock, Pencil, Check } from 'lucide-react'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 import { getFirstErrorMessage } from '@/lib/form-errors'
-import { CityPicker, FormField, FormInput, FormSelect, ThousandsInput } from '@/components/shared'
+import {
+  CityPicker,
+  FormField,
+  FormInput,
+  FormSelect,
+  RequiredFieldsLegend,
+  RequiredMark,
+  ThousandsInput,
+} from '@/components/shared'
 import type { CustomerBranchInput, ThirdPartyDetail } from '../types'
 import {
   WITHHOLDING_AGENT_TYPE_OPTIONS,
@@ -137,10 +145,13 @@ export function ThirdPartyForm({
           className="flex flex-col flex-1 overflow-hidden"
         >
           <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
+            <RequiredFieldsLegend />
+
             {/* Tipo de persona */}
             <div>
               <label className="block text-sm font-medium text-content-secondary mb-2">
                 Tipo de persona
+                <RequiredMark />
               </label>
               <div className="grid grid-cols-2 gap-2">
                 {(['natural', 'juridica'] as const).map((type) => (
@@ -164,22 +175,22 @@ export function ThirdPartyForm({
             {/* Campos condicionales por tipo */}
             {personType === 'natural' ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <FormField label="Nombres">
+                <FormField label="Nombres" required>
                   <FormInput {...register('firstName')} placeholder="Ej. Juan Carlos" />
                 </FormField>
-                <FormField label="Apellidos">
+                <FormField label="Apellidos" required>
                   <FormInput {...register('lastName')} placeholder="Ej. Pérez Gómez" />
                 </FormField>
               </div>
             ) : (
-              <FormField label="Razón social">
+              <FormField label="Razón social" required>
                 <FormInput {...register('name')} placeholder="Nombre de la empresa" />
               </FormField>
             )}
 
             {/* Documento */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <FormField label="Tipo de documento">
+              <FormField label="Tipo de documento" required>
                 <FormSelect {...register('documentType')}>
                   {DOCUMENT_TYPES.map((documentType) => (
                     <option key={documentType} value={documentType}>
@@ -188,7 +199,7 @@ export function ThirdPartyForm({
                   ))}
                 </FormSelect>
               </FormField>
-              <FormField label="Número de documento">
+              <FormField label="Número de documento" required>
                 <div className="flex items-center gap-2">
                   <FormInput
                     {...register('documentNumber')}
@@ -232,6 +243,7 @@ export function ThirdPartyForm({
             <div>
               <label className="block text-sm font-medium text-content-secondary mb-2">
                 Roles del tercero
+                <RequiredMark />
               </label>
               <div className="flex flex-wrap gap-2">
                 {canCustomer && (
@@ -442,7 +454,7 @@ export function ThirdPartyForm({
                 <p className="text-sm font-medium text-blue-700 dark:text-blue-400">
                   Datos de proveedor
                 </p>
-                <FormField label="Número interno">
+                <FormField label="Número interno" required>
                   <FormInput {...register('internalNumber')} type="number" placeholder="Ej. 1001" />
                 </FormField>
                 <FormField label="Condiciones de descuento">
@@ -456,6 +468,7 @@ export function ThirdPartyForm({
                 <div>
                   <label className="block text-sm font-medium text-content-secondary mb-1">
                     Marcas
+                    <RequiredMark />
                   </label>
                   <div className="flex gap-2 mb-2">
                     <FormInput
