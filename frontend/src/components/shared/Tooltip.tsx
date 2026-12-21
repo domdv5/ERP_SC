@@ -29,6 +29,8 @@ export function Tooltip({ content, children, label }: TooltipProps) {
     })
   }
   const hide = () => setPosition(null)
+  // El toque enfoca el botón antes del clic: sin esto el foco lo abre y el clic lo cierra
+  const pointerFocusRef = useRef(false)
 
   return (
     <>
@@ -36,11 +38,19 @@ export function Tooltip({ content, children, label }: TooltipProps) {
         ref={triggerRef}
         type="button"
         aria-label={label}
-        onMouseEnter={show}
-        onMouseLeave={hide}
-        onFocus={show}
-        onBlur={hide}
-        onClick={() => (position ? hide() : show())}
+        onPointerEnter={(event) => event.pointerType === 'mouse' && show()}
+        onPointerLeave={(event) => event.pointerType === 'mouse' && hide()}
+        onPointerDown={() => (pointerFocusRef.current = true)}
+        onFocus={() => !pointerFocusRef.current && show()}
+        onBlur={() => {
+          pointerFocusRef.current = false
+          hide()
+        }}
+        onClick={() => {
+          pointerFocusRef.current = false
+          if (position) hide()
+          else show()
+        }}
         className="inline-flex items-center justify-center rounded p-0.5 focus:outline-none focus-visible:ring-1 focus-visible:ring-brand-secondary"
       >
         {children}
