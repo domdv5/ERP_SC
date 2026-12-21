@@ -132,6 +132,14 @@ describe('BarcodeScanInput con cantidad', () => {
     expect(quantity.value).toBe('')
   })
 
+  it('atajos con Ctrl y signos como el punto no saltan al escaneo', () => {
+    const { quantity, scan } = renderScanner()
+    fireEvent.keyDown(quantity, { key: 'v', ctrlKey: true })
+    fireEvent.keyDown(quantity, { key: '.' })
+    expect(document.activeElement).toBe(quantity)
+    expect(scan.value).toBe('')
+  })
+
   it('una cantidad fuera de rango no agrega nada y avisa', async () => {
     const { quantity, scan } = renderScanner()
     fireEvent.change(quantity, { target: { value: '12000' } })

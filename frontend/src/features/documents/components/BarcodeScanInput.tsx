@@ -170,8 +170,8 @@ export const BarcodeScanInput = forwardRef<BarcodeScanInputHandle, BarcodeScanIn
         inputRef.current?.focus()
         return
       }
-      if (event.key.length !== 1) return
-      if (/\d/.test(event.key)) return
+      if (event.ctrlKey || event.metaKey || event.altKey) return
+      if (!/^\p{L}$/u.test(event.key)) return
       // Los códigos empiezan con letra: desde ahí lo que llega es el código, no la cantidad
       event.preventDefault()
       if (!inputRef.current) return
