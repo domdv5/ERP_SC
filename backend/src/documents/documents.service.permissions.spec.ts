@@ -146,7 +146,7 @@ describe('permiso por tipo de documento en el service', () => {
     loadDocument(DocumentType.CM, DocumentStatus.confirmed);
 
     await expect(
-      conversionService.duplicate('doc-1', userWithoutPermission),
+      conversionService.duplicatePurchase('doc-1', userWithoutPermission),
     ).rejects.toThrow(ForbiddenException);
     expect(registry.get).not.toHaveBeenCalled();
     expectNothingWritten();
@@ -157,7 +157,7 @@ describe('permiso por tipo de documento en el service', () => {
     const user = makeUser(['document.create.PV', 'document.release.PV']);
 
     await expect(
-      conversionService.convert(
+      conversionService.convertReservationToSale(
         'doc-1',
         { targetType: DocumentType.POS } as never,
         user,

@@ -299,3 +299,27 @@ Backend de e1160a6 en :3000, frontend :5173, datos por API (corrida 09503), cada
 Consola: solo los 409 esperados. No probado en pantalla: mensaje "convertido a una venta" (se oculta el botón; visto por API), convertir REM, carreras, comparación en vivo contra main. Hallazgo previo (Bajo, fuera de esta rama): el 409 de costo de `base-effect.strategy.ts` muestra el UUID del producto en vez del código. Datos que quedaron: terceros "ZZ TA8 PW … 09503", usuario `zzta8_fact_09503`, productos V80950301–310 y V80404701–710, bulto #601047, CM-000232–236, COT-000173–175, DVC-000095/96, DVV-000145–147, EAI-000182/183, SAJ-000104, POS-000381–385, PV-000239/240, REM-000139, T-000150, RC-000057, EG-000112/113.
 
 **Se probó el ciclo completo.**
+
+## TA9 — document-conversion (foto de la API, mutaciones, pantalla)
+
+- `main` (c47b429) compilado en un worktree temporal y servido en 127.0.0.1:3001; la rama en 127.0.0.1:3000; misma base de dev. Script `scenario.mjs` (en la carpeta temporal): 31 casos con datos nuevos en cada corrida, normalizados (ids por orden de aparición, números, fechas de hoy).
+- Casos: duplicar CM con receptor (+ detalle) y sin receptor (400), duplicar inexistente (404) y una PV (400); convertir inexistente (404), PV en borrador, CM y POS (400), destino CM/DVV/inválido (400), PV→POS (+ detalle y origen guardado: `convertedBy`, `convertedAt`, cantidades), otra vez con derivada activa (409), borrar derivada y reconvertir, PV→COT, REM con sucursal→POS, PV liberada entera (400, origen sin marca), carrera de 2 conversiones (201 + 409, una sola derivada).
+- Foto: main vs main 0 diferencias en 31; main vs rama d245a01 0 diferencias en 31; main vs rama final ed8f37c 0 diferencias en 31 (mismos estados).
+- Mutaciones (19): DETECTADAS 16 (jest 6 + tsc 1, foto 13). NO DETECTADAS antes de las pruebas nuevas: M6 (sin el chequeo de derivada activa de afuera: el re-chequeo dentro de la transacción da el mismo 409; queda declarada), M15 (cantidad total en vez de pendiente) y M17 (sin validar la venta destino) → `document-conversion.convert.spec.ts`, ahora DETECTADAS. Tras Judgment Day, M11 (sin marca "convertido por"), M13 (total del duplicado en 0) y M14 (costo copiado del precio) también fallan en jest.
+- jest 1006/1006, tsc OK, build OK.
+
+| # | Flujo en pantalla (Playwright, rama d245a01) | Resultado | Evidencia |
+|---|---|---|---|
+| 1 | Duplicar CM con receptor | PASS | CM-000261 = CM-000260 en ítems, costos, receptor, bodega, total |
+| 2 | Duplicar CM-000046 sin receptor | PASS | aviso del receptor, 400, nada creado |
+| 3 | PV → POS y confirmar | PASS | PREVENTA 5→0, Almacén 100→95, origen "Convertido por admin" |
+| 4 | PV → COT y confirmar | PASS | cupo +250.000, CxC de 250.000 pendiente |
+| 5 | REM con sucursal → POS | PASS | cliente, vendedora y sucursal iguales |
+| 6 | PV con liberación parcial | PASS | venta solo con lo pendiente (A×4, B×2) |
+| 7 | Convertir dos veces, anular y reconvertir | PASS | botón oculto, 409 directo, reserva vuelve al anular |
+| 8 | Usuario sin `document.convert.PV` | PASS | sin botón, pantalla 403, API 403 |
+| — | 3 rondas de 6 conversiones simultáneas (API) | PASS | 1×201 + 5×409 por ronda, una sola derivada |
+
+Hallazgos previos (Bajo, frontend): el checkout vuelve a ofrecer "Convertir a esta venta" después de convertir (da 409); una PV convertida entera sigue mostrando "Liberar Stock". Datos que quedaron: productos `ZT9951494A`/`B`, CM-000260, PV-000351 a 355, POS-000476 a 480, COT-000198 con su CxC, REM-000162, usuario `zzta9_sinconv_951494`; POS-000477 aplicó el saldo a favor DVV-000046 ($120.000). No probado: comparación en vivo en pantalla contra main, COT rechazada por cupo en pantalla, usuario sin `document.convert.REM`, 375/768 px.
+
+**Se probó el ciclo completo.**

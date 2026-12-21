@@ -126,7 +126,7 @@ export class DocumentsController {
   @Post(':id/duplicate')
   @PermissionCheckedInService()
   duplicate(@Param('id') id: string, @Req() req: RequestWithUser) {
-    return this.documentConversion.duplicate(id, req.user);
+    return this.documentConversion.duplicatePurchase(id, req.user);
   }
 
   @Post(':id/convert')
@@ -136,7 +136,11 @@ export class DocumentsController {
     @Body() convertDocumentDto: ConvertDocumentDto,
     @Req() req: RequestWithUser,
   ) {
-    return this.documentConversion.convert(id, convertDocumentDto, req.user);
+    return this.documentConversion.convertReservationToSale(
+      id,
+      convertDocumentDto,
+      req.user,
+    );
   }
 
   // passthrough: false evita que ResponseFormatInterceptor envuelva el PDF binario en {success, data}.

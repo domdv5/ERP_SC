@@ -30,7 +30,7 @@ const makeSource = (receiverId: string | null) => ({
   ],
 });
 
-describe('DocumentConversionService.duplicate: recibido por', () => {
+describe('DocumentConversionService.duplicatePurchase', () => {
   const tx = { document: { create: jest.fn() } };
   const prisma = {
     document: { findUnique: jest.fn() },
@@ -67,11 +67,58 @@ describe('DocumentConversionService.duplicate: recibido por', () => {
     });
   });
 
+  it('copia costos, precios y observaciones y recalcula subtotales y total al costo', async () => {
+    prisma.document.findUnique.mockResolvedValue({
+      ...makeSource('rec-1'),
+      documentItems: [
+        {
+          productId: 'p1',
+          quantity: 2,
+          unitCost: 5,
+          unitPrice: 0,
+          observaciones: null,
+        },
+        {
+          productId: 'p2',
+          quantity: 4,
+          unitCost: 3.5,
+          unitPrice: 9,
+          observaciones: 'talla M',
+        },
+      ],
+    });
+
+    await service.duplicatePurchase('cm-1', user);
+
+    const { data } = tx.document.create.mock.calls[0][0];
+    expect(data.documentItems.create).toEqual([
+      {
+        productId: 'p1',
+        quantity: 2,
+        unitCost: 5,
+        unitPrice: 0,
+        observaciones: undefined,
+        subtotal: 10,
+      },
+      {
+        productId: 'p2',
+        quantity: 4,
+        unitCost: 3.5,
+        unitPrice: 9,
+        observaciones: 'talla M',
+        subtotal: 14,
+      },
+    ]);
+    expect(data.total).toBe(24);
+    expect(data.status).toBe(DocumentStatus.draft);
+    expect(data.warehouseId).toBe('w1');
+  });
+
   it('valida con el receptor del original y lo guarda en la copia', async () => {
     prisma.document.findUnique.mockResolvedValue(makeSource('rec-1'));
     const validateCreate = jest.spyOn(strategy, 'validateCreate');
 
-    await service.duplicate('cm-1', user);
+    await service.duplicatePurchase('cm-1', user);
 
     expect(validateCreate).toHaveBeenCalledWith(
       expect.objectContaining({ receiverId: 'rec-1' }),
@@ -86,7 +133,7 @@ describe('DocumentConversionService.duplicate: recibido por', () => {
   it('rechaza duplicar una compra sin receptor y no crea nada', async () => {
     prisma.document.findUnique.mockResolvedValue(makeSource(null));
 
-    await expect(service.duplicate('cm-1', user)).rejects.toThrow(
+    await expect(service.duplicatePurchase('cm-1', user)).rejects.toThrow(
       new BadRequestException(
         'La compra requiere indicar quién recibió la mercancía',
       ),

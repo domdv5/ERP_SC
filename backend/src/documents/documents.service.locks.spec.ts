@@ -26,7 +26,6 @@ const makeSource = () => ({
       releasedQuantity: 0,
       convertedQuantity: 0,
       unitPrice: 10,
-      product: { code: 'PRD-1' },
     },
   ],
   derivedDocuments: [],
@@ -104,13 +103,17 @@ describe('DocumentsService: lock del documento antes de liberar o convertir', ()
     });
   });
 
-  describe('convert', () => {
+  describe('convertReservationToSale', () => {
     it('rechaza con 409 si una conversión concurrente ya creó una venta derivada activa', async () => {
       tx.$queryRaw.mockResolvedValue([{ status: DocumentStatus.confirmed }]);
       tx.document.count.mockResolvedValue(1);
 
       await expect(
-        conversionService.convert('pv-1', convertDto as never, user),
+        conversionService.convertReservationToSale(
+          'pv-1',
+          convertDto as never,
+          user,
+        ),
       ).rejects.toThrow(
         new ConflictException(
           'Este documento ya tiene una venta derivada activa. Anúlela antes de convertir de nuevo.',
@@ -124,7 +127,11 @@ describe('DocumentsService: lock del documento antes de liberar o convertir', ()
       tx.$queryRaw.mockResolvedValue([{ status: DocumentStatus.voided }]);
 
       await expect(
-        conversionService.convert('pv-1', convertDto as never, user),
+        conversionService.convertReservationToSale(
+          'pv-1',
+          convertDto as never,
+          user,
+        ),
       ).rejects.toThrow(ConflictException);
       expect(tx.document.create).not.toHaveBeenCalled();
     });
@@ -132,7 +139,11 @@ describe('DocumentsService: lock del documento antes de liberar o convertir', ()
     it('crea la venta derivada si no hay otra activa', async () => {
       tx.$queryRaw.mockResolvedValue([{ status: DocumentStatus.confirmed }]);
 
-      await conversionService.convert('pv-1', convertDto, user);
+      await conversionService.convertReservationToSale(
+        'pv-1',
+        convertDto,
+        user,
+      );
 
       expect(tx.document.count).toHaveBeenCalledWith({
         where: {
@@ -146,7 +157,11 @@ describe('DocumentsService: lock del documento antes de liberar o convertir', ()
     it('copia la sucursal del origen al documento derivado', async () => {
       tx.$queryRaw.mockResolvedValue([{ status: DocumentStatus.confirmed }]);
 
-      await conversionService.convert('pv-1', convertDto, user);
+      await conversionService.convertReservationToSale(
+        'pv-1',
+        convertDto,
+        user,
+      );
 
       expect(tx.document.create.mock.calls[0][0].data.customerBranchId).toBe(
         'br-1',
@@ -156,7 +171,11 @@ describe('DocumentsService: lock del documento antes de liberar o convertir', ()
     it('el borrador derivado nace sin formas de pago', async () => {
       tx.$queryRaw.mockResolvedValue([{ status: DocumentStatus.confirmed }]);
 
-      await conversionService.convert('pv-1', convertDto, user);
+      await conversionService.convertReservationToSale(
+        'pv-1',
+        convertDto,
+        user,
+      );
 
       const { data } = tx.document.create.mock.calls[0][0];
       expect(data).not.toHaveProperty('payments');
