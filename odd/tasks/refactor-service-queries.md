@@ -49,7 +49,7 @@ Rama `refactor/service-queries`. Cada etapa se planea en detalle (archivos, lín
 | TA6 | S8, L-TA6, L-TA6b | inline + verificadores | ✅ bfc58f2, d8cb5a7, a3df596, c7e2be0 |
 | TA7 | S9, L-TA7, L-TA7b, L-TA7c, L-TA7d, L-TA7e | inline + verificadores | ✅ PR #143 (merge 672da8e) |
 | TA8 | S10, L-TA8, L-TA8b–f | inline + verificadores | ✅ PR #145 (merge 2886566) |
-| TA9 | S11, L-TA9 | inline + verificadores | |
+| TA9 | S11, L-TA9, L-TA9b | inline + verificadores | ✅ d245a01, e7f6e88, cecf465, ed8f37c |
 | T3 | S2, S5 | plan pendiente de aprobación | |
 | T4 | S2, S6 | plan pendiente de aprobación | |
 
@@ -94,3 +94,4 @@ Rama `refactor/service-queries`. Cada etapa se planea en detalle (archivos, lín
 - L-TA8e (2026-12-21): review nativa sobre cd1499b..1fb067e (escalada ítem 1, lentes risk/resilience/reliability): aprobada y reconocida, lineage review-a4d07469adc0f01d.
 - L-TA8f (2026-12-21): Playwright 11/11 PASS ("se probó el ciclo completo"); PR #145 con CI verde, mergeado por el dueño (2886566). TA8 cerrada. Sigue `document-conversion` (adopta `DOCUMENT_WITH_ITEMS_INCLUDE`).
 - L-TA9 (2026-12-21): dueño eligió `document-conversion` entre los pendientes. Hallazgo antes de planear: `DOCUMENT_WITH_ITEMS_INCLUDE` trae pagos y tercero con perfiles que conversion no usa (2-3 lecturas extra por pedido). Dueño: "Constante propia, sin product (Recomendado)" y "Dale" al plan. Rama `refactor/document-conversion-service`.
+- L-TA9b (2026-12-21): foto 0 diferencias en 31 casos (main vs d245a01 y main vs ed8f37c); 19 mutaciones, 16 detectadas. Sobre las no detectadas, dueño: "Sí, agregá las 2" → e7f6e88 (pendiente y reglas del destino); M6 queda declarada (doble chequeo). Judgment Day (2 jueces): 0 graves; dueño: pruebas del total del duplicado y de la marca "convertido por" + todos los arreglos de nombres → cecf465 (`findPendingItemsOrThrow`, `DuplicateItemRow`, `pendingQuantity`, `saleDraft`/`draftData`, backend/CLAUDE.md). Review nativa (escalada ítem 4, lentes resilience/readability/reliability) sobre d245a01..cecf465: aprobada y reconocida (review-c8d7558a836bb0a7); 5 avisos no bloqueantes; dueño "Sí, aplicalos" → ed8f37c (total del duplicado vuelve a `computeTotal`, spec renombrada a `document-conversion.duplicate.spec.ts`, nombre en S11). Playwright 8/8 PASS ("se probó el ciclo completo"). Linaje review-280639ff2e2f58e0 (sobre d245a01) quedó abierto sin revisores. Detalle en `refactor-service-queries-evidencia.md`.
