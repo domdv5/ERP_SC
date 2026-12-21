@@ -2,7 +2,16 @@ import { useEffect, useState } from 'react'
 import { useDebounce } from 'use-debounce'
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { Package, BarChart2, CheckCircle2, Plus, Pencil, Trash2, RotateCcw } from 'lucide-react'
+import {
+  Package,
+  BarChart2,
+  CheckCircle2,
+  Plus,
+  Pencil,
+  Trash2,
+  RotateCcw,
+  Info,
+} from 'lucide-react'
 import {
   getProducts,
   getBrands,
@@ -25,11 +34,38 @@ import {
   DEFAULT_PAGE_SIZE,
   SegmentedToggle,
   FilterRow,
+  Tooltip,
 } from '@/components/shared'
 import type { CreateProductPayload, ProductListItem } from '../types'
-import { getStockQuantity } from '../products.rules'
+import { getAvailableToSell, getStockQuantity } from '../products.rules'
 import { formatCOP } from '@/lib/format'
 import { invalidateProducts } from '@/lib/invalidation'
+
+const HEADER_CELL = 'text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3'
+
+const LEADING_COLUMNS = [
+  { label: 'Código', align: 'text-left' },
+  { label: 'Descripción', align: 'text-left' },
+  { label: 'Marca', align: 'text-left' },
+  { label: 'Género', align: 'text-left' },
+  { label: 'Categoría', align: 'text-left' },
+  { label: 'Precio Venta', align: 'text-right' },
+]
+
+const TRAILING_COLUMNS = [
+  { label: 'Últ. Costo', align: 'text-right' },
+  { label: 'Costo Prom.', align: 'text-right' },
+  { label: 'Acciones', align: 'text-left' },
+]
+
+const GROUP_START = 'border-l border-ui-border dark:border-l-2 dark:border-ui-border-medium'
+const GROUP_HEADER = 'bg-surface-hover dark:bg-surface-raised'
+
+const AVAILABLE_HELP =
+  'Lo que se puede vender ya: Almacén − Preventa − En remisión. La Bodega no cuenta hasta trasladarla al Almacén.'
+
+const formatSubtracted = (quantity: number) =>
+  quantity > 0 ? `−${quantity.toLocaleString('es-CO')}` : quantity.toLocaleString('es-CO')
 
 export default function ProductsPage() {
   const queryClient = useQueryClient()
@@ -230,29 +266,53 @@ export default function ProductsPage() {
         {!isLoading && !isError && items.length > 0 && (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b-2 border-ui-border-medium">
-                  {[
-                    { label: 'Código', align: 'text-left' },
-                    { label: 'Descripción', align: 'text-left' },
-                    { label: 'Marca', align: 'text-left' },
-                    { label: 'Género', align: 'text-left' },
-                    { label: 'Categoría', align: 'text-left' },
-                    { label: 'Precio Venta', align: 'text-right' },
-                    { label: 'Almacén', align: 'text-right' },
-                    { label: 'Bodega', align: 'text-right' },
-                    { label: 'PREVENTA', align: 'text-right' },
-                    { label: 'EN REMISIÓN', align: 'text-right' },
-                    { label: 'Disponible', align: 'text-right' },
-                    { label: 'Últ. Costo', align: 'text-right' },
-                    { label: 'Costo Prom.', align: 'text-right' },
-                    { label: 'Acciones', align: 'text-left' },
-                  ].map((column) => (
-                    <th
-                      key={column.label}
-                      className={`${column.align} text-xs font-semibold text-content-faint uppercase tracking-wider px-5 py-3`}
-                    >
+              <thead className="border-b-2 border-ui-border-medium">
+                <tr>
+                  {LEADING_COLUMNS.map((column) => (
+                    <th key={column.label} rowSpan={2} className={`${column.align} ${HEADER_CELL}`}>
                       {column.label}
+                    </th>
+                  ))}
+                  <th
+                    colSpan={2}
+                    className={`text-center border-b border-ui-divide ${GROUP_START} ${GROUP_HEADER} ${HEADER_CELL}`}
+                  >
+                    Stock físico
+                  </th>
+                  <th
+                    colSpan={2}
+                    className={`text-center border-b border-ui-divide ${GROUP_START} ${GROUP_HEADER} ${HEADER_CELL}`}
+                  >
+                    Apartado
+                  </th>
+                  <th rowSpan={2} className={`text-right ${GROUP_START} ${HEADER_CELL}`}>
+                    <span className="inline-flex items-center gap-1">
+                      Disponible
+                      <Tooltip
+                        label={AVAILABLE_HELP}
+                        content={
+                          <span className="block w-56 whitespace-normal normal-case tracking-normal font-normal">
+                            {AVAILABLE_HELP}
+                          </span>
+                        }
+                      >
+                        <Info className="w-3.5 h-3.5" />
+                      </Tooltip>
+                    </span>
+                  </th>
+                  {TRAILING_COLUMNS.map((column) => (
+                    <th key={column.label} rowSpan={2} className={`${column.align} ${HEADER_CELL}`}>
+                      {column.label}
+                    </th>
+                  ))}
+                </tr>
+                <tr>
+                  {['Almacén', 'Bodega', 'Preventa', 'En remisión'].map((label, index) => (
+                    <th
+                      key={label}
+                      className={`text-right ${index % 2 === 0 ? GROUP_START : ''} ${GROUP_HEADER} ${HEADER_CELL}`}
+                    >
+                      {label}
                     </th>
                   ))}
                 </tr>
@@ -292,25 +352,29 @@ export default function ProductsPage() {
                     <td className="px-5 py-3.5 text-right text-content-secondary font-medium text-xs">
                       {formatCOP(product.salePrice)}
                     </td>
-                    <td className="px-5 py-3.5 text-right text-content-muted text-xs">
+                    <td
+                      className={`px-5 py-3.5 text-right text-content-muted text-xs ${GROUP_START}`}
+                    >
                       {getStockQuantity(product, 'Almacén').toLocaleString('es-CO')}
                     </td>
                     <td className="px-5 py-3.5 text-right text-content-muted text-xs">
                       {getStockQuantity(product, 'Bodega').toLocaleString('es-CO')}
                     </td>
-                    <td className="px-5 py-3.5 text-right text-content-muted text-xs">
-                      {product.reservedQuantity.toLocaleString('es-CO')}
+                    <td
+                      className={`px-5 py-3.5 text-right text-content-muted text-xs ${GROUP_START}`}
+                    >
+                      {formatSubtracted(product.reservedQuantity)}
                     </td>
                     <td className="px-5 py-3.5 text-right text-content-muted text-xs">
-                      {product.remisionQuantity.toLocaleString('es-CO')}
+                      {formatSubtracted(product.remisionQuantity)}
                     </td>
-                    <td className="px-5 py-3.5 text-right text-xs font-medium">
+                    <td className={`px-5 py-3.5 text-right text-xs font-medium ${GROUP_START}`}>
                       <span
                         className={
-                          product.availableStock < 0 ? 'text-red-500' : 'text-content-muted'
+                          getAvailableToSell(product) < 0 ? 'text-red-500' : 'text-content-muted'
                         }
                       >
-                        {product.availableStock.toLocaleString('es-CO')}
+                        {getAvailableToSell(product).toLocaleString('es-CO')}
                       </span>
                     </td>
                     <td className="px-5 py-3.5 text-right text-content-muted text-xs">
