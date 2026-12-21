@@ -90,7 +90,7 @@ export class DocumentsController {
     @Body() createDocumentDto: CreateDocumentDto,
     @Req() req: RequestWithUser,
   ) {
-    return this.documentsService.create(createDocumentDto, req.user);
+    return this.documentsService.createDraft(createDocumentDto, req.user);
   }
 
   @Patch(':id')
@@ -100,7 +100,7 @@ export class DocumentsController {
     @Body() updateDocumentDto: UpdateDocumentDto,
     @Req() req: RequestWithUser,
   ) {
-    return this.documentsService.update(id, updateDocumentDto, req.user);
+    return this.documentsService.updateDraft(id, updateDocumentDto, req.user);
   }
 
   @Post(':id/confirm')
@@ -110,7 +110,7 @@ export class DocumentsController {
     @Body() confirmDocumentDto: ConfirmDocumentDto,
     @Req() req: RequestWithUser,
   ) {
-    return this.documentsService.confirm(id, confirmDocumentDto, req.user);
+    return this.documentsService.confirmDraft(id, confirmDocumentDto, req.user);
   }
 
   @Post(':id/void')
@@ -165,12 +165,16 @@ export class DocumentsController {
     @Body() releaseItemsDto: ReleaseItemsDto,
     @Req() req: RequestWithUser,
   ) {
-    return this.documentsService.releaseItems(id, releaseItemsDto, req.user);
+    return this.documentsService.releaseReservedItems(
+      id,
+      releaseItemsDto,
+      req.user,
+    );
   }
 
   @Delete(':id')
   @PermissionCheckedInService()
   remove(@Param('id') id: string, @Req() req: RequestWithUser) {
-    return this.documentsService.remove(id, req.user);
+    return this.documentsService.deleteDraft(id, req.user);
   }
 }

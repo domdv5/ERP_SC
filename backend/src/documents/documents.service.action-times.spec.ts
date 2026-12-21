@@ -53,16 +53,16 @@ describe('DocumentsService: hora de cada acción', () => {
     tx.document.update.mockResolvedValue({ ...draft, derivedDocuments: [] });
   });
 
-  it('confirm guarda quién y cuándo confirmó', async () => {
-    await service.confirm('doc-1', undefined, user);
+  it('confirmDraft guarda quién y cuándo confirmó', async () => {
+    await service.confirmDraft('doc-1', undefined, user);
 
     const { data } = tx.document.updateMany.mock.calls[0][0];
     expect(data.confirmedById).toBe('u1');
     expect(data.confirmedAt).toBeInstanceOf(Date);
   });
 
-  it('update guarda quién y cuándo editó', async () => {
-    await service.update('doc-1', { notes: 'ajuste' }, user);
+  it('updateDraft guarda quién y cuándo editó', async () => {
+    await service.updateDraft('doc-1', { notes: 'ajuste' }, user);
 
     const { data } = tx.document.update.mock.calls[0][0];
     expect(data.updatedById).toBe('u1');

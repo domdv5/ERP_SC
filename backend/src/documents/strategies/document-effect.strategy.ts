@@ -4,13 +4,15 @@ import { CreateDocumentDto } from '@/documents/dto/index';
 import { SUPPLIER_PAYMENT_VOID_STATE } from '@/documents/helpers/supplier-payment-links.helpers';
 import { CUSTOMER_PAYMENT_VOID_STATE } from '@/documents/helpers/customer-payment-links.helpers';
 
-/** Documento con los includes que el service carga antes de confirmar. */
+/** Includes que el service carga antes de confirmar, liberar o buscar faltantes. */
+export const DOCUMENT_WITH_ITEMS_INCLUDE = {
+  documentItems: { include: { product: true } },
+  payments: true,
+  thirdParty: { include: { supplier: true, customer: true } },
+} satisfies Prisma.DocumentInclude;
+
 export type DocumentWithItems = Prisma.DocumentGetPayload<{
-  include: {
-    documentItems: { include: { product: true } };
-    payments: true;
-    thirdParty: { include: { supplier: true; customer: true } };
-  };
+  include: typeof DOCUMENT_WITH_ITEMS_INCLUDE;
 }>;
 
 /** Includes que carga DocumentVoidService; compartidos para tipar el documento que recibe undoEffects. */
