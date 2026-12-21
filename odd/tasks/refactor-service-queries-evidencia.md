@@ -233,3 +233,9 @@ Dos verificadores en paralelo sobre :5173 → :3000. 11/11 flujos PASS, con stoc
   - Si gana editar: editar 200 y confirmar **400 "Referencia a un registro que no existe"** (confirmar leyó los ítems viejos que editar borró; la transacción se deshace). Queda en borrador con 2 u. y kardex 0.
   - En los 16 intentos los ítems y el kardex cuadran. Mismos resultados en `main` y en la rama: ya era así.
 - Hallazgo previo (Bajo, para después): en la carrera el operador ve un mensaje genérico (500 o "registro que no existe") en vez de "Solo se pueden editar/confirmar documentos en borrador"; reintentar da el mensaje correcto. Datos de prueba: POS-000234 a 000252.
+
+### DVV con las otras modalidades (pedido del dueño, 2026-12-21)
+- Las 3 modalidades del enum (`saldo_a_favor`, `cambio_producto`, `devolucion_dinero`) en pantalla: crear → editar (cantidad y modalidad) → confirmar, PASS en los 3 casos. El stock vuelve exacto; `devolucion_dinero` no crea saldo a favor ni CxC ni recibo; el destino se vacía cuando la modalidad no es saldo a favor. Consola sin errores.
+- Por API, 5 secuencias (POS → DVV → PATCH → confirmar → detalle → confirmar otra vez 409) en `main` (:3001) y en la rama (:3000): 2.759 valores comparados, stock y registros de dinero (`customer_credit`, `accounts_receivable`, `customer_payment`, `document_payment`, `inventory_movements`) iguales. 0 diferencias.
+- No probado: `administracion` con cliente con sucursal (solo sin sucursal; en pantalla ya pasó en `e2e-stock`); anular estas DVV.
+- Datos: cliente `ZZ TA7 DVV Cliente 58770`, productos `ED587701`–`ED587706`, 13 POS y 13 DVV, 8 saldos a favor por $1.100.000. Scripts en `ta7/e2e-dvv/`.
