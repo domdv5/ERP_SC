@@ -8,10 +8,14 @@ describe('parseScanQuantity', () => {
     expect(parseScanQuantity('9999')).toBe(9999)
   })
 
-  it('rechaza 0, más de 9.999, vacío y decimales', () => {
+  it('el campo vacío vale 1', () => {
+    expect(parseScanQuantity('')).toBe(1)
+    expect(parseScanQuantity('  ')).toBe(1)
+  })
+
+  it('rechaza 0, más de 9.999 y decimales', () => {
     expect(parseScanQuantity('0')).toBeNull()
     expect(parseScanQuantity('10000')).toBeNull()
-    expect(parseScanQuantity('')).toBeNull()
     expect(parseScanQuantity('1.5')).toBeNull()
   })
 

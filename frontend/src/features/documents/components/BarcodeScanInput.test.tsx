@@ -74,13 +74,19 @@ afterEach(() => {
 })
 
 describe('BarcodeScanInput con cantidad', () => {
+  it('el campo arranca vacío con un 1 gris de fondo', () => {
+    const { quantity } = renderScanner()
+    expect(quantity.value).toBe('')
+    expect(quantity.placeholder).toBe('1')
+  })
+
   it('un producto nuevo entra con la cantidad escrita y la cantidad vuelve a 1', async () => {
     const { quantity, scan } = renderScanner()
     fireEvent.change(quantity, { target: { value: '12' } })
     typeCode(scan, 'EB685911')
     await waitFor(() => expect(rows).toHaveLength(1))
     expect(rows[0].quantity).toBe(12)
-    expect(quantity.value).toBe('1')
+    expect(quantity.value).toBe('')
   })
 
   it('un producto que ya está en la lista suma la cantidad escrita', async () => {
@@ -123,15 +129,7 @@ describe('BarcodeScanInput con cantidad', () => {
     scanFromQuantity(quantity, scan, 'EB685911')
     await waitFor(() => expect(rows).toHaveLength(1))
     expect(rows[0]).toMatchObject({ productCode: 'EB685911', quantity: 12 })
-    expect(quantity.value).toBe('1')
-  })
-
-  it('después de una lectura, el primer número digitado reemplaza el 1', async () => {
-    const { quantity, scan } = renderScanner()
-    typeCode(scan, 'AAA1')
-    await waitFor(() => expect(rows).toHaveLength(1))
-    fireEvent.keyDown(quantity, { key: '3' })
-    expect(quantity.value).toBe('3')
+    expect(quantity.value).toBe('')
   })
 
   it('una cantidad fuera de rango no agrega nada y avisa', async () => {
@@ -139,7 +137,7 @@ describe('BarcodeScanInput con cantidad', () => {
     fireEvent.change(quantity, { target: { value: '12000' } })
     scanFromQuantity(quantity, scan, 'EB685911')
     expect(toast.error).toHaveBeenCalledWith('Cantidad no válida')
-    expect(quantity.value).toBe('1')
+    expect(quantity.value).toBe('')
     expect(rows).toHaveLength(0)
     expect(getProductByCode).not.toHaveBeenCalled()
   })

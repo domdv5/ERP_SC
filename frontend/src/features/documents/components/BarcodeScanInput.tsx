@@ -59,9 +59,8 @@ export const BarcodeScanInput = forwardRef<BarcodeScanInputHandle, BarcodeScanIn
   ) {
     const inputRef = useRef<HTMLInputElement>(null)
     const quantityRef = useRef<HTMLInputElement>(null)
-    const [quantityText, setQuantityText] = useState('1')
-    // El 1 por defecto se reemplaza con el primer número digitado, no se le agrega detrás
-    const quantityTypedRef = useRef(false)
+    // Vacío con un 1 gris de fondo: vacío vale 1 y nunca hay que borrar nada para digitar otra cantidad
+    const [quantityText, setQuantityText] = useState('')
 
     // El operador digita la cantidad y después pistolea: el foco vive en Cantidad
     useImperativeHandle(ref, () => ({
@@ -156,8 +155,7 @@ export const BarcodeScanInput = forwardRef<BarcodeScanInputHandle, BarcodeScanIn
     )
 
     const resetQuantity = () => {
-      quantityTypedRef.current = false
-      setQuantityText('1')
+      setQuantityText('')
       quantityRef.current?.focus()
     }
 
@@ -173,16 +171,7 @@ export const BarcodeScanInput = forwardRef<BarcodeScanInputHandle, BarcodeScanIn
         return
       }
       if (event.key.length !== 1) return
-      if (/\d/.test(event.key)) {
-        if (quantityTypedRef.current) return
-        event.preventDefault()
-        quantityTypedRef.current = true
-        const input = event.currentTarget
-        input.value = event.key
-        input.setSelectionRange(1, 1)
-        setQuantityText(event.key)
-        return
-      }
+      if (/\d/.test(event.key)) return
       // Los códigos empiezan con letra: desde ahí lo que llega es el código, no la cantidad
       event.preventDefault()
       if (!inputRef.current) return
@@ -226,14 +215,12 @@ export const BarcodeScanInput = forwardRef<BarcodeScanInputHandle, BarcodeScanIn
               type="text"
               inputMode="numeric"
               value={quantityText}
-              onChange={(event) => {
-                quantityTypedRef.current = true
-                setQuantityText(event.target.value)
-              }}
+              onChange={(event) => setQuantityText(event.target.value)}
+              placeholder="1"
               onKeyDown={handleQuantityKeyDown}
               autoComplete="off"
               disabled={disabled}
-              className="input-hard w-full px-3 py-2.5 sm:py-2 text-sm text-right disabled:opacity-50 disabled:cursor-not-allowed"
+              className="input-hard w-full px-3 py-2.5 sm:py-2 text-sm text-right placeholder:text-content-faint disabled:opacity-50 disabled:cursor-not-allowed"
             />
           </div>
           <div className="flex-1 min-w-0">
