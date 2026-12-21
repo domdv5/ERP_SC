@@ -352,7 +352,7 @@ export class DocumentVoidService {
     }
   }
 
-  // Re-chequeo con FOR UPDATE (mismo orden que SupplierPaymentsService) por si un egreso concurrente pagó esto entre el chequeo de arriba y acá.
+  // Bloquea antes de assertStillUnpaid (mismo orden que SupplierPaymentsService): sin el lock, un egreso o recibo concurrente se cuela entre el chequeo previo y el borrado.
   private async lockAccountsAndCredits(
     tx: Prisma.TransactionClient,
     id: string,
