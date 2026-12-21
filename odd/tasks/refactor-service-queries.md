@@ -47,7 +47,7 @@ Rama `refactor/service-queries`. Cada etapa se planea en detalle (archivos, lín
 | TA5 | S7 (warehouses, zones, bins, system-config), L-TA5, L-TA5b | inline | ✅ PR #138 (merge 9f794bb) |
 | TA6 | S8, L-TA6, L-TA6b | inline + verificadores | ✅ bfc58f2, d8cb5a7, a3df596, c7e2be0 |
 | TA7 | S9, L-TA7, L-TA7b, L-TA7c, L-TA7d, L-TA7e | inline + verificadores | ✅ PR #143 (merge 672da8e) |
-| TA8 | S10, L-TA8, L-TA8b–e | inline + verificadores | d34885c, e1160a6, 5d430ac, 1fb067e; un solo PR (~960 l., casi todo reindentado) |
+| TA8 | S10, L-TA8, L-TA8b–f | inline + verificadores | ✅ PR #145 (merge 2886566) |
 | T3 | S2, S5 | plan pendiente de aprobación | |
 | T4 | S2, S6 | plan pendiente de aprobación | |
 
@@ -90,3 +90,4 @@ Rama `refactor/service-queries`. Cada etapa se planea en detalle (archivos, lín
 - L-TA8c (2026-12-21): foto de la API 0 diferencias en 191 casos; 17/17 mutaciones detectadas, M12 (borrar CxP/CxC antes que su historial) solo por la foto. Dueño: "Agregar la prueba" → 2 pruebas jest (egresos y recibos), RED con M12 (2 fallan), GREEN 455/455.
 - L-TA8d (2026-12-21): Judgment Day (2 jueces, cd1499b..5d430ac): 0 graves. Ambos: backend/CLAUDE.md seguía diciendo `void` y el comentario del FOR UPDATE quedó lejos del re-chequeo → 1fb067e. Ambos (sugerencias): prueba del orden de borrado para notas crédito/saldos a favor → dueño: "No, dejarla declarada"; campo PAGADO (`paidAmount?`) opcional en el chequeo de pagos → dueño (con captura de la columna PAGADO): "No, dejarlo como estaba". Un solo juez: `customer_credit` sin FOR UPDATE (ya venía así) y `id`+`document` duplicados en los pasos → info.
 - L-TA8e (2026-12-21): review nativa sobre cd1499b..1fb067e (escalada ítem 1, lentes risk/resilience/reliability): aprobada y reconocida, lineage review-a4d07469adc0f01d.
+- L-TA8f (2026-12-21): Playwright 11/11 PASS ("se probó el ciclo completo"); PR #145 con CI verde, mergeado por el dueño (2886566). TA8 cerrada. Sigue `document-conversion` (adopta `DOCUMENT_WITH_ITEMS_INCLUDE`).
