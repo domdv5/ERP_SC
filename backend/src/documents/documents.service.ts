@@ -136,6 +136,7 @@ export class DocumentsService {
     });
     const amounts = items && computeAmounts(items, document.type);
     const strategy = this.effectsRegistry.get(document.type);
+    const newDate = resolveDocumentDate(strategy.usesTodayDate, fields.date);
     const now = new Date();
 
     // Al editar un borrador no se vuelven a correr las validaciones de creación.
@@ -158,6 +159,7 @@ export class DocumentsService {
         data: this.buildDraftChange(document, fields, {
           strategy,
           amounts,
+          newDate,
           userId: user.sub,
           now,
         }),
@@ -377,7 +379,7 @@ export class DocumentsService {
       supplierInvoiceNumber: dto.supplierInvoiceNumber?.trim() || null,
       sourceDocumentId: dto.sourceDocumentId ?? null,
       idempotencyKey: dto.idempotencyKey ?? null,
-      payments: dto.payments && { create: dto.payments },
+      ...(dto.payments && { payments: { create: dto.payments } }),
       documentItems: {
         create: this.buildItemRows(dto.items, amounts, strategy, now),
       },
@@ -430,17 +432,19 @@ export class DocumentsService {
     {
       strategy,
       amounts,
+      newDate,
       userId,
       now,
     }: {
       strategy: DocumentEffectStrategy;
       amounts: DocumentAmounts | undefined;
+      newDate: Date | undefined;
       userId: string;
       now: Date;
     },
   ) {
     const {
-      date,
+      date: _date,
       supplierInvoiceNumber,
       receiverId,
       customerBranchId,
@@ -465,7 +469,6 @@ export class DocumentsService {
     if (strategy.tracksCustomerBranch && customerBranchId !== undefined) {
       change.customerBranchId = customerBranchId;
     }
-    const newDate = resolveDocumentDate(strategy.usesTodayDate, date);
     if (newDate) change.date = newDate;
     if (supplierInvoiceNumber !== undefined) {
       change.supplierInvoiceNumber = supplierInvoiceNumber.trim() || null;

@@ -165,7 +165,7 @@ export class CreateDocumentDto {
   @Type(() => AppliedCustomerCreditDto)
   customerCredits?: AppliedCustomerCreditDto[];
 
-  // La genera el frontend al abrir el formulario; un reintento con la misma clave no duplica si el pedido coincide (ver DocumentsService.create).
+  // La genera el frontend al abrir el formulario; un reintento con la misma clave no duplica si el pedido coincide (ver DocumentsService.createDraft).
   @IsOptional()
   @IsUUID()
   idempotencyKey?: string;
