@@ -80,12 +80,12 @@ describe('DocumentsService: lock del documento antes de liberar o convertir', ()
       .mockResolvedValue({} as never);
   });
 
-  describe('releaseItems', () => {
+  describe('releaseReservedItems', () => {
     it('rechaza con 409 si una anulación concurrente dejó el documento anulado', async () => {
       tx.$queryRaw.mockResolvedValue([{ status: DocumentStatus.voided }]);
 
       await expect(
-        service.releaseItems('pv-1', releaseDto, user),
+        service.releaseReservedItems('pv-1', releaseDto, user),
       ).rejects.toThrow(
         new ConflictException(
           'Solo se pueden liberar reservas de documentos confirmados',
@@ -97,7 +97,7 @@ describe('DocumentsService: lock del documento antes de liberar o convertir', ()
     it('libera si el documento sigue confirmado tras el lock', async () => {
       tx.$queryRaw.mockResolvedValue([{ status: DocumentStatus.confirmed }]);
 
-      await service.releaseItems('pv-1', releaseDto, user);
+      await service.releaseReservedItems('pv-1', releaseDto, user);
 
       expect(tx.$queryRaw).toHaveBeenCalledTimes(1);
       expect(releaseItems).toHaveBeenCalledTimes(1);

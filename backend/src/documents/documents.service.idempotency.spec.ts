@@ -88,7 +88,7 @@ const uniqueKeyError = () =>
     meta: { target: ['idempotency_key'] },
   });
 
-describe('DocumentsService.create: clave para no duplicar al reintentar', () => {
+describe('DocumentsService.createDraft: clave para no duplicar al reintentar', () => {
   const tx = { document: { create: jest.fn() } };
   const prisma = {
     document: { findUnique: jest.fn() },
@@ -121,7 +121,7 @@ describe('DocumentsService.create: clave para no duplicar al reintentar', () => 
   });
 
   it('sin clave crea el documento como siempre y no busca por clave', async () => {
-    const result = await service.create(makeDto(), user);
+    const result = await service.createDraft(makeDto(), user);
 
     expect(result.id).toBe('new-doc');
     expect(tx.document.create).toHaveBeenCalledTimes(1);
@@ -130,13 +130,16 @@ describe('DocumentsService.create: clave para no duplicar al reintentar', () => 
   });
 
   it('en un tipo distinto de compra no guarda receiverId', async () => {
-    await service.create(makeDto({ receiverId: 'r1' }), user);
+    await service.createDraft(makeDto({ receiverId: 'r1' }), user);
 
     expect(tx.document.create.mock.calls[0][0].data.receiverId).toBeUndefined();
   });
 
   it('con una clave nueva crea el documento y guarda la clave', async () => {
-    const result = await service.create(makeDto({ idempotencyKey: KEY }), user);
+    const result = await service.createDraft(
+      makeDto({ idempotencyKey: KEY }),
+      user,
+    );
 
     expect(result.id).toBe('new-doc');
     expect(tx.document.create).toHaveBeenCalledTimes(1);
@@ -146,7 +149,10 @@ describe('DocumentsService.create: clave para no duplicar al reintentar', () => 
   it('con una clave ya usada y el mismo pedido devuelve el documento existente sin crear otro', async () => {
     prisma.document.findUnique.mockResolvedValue(makeExisting());
 
-    const result = await service.create(makeDto({ idempotencyKey: KEY }), user);
+    const result = await service.createDraft(
+      makeDto({ idempotencyKey: KEY }),
+      user,
+    );
 
     expect(result.id).toBe('doc-1');
     expect(tx.document.create).not.toHaveBeenCalled();
@@ -237,7 +243,7 @@ describe('DocumentsService.create: clave para no duplicar al reintentar', () => 
       prisma.document.findUnique.mockResolvedValue(makeExisting(overrides));
 
       await expect(
-        service.create(makeDto({ idempotencyKey: KEY }), user),
+        service.createDraft(makeDto({ idempotencyKey: KEY }), user),
       ).rejects.toThrow(new ConflictException(DUPLICATE_MESSAGE));
       expect(tx.document.create).not.toHaveBeenCalled();
     },
@@ -249,7 +255,10 @@ describe('DocumentsService.create: clave para no duplicar al reintentar', () => 
       .mockResolvedValueOnce(makeExisting());
     tx.document.create.mockRejectedValue(uniqueKeyError());
 
-    const result = await service.create(makeDto({ idempotencyKey: KEY }), user);
+    const result = await service.createDraft(
+      makeDto({ idempotencyKey: KEY }),
+      user,
+    );
 
     expect(result.id).toBe('doc-1');
   });
@@ -261,7 +270,7 @@ describe('DocumentsService.create: clave para no duplicar al reintentar', () => 
     tx.document.create.mockRejectedValue(uniqueKeyError());
 
     await expect(
-      service.create(makeDto({ idempotencyKey: KEY }), user),
+      service.createDraft(makeDto({ idempotencyKey: KEY }), user),
     ).rejects.toThrow(new ConflictException(DUPLICATE_MESSAGE));
   });
 });
@@ -362,7 +371,7 @@ describe('isSameDocumentRequest: fecha fijada por el servidor', () => {
   });
 });
 
-describe('DocumentsService.create: customerBranchId solo en ventas', () => {
+describe('DocumentsService.createDraft: customerBranchId solo en ventas', () => {
   const tx = { document: { create: jest.fn() } };
   const prisma = {
     document: { findUnique: jest.fn() },
@@ -394,7 +403,7 @@ describe('DocumentsService.create: customerBranchId solo en ventas', () => {
   });
 
   it('guarda la sucursal en una venta', async () => {
-    await service.create(makeDto({ customerBranchId: 'b1' }), user);
+    await service.createDraft(makeDto({ customerBranchId: 'b1' }), user);
 
     expect(tx.document.create.mock.calls[0][0].data.customerBranchId).toBe(
       'b1',
@@ -407,7 +416,7 @@ describe('DocumentsService.create: customerBranchId solo en ventas', () => {
       permissions: ['document.create.CM'],
     } as unknown as JwtPayload;
 
-    await service.create(
+    await service.createDraft(
       makeDto({ type: DocumentType.CM, customerBranchId: 'b1' }),
       cmUser,
     );

@@ -170,3 +170,72 @@ Consola sin errores; solo los 400 esperados de las pruebas de validación. Casos
 
 Qué no se probó: promedio de días con decimal y alerta de más de 7 días (todos los casos son de hoy, Bajo); páginas siguientes a la 1 (Medio); bodega "Bodega" con casos (no hay, Medio); usuario sin permiso de cerrar/reabrir (Medio); 375/768 px (Bajo); paginación del libro oficial (solo 3 productos, Bajo).
 
+
+## TA7 — documents.service (foto de la API, mutaciones, pantalla)
+
+Fecha: 2026-12-21, rama `refactor/documents-service` (c5107e5 refactor, 9f8b9a3 arreglos de Judgment Day, e2677ed pruebas). Scripts y salidas fuera del repo, en `C:/Users/ANDRES~1/AppData/Local/Temp/gpn8zokA/ta7/` (`snapshot/`, `mutations/`, `e2e-sales/`, `e2e-stock/`).
+
+### Foto de la API
+- `main` compilado (`dist` copiado) corriendo en :3001 y la rama en :3000, misma base de dev. `write-scenario.mjs` crea sus datos por corrida (4 productos, 1 bulto, ~31 documentos) y normaliza ids, números por tipo, horas y fecha de hoy; el stock va como diferencia contra el inicio.
+- 280 casos por corrida (232 HTTP + 48 lecturas SQL): crear los 12 tipos (y PE → 400), clave contra duplicados, editar cada rama (ítems, pagos, `refundMethod`/`creditUsableIn` en 5 combinaciones, receptor y sucursal en tipos que los guardan y que no, fecha, factura), faltantes, confirmar los 12 tipos (PV→POS y REM→COT consumen la reserva, POS con saldo a favor), liberar parcial y total, borrar; errores 400/403/404/409. Después de cada confirmación y liberación: kardex, CxP, CxC, saldos a favor y aplicaciones, stock por bodega y bulto, reservas e invariante.
+- W1 = W2 (main, línea base) y W1 = W3 = W4 (rama): 0 diferencias. Después de los arreglos, W1 = W5: 0 diferencias.
+- `payments: null` (caso que no está en la foto): main 201, rama tras 9f8b9a3 201 (antes del arreglo daba 400).
+
+### Judgment Day (jd-judge-a, jd-judge-b, ciegos sobre c5107e5)
+- Única diferencia de comportamiento, hallada por los dos: `payments: dto.payments && {...}` mandaba `null` a Prisma → 400. Arreglado en 9f8b9a3 volviendo al spread.
+- La fecha al editar se calculaba dentro de la transacción (solo cambia al cruzar medianoche): vuelve a calcularse antes, en 9f8b9a3.
+- Documentación con nombres viejos en `backend/CLAUDE.md` y el DTO: corregida en 9f8b9a3.
+- Hueco de pruebas jest (ya existía): el dueño eligió agregar 3 pruebas críticas (e2677ed).
+
+### Mutaciones
+Cada una se aplicó sola sobre c5107e5, se midió con jest de `src/documents` y con la foto (contra W1), y el archivo se restauró byte a byte.
+
+| Id | Regla rota | jest | Foto | Veredicto |
+|---|---|---|---|---|
+| M1 | claim sin chequeo `count === 0` | DETECTADA (prueba nueva e2677ed) | NO (carrera) | DETECTADA |
+| M2 | no consume la reserva del origen | DETECTADA (prueba nueva) | DETECTADA (18) | DETECTADA |
+| M3 | T usa la tienda | NO | DETECTADA (132) | DETECTADA |
+| M4 | otros tipos usan la bodega pedida | NO | DETECTADA (corta la corrida en REM→COT) | DETECTADA |
+| M5 | `creditUsableIn` solo con `refundMethod` | NO | DETECTADA (1) | DETECTADA |
+| M6 | receptor en tipos que no lo usan | DETECTADA (prueba nueva) | DETECTADA (2) | DETECTADA |
+| M7 | sucursal al editar en tipos que no la usan | DETECTADA (prueba nueva) | DETECTADA (7) | DETECTADA |
+| M8 | carrera de idempotencia sin ganador | DETECTADA | NO (carrera) | DETECTADA |
+| M9 | liberar sin re-chequeo bajo lock | DETECTADA | NO (carrera) | DETECTADA |
+| M10 | `unitCost` omitido ≠ 0 | NO | DETECTADA (146) | DETECTADA |
+| M11 | `addedAt` ignora la estrategia | NO | DETECTADA (9) | DETECTADA |
+| M12 | editar acepta no borrador | NO | DETECTADA (6) | DETECTADA |
+| M13 | confirmar sin chequeo previo de borrador | NO | NO | NO DETECTADA: el claim da el mismo 409 |
+| M14 | borrar acepta no borrador | NO | DETECTADA (4) | DETECTADA |
+| M15 | confirmar sin ítems | NO | DETECTADA (6) | DETECTADA |
+| M16 | liberar sin chequeo previo de confirmado | NO | NO | NO DETECTADA: el re-chequeo bajo lock da el mismo 409 |
+| M17 | factura sin trim al editar | NO | DETECTADA (1) | DETECTADA |
+| M18 | sucursal al crear en tipos que no la usan | DETECTADA | DETECTADA (14) | DETECTADA |
+| M19 | editar pagos no borra los anteriores | DETECTADA | DETECTADA (74) | DETECTADA |
+| M20 | fecha nueva ignorada al editar | NO | DETECTADA (4) | DETECTADA |
+| M21 | confirmar no fija la fecha de hoy | NO | NO | NO DETECTADA: los borradores de la corrida ya son de hoy |
+| M22 | totales no se recalculan al editar ítems | NO | DETECTADA (9) | DETECTADA |
+
+jest 1000/1000 (97 suites), `tsc --noEmit` OK, build OK.
+
+### Prueba en pantalla (Playwright, hábito 8)
+Dos verificadores en paralelo sobre :5173 → :3000. 11/11 flujos PASS, con stock y plata iguales a la API:
+- Ventas (`e2e-sales`): POS con faltante → editar → confirmar; COT con saldo a favor (CxC 150.000 = 200.000 − 50.000); PV crear/editar/confirmar/liberar 2 y 3 (disponible 10→5→7→10); REM → POS (reserva consumida sin doble descuento); PV → COT; confirmar dos veces (409) y editar confirmado (409).
+- Stock (`e2e-stock`): CM con receptor, factura recortada y edición (CxP 402.000); DVV con saldo a favor (194.000); T Almacén→Bodega→Almacén con bulto (invariante 8=8 y 5=5); EAI (promedio 30.800) y SAJ; borrar borrador con 2 pagos (0 filas).
+- Consola: solo los 409 esperados y un 404 al volver de borrar (frontend sin cambios).
+- No se probó: comparación en vivo contra `main` en pantalla (sí en la foto de la API); traslado Bodega→Bodega (hay una sola con bultos); DVV con cambio o devolución de dinero; venta oficial, cupo de crédito y usuarios sin permiso en pantalla (sí en la foto los 403).
+- Hallazgos previos (no de esta rama): SAJ guarda total 0 y costo 0 en el ítem (el movimiento sí lleva el costo); el aviso "Convertir a esta venta" sigue visible después de convertir.
+- Datos que quedaron: productos `T7<RUN>n` de 6 corridas de la foto, `EA758531`–`EA758535`, `EB685911`–`EB685912`; documentos CM-000137/138, DVV-000086/87, POS-000229/230/231, COT-000103/104, PV-000169–172 (171 y 172 con 1 u. reservada), REM-000094, T-000103/105, EAI-000137, SAJ-000081; terceros "ZZ TA7 …", usuario `zzta7_limitado`.
+
+### Editar y confirmar a la vez (pedido del dueño, 2026-12-21)
+- A mano, dos pestañas sobre POS-000234: el dueño editó y confirmó; quedó 5 en ítems y 5 en kardex. Funcionó.
+- Al mismo instante (`race-many.mjs`, borrador POS nuevo por intento, editar 1→2 u. y confirmar en paralelo), `main` en :3001 contra la rama en :3000, 8 intentos en cada uno:
+  - Si gana confirmar: confirmar 201 y editar **500 "Error de base de datos"** (deadlock P2034 de Postgres). Queda confirmado con 1 u. y kardex 1.
+  - Si gana editar: editar 200 y confirmar **400 "Referencia a un registro que no existe"** (confirmar leyó los ítems viejos que editar borró; la transacción se deshace). Queda en borrador con 2 u. y kardex 0.
+  - En los 16 intentos los ítems y el kardex cuadran. Mismos resultados en `main` y en la rama: ya era así.
+- Hallazgo previo (Bajo, para después): en la carrera el operador ve un mensaje genérico (500 o "registro que no existe") en vez de "Solo se pueden editar/confirmar documentos en borrador"; reintentar da el mensaje correcto. Datos de prueba: POS-000234 a 000252.
+
+### DVV con las otras modalidades (pedido del dueño, 2026-12-21)
+- Las 3 modalidades del enum (`saldo_a_favor`, `cambio_producto`, `devolucion_dinero`) en pantalla: crear → editar (cantidad y modalidad) → confirmar, PASS en los 3 casos. El stock vuelve exacto; `devolucion_dinero` no crea saldo a favor ni CxC ni recibo; el destino se vacía cuando la modalidad no es saldo a favor. Consola sin errores.
+- Por API, 5 secuencias (POS → DVV → PATCH → confirmar → detalle → confirmar otra vez 409) en `main` (:3001) y en la rama (:3000): 2.759 valores comparados, stock y registros de dinero (`customer_credit`, `accounts_receivable`, `customer_payment`, `document_payment`, `inventory_movements`) iguales. 0 diferencias.
+- No probado: `administracion` con cliente con sucursal (solo sin sucursal; en pantalla ya pasó en `e2e-stock`); anular estas DVV.
+- Datos: cliente `ZZ TA7 DVV Cliente 58770`, productos `ED587701`–`ED587706`, 13 POS y 13 DVV, 8 saldos a favor por $1.100.000. Scripts en `ta7/e2e-dvv/`.

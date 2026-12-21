@@ -50,13 +50,13 @@ describe('DocumentsService: formas de pago del borrador', () => {
     tx.document.update.mockResolvedValue({ ...draft, derivedDocuments: [] });
   });
 
-  it('update reemplaza las líneas de pago y no las manda como columna', async () => {
+  it('updateDraft reemplaza las líneas de pago y no las manda como columna', async () => {
     const payments = [
       { method: 'efectivo_almacen', amount: 60000 },
       { method: 'consignacion_almacen', amount: 40000 },
     ];
 
-    await service.update('doc-1', { payments } as never, user);
+    await service.updateDraft('doc-1', { payments } as never, user);
 
     expect(tx.documentPayment.deleteMany).toHaveBeenCalledWith({
       where: { documentId: 'doc-1' },
@@ -69,15 +69,15 @@ describe('DocumentsService: formas de pago del borrador', () => {
     );
   });
 
-  it('update sin payments no toca las líneas de pago', async () => {
-    await service.update('doc-1', { notes: 'ajuste' }, user);
+  it('updateDraft sin payments no toca las líneas de pago', async () => {
+    await service.updateDraft('doc-1', { notes: 'ajuste' }, user);
 
     expect(tx.documentPayment.deleteMany).not.toHaveBeenCalled();
     expect(tx.documentPayment.createMany).not.toHaveBeenCalled();
   });
 
-  it('remove borra las líneas de pago antes del documento', async () => {
-    await service.remove('doc-1', user);
+  it('deleteDraft borra las líneas de pago antes del documento', async () => {
+    await service.deleteDraft('doc-1', user);
 
     expect(tx.documentPayment.deleteMany).toHaveBeenCalledWith({
       where: { documentId: 'doc-1' },

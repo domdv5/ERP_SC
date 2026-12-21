@@ -90,9 +90,9 @@ describe('permiso por tipo de documento en el service', () => {
     );
   });
 
-  it('create sin document.create.{TIPO} → 403 y no escribe nada', async () => {
+  it('createDraft sin document.create.{TIPO} → 403 y no escribe nada', async () => {
     await expect(
-      service.create(
+      service.createDraft(
         { type: DocumentType.CM, items: [] } as never,
         userWithoutPermission,
       ),
@@ -101,39 +101,39 @@ describe('permiso por tipo de documento en el service', () => {
     expectNothingWritten();
   });
 
-  it('update sin document.create.{TIPO} → 403 y no escribe nada', async () => {
+  it('updateDraft sin document.create.{TIPO} → 403 y no escribe nada', async () => {
     loadDocument(DocumentType.CM);
 
     await expect(
-      service.update('doc-1', {} as never, userWithoutPermission),
+      service.updateDraft('doc-1', {} as never, userWithoutPermission),
     ).rejects.toThrow(ForbiddenException);
     expectNothingWritten();
   });
 
-  it('confirm sin document.create.{TIPO} → 403 y no escribe nada', async () => {
+  it('confirmDraft sin document.create.{TIPO} → 403 y no escribe nada', async () => {
     loadDocument(DocumentType.CM);
 
     await expect(
-      service.confirm('doc-1', undefined, userWithoutPermission),
+      service.confirmDraft('doc-1', undefined, userWithoutPermission),
     ).rejects.toThrow(ForbiddenException);
     expectNothingWritten();
   });
 
-  it('remove sin document.create.{TIPO} → 403 y no borra nada', async () => {
+  it('deleteDraft sin document.create.{TIPO} → 403 y no borra nada', async () => {
     loadDocument(DocumentType.CM);
 
     await expect(
-      service.remove('doc-1', userWithoutPermission),
+      service.deleteDraft('doc-1', userWithoutPermission),
     ).rejects.toThrow(ForbiddenException);
     expectNothingWritten();
   });
 
-  it('releaseItems sin document.release.{TIPO} → 403 y no libera nada', async () => {
+  it('releaseReservedItems sin document.release.{TIPO} → 403 y no libera nada', async () => {
     loadDocument(DocumentType.PV, DocumentStatus.confirmed);
     const user = makeUser(['document.create.PV', 'document.convert.PV']);
 
     await expect(
-      service.releaseItems(
+      service.releaseReservedItems(
         'doc-1',
         { items: [{ documentItemId: 'i1', quantity: 1 }] } as never,
         user,
