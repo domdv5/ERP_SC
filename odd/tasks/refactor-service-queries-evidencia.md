@@ -225,3 +225,11 @@ Dos verificadores en paralelo sobre :5173 → :3000. 11/11 flujos PASS, con stoc
 - No se probó: comparación en vivo contra `main` en pantalla (sí en la foto de la API); traslado Bodega→Bodega (hay una sola con bultos); DVV con cambio o devolución de dinero; venta oficial, cupo de crédito y usuarios sin permiso en pantalla (sí en la foto los 403).
 - Hallazgos previos (no de esta rama): SAJ guarda total 0 y costo 0 en el ítem (el movimiento sí lleva el costo); el aviso "Convertir a esta venta" sigue visible después de convertir.
 - Datos que quedaron: productos `T7<RUN>n` de 6 corridas de la foto, `EA758531`–`EA758535`, `EB685911`–`EB685912`; documentos CM-000137/138, DVV-000086/87, POS-000229/230/231, COT-000103/104, PV-000169–172 (171 y 172 con 1 u. reservada), REM-000094, T-000103/105, EAI-000137, SAJ-000081; terceros "ZZ TA7 …", usuario `zzta7_limitado`.
+
+### Editar y confirmar a la vez (pedido del dueño, 2026-12-21)
+- A mano, dos pestañas sobre POS-000234: el dueño editó y confirmó; quedó 5 en ítems y 5 en kardex. Funcionó.
+- Al mismo instante (`race-many.mjs`, borrador POS nuevo por intento, editar 1→2 u. y confirmar en paralelo), `main` en :3001 contra la rama en :3000, 8 intentos en cada uno:
+  - Si gana confirmar: confirmar 201 y editar **500 "Error de base de datos"** (deadlock P2034 de Postgres). Queda confirmado con 1 u. y kardex 1.
+  - Si gana editar: editar 200 y confirmar **400 "Referencia a un registro que no existe"** (confirmar leyó los ítems viejos que editar borró; la transacción se deshace). Queda en borrador con 2 u. y kardex 0.
+  - En los 16 intentos los ítems y el kardex cuadran. Mismos resultados en `main` y en la rama: ya era así.
+- Hallazgo previo (Bajo, para después): en la carrera el operador ve un mensaje genérico (500 o "registro que no existe") en vez de "Solo se pueden editar/confirmar documentos en borrador"; reintentar da el mensaje correcto. Datos de prueba: POS-000234 a 000252.
