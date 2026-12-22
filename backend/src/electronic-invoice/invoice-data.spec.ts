@@ -43,6 +43,17 @@ describe('buildInvoiceData', () => {
     expect(data.customer.identification).toBe('890942766-4');
   });
 
+  it('un NIT viejo guardado con su dígito se envía igual', () => {
+    const thirdParty = {
+      ...sale().thirdParty!,
+      documentNumber: '890942766-4',
+    };
+
+    expect(buildInvoiceData(sale({ thirdParty })).customer.identification).toBe(
+      '890942766-4',
+    );
+  });
+
   it('usa los valores guardados de cada línea, sin recalcular el IVA', () => {
     const data = buildInvoiceData(sale());
 

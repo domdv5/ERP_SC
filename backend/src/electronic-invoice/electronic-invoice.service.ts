@@ -63,6 +63,21 @@ function isBeingSent(invoice: {
   return Date.now() - (invoice.lastAttemptAt?.getTime() ?? 0) < CLAIM_MS;
 }
 
+// Con un registro en duda, repetirlo antes de tiempo puede facturar dos veces
+function nextRetryAt(invoice: {
+  cufe: string | null;
+  lastResponseCode: string | null;
+  lastAttemptAt: Date | null;
+}): Date {
+  const inDoubt =
+    !invoice.cufe &&
+    ['no_answer', 'sending'].includes(invoice.lastResponseCode ?? '');
+  const earliest = inDoubt
+    ? (invoice.lastAttemptAt?.getTime() ?? 0) + CLAIM_MS
+    : 0;
+  return new Date(Math.max(Date.now(), earliest));
+}
+
 @Injectable()
 export class ElectronicInvoiceService {
   private readonly logger = new Logger(ElectronicInvoiceService.name);
@@ -125,7 +140,7 @@ export class ElectronicInvoiceService {
           status: ElectronicInvoiceStatus.pending,
           cufe: null,
         }),
-        nextCheckAt: new Date(),
+        nextCheckAt: nextRetryAt(invoice),
       },
     });
   }

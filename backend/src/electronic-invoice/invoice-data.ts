@@ -1,5 +1,5 @@
 import { Prisma, TaxRegime } from '@prisma/client';
-import { calculateVerificationDigit } from '@/third-parties/helpers/document-number';
+import { formatDocumentNumber } from '@/third-parties/helpers/document-number';
 
 interface City {
   code: string;
@@ -49,11 +49,6 @@ const IDENTIFICATION_CODES: Record<string, string> = {
 
 const NAME_MAX_LENGTH = 50;
 
-function formatIdentification(type: string, number: string): string {
-  if (type !== 'NIT') return number;
-  return `${number}-${calculateVerificationDigit(number)}`;
-}
-
 function buildCustomer(document: InvoiceDocument) {
   const { thirdParty, customerBranch } = document;
   if (!thirdParty) throw new Error('La venta no tiene cliente');
@@ -71,7 +66,7 @@ function buildCustomer(document: InvoiceDocument) {
     cityCode: place.city?.code ?? '',
     departmentCode: place.city?.departmentCode ?? '',
     identificationType: IDENTIFICATION_CODES[thirdParty.documentType] ?? '',
-    identification: formatIdentification(
+    identification: formatDocumentNumber(
       thirdParty.documentType,
       thirdParty.documentNumber,
     ),

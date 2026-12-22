@@ -59,6 +59,22 @@ describe('ElectronicInvoiceService.retry', () => {
     });
   });
 
+  it('tras un envío sin respuesta no se repite antes de un minuto', async () => {
+    const lastAttemptAt = new Date();
+    withInvoice({
+      status: 'pending',
+      cufe: null,
+      lastResponseCode: 'no_answer',
+      lastAttemptAt,
+    });
+
+    await service.retry('document-1');
+
+    expect(prisma.electronicInvoice.update.mock.calls[0][0].data).toEqual({
+      nextCheckAt: new Date(lastAttemptAt.getTime() + 60_000),
+    });
+  });
+
   it('una que se está enviando no se toca', async () => {
     withInvoice({ status: 'pending', lastResponseCode: 'sending' });
 
