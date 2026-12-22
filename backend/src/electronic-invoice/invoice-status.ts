@@ -40,6 +40,7 @@ export function afterRegister(
   }
   if (result.kind === 'exists') {
     return {
+      hasUnansweredSend: true,
       lastResponseCode: 'exists',
       lastResponseMessage: 'Ya existe en la DIAN: revisar en el portal',
       nextCheckAt: null,

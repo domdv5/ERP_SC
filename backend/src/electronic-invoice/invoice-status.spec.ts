@@ -16,6 +16,7 @@ describe('afterRegister', () => {
     const result = { kind: 'exists', message: 'Ya Existe' } as const;
 
     expect(afterRegister(result, { attempts: 2, inDoubt: true }, now)).toEqual({
+      hasUnansweredSend: true,
       lastResponseCode: 'exists',
       lastResponseMessage: 'Ya existe en la DIAN: revisar en el portal',
       nextCheckAt: null,
