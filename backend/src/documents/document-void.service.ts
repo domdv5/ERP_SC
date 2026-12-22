@@ -102,6 +102,7 @@ export class DocumentVoidService {
         await this.claimDocument(tx, id, user, voidReason);
 
         const strategy = this.effectsRegistry.get(document.type);
+        await strategy.assertCanVoid?.(tx, document);
         await strategy.undoEffects?.(tx, document, user.sub);
 
         await this.giveBackConvertedQuantities(tx, document);

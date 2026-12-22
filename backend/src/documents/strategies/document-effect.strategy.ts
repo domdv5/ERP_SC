@@ -69,6 +69,9 @@ export interface DocumentEffectStrategy {
   /** Si el documento guarda quién recibe la mercancía (solo compras). */
   readonly tracksReceiver: boolean;
 
+  /** Si el consecutivo se toma al confirmar y no al crear el borrador (solo la factura de venta). */
+  readonly takesNumberAtConfirm: boolean;
+
   /** Validaciones específicas del tipo al crear el borrador. */
   validateCreate?(createDocumentDto: CreateDocumentDto): Promise<void> | void;
 
@@ -78,6 +81,12 @@ export interface DocumentEffectStrategy {
     document: DocumentWithItems,
     userId: string,
     context?: ConfirmContext,
+  ): Promise<void>;
+
+  /** Lanza error si el tipo no permite anular este documento; corre antes de deshacer nada. */
+  assertCanVoid?(
+    tx: Prisma.TransactionClient,
+    document: DocumentToVoid,
   ): Promise<void>;
 
   /** Efectos propios del tipo al anular, tras reclamar el estado y antes de revertir el stock; lo común lo hace el service. */

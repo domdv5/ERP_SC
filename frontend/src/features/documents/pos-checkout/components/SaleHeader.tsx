@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowRightLeft } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { docNumber } from '@/lib/format'
 import { DOC_TYPE_ACCENT } from '../../documents.constants'
+import { isDraftWithoutNumber } from '../../documents.rules'
 import type { DocumentSourceRef, DocumentType } from '../../types'
 
 interface SaleHeaderProps {
@@ -22,6 +23,7 @@ export function SaleHeader({
   onBack,
 }: SaleHeaderProps) {
   const accent = DOC_TYPE_ACCENT[docType]
+  const isWithoutNumber = isDraftWithoutNumber({ type: docType, status: 'draft' })
 
   return (
     <div className="flex flex-wrap items-center gap-3 sm:gap-4">
@@ -44,7 +46,9 @@ export function SaleHeader({
         <h1 className="text-2xl text-content">Nueva venta</h1>
         <p className="text-content-muted text-sm mt-0.5 font-accent">
           {draftId && draftNumber !== null
-            ? `Borrador ${docNumber(docType, draftNumber)} en curso`
+            ? isWithoutNumber
+              ? 'Borrador en curso'
+              : `Borrador ${docNumber(docType, draftNumber)} en curso`
             : isCredit
               ? 'Venta a crédito'
               : 'Venta de contado'}

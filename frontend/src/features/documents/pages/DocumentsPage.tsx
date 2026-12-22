@@ -16,7 +16,7 @@ import {
   FilterRow,
 } from '@/components/shared'
 import { cn, daysSince, formatDaysSince } from '@/lib/utils'
-import { formatCOP, docNumber, formatDateOnly } from '@/lib/format'
+import { formatCOP, formatDateOnly } from '@/lib/format'
 import { visibleDocumentTypes } from '@/lib/document-permissions'
 import {
   DOCUMENTS_STATUS_OPTIONS,
@@ -24,7 +24,7 @@ import {
   DOCUMENTS_TABLE_COLUMNS,
   PV_CONVERSION_BADGE,
 } from '../documents.constants'
-import { operationFormTypes } from '../documents.rules'
+import { getDocumentLabel, operationFormTypes } from '../documents.rules'
 import { DOC_TYPE_BADGE, DOC_STATUS_BADGE } from '@/lib/document-badges'
 import { HistoryLine } from '../components/HistoryLine'
 import type { DocumentType, DocumentStatus } from '../types'
@@ -236,7 +236,7 @@ export default function DocumentsPage() {
                             <FileText className="w-4 h-4 text-white/70" />
                           </div>
                           <span className="font-mono text-xs font-medium text-content">
-                            {docNumber(doc.type, doc.number)}
+                            {getDocumentLabel(doc)}
                           </span>
                         </div>
                       </td>

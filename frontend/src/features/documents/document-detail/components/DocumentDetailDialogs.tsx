@@ -5,6 +5,7 @@ import { VoidDocumentDialog } from '../../components/VoidDocumentDialog'
 import { MissingStockDialog } from '../../components/MissingStockDialog'
 import { ReleaseItemsDialog } from '../../form/ReleaseItemsDialog'
 import { docNumber } from '@/lib/format'
+import { isDraftWithoutNumber } from '../../documents.rules'
 import { isOfficialType, isReservationType } from '../document-detail.rules'
 import type { DocumentActions } from '../hooks/useDocumentActions'
 
@@ -15,7 +16,8 @@ interface DocumentDetailDialogsProps {
 }
 
 export function DocumentDetailDialogs({ doc, missingStock, actions }: DocumentDetailDialogsProps) {
-  const docRef = docNumber(doc.type, doc.number)
+  const isWithoutNumber = isDraftWithoutNumber(doc)
+  const docRef = isWithoutNumber ? 'este borrador' : docNumber(doc.type, doc.number)
 
   return (
     <>
@@ -56,7 +58,7 @@ export function DocumentDetailDialogs({ doc, missingStock, actions }: DocumentDe
       <ConfirmDialog
         open={actions.deleteOpen}
         title="Eliminar operación"
-        description={`¿Estás seguro de eliminar el borrador ${docRef}? Esta acción no se puede deshacer.`}
+        description={`¿Estás seguro de eliminar ${isWithoutNumber ? docRef : `el borrador ${docRef}`}? Esta acción no se puede deshacer.`}
         confirmLabel="Eliminar borrador"
         confirmClass="btn-danger"
         isPending={actions.isDeleting}

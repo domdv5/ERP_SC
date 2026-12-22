@@ -2,9 +2,10 @@ import type { ReactNode } from 'react'
 import { XCircle, AlertTriangle } from 'lucide-react'
 import type { DocumentDetail } from '../../types'
 import { cn } from '@/lib/utils'
-import { docNumber, formatBogotaDateLong } from '@/lib/format'
+import { formatBogotaDateLong } from '@/lib/format'
 import { DOC_TYPE_ACCENT, DOCUMENT_VOID_REASON_LABELS } from '../../documents.constants'
 import { DOC_TYPE_BADGE, DOC_STATUS_BADGE } from '@/lib/document-badges'
+import { getDocumentLabel, isDraftWithoutNumber } from '../../documents.rules'
 import { isOfficialType, getReservationState } from '../document-detail.rules'
 import type { DocumentActions } from '../hooks/useDocumentActions'
 import { DocumentActionButtons } from './DocumentActionButtons'
@@ -22,7 +23,7 @@ export function DocumentDetailHeader({
   actions,
   children,
 }: DocumentDetailHeaderProps) {
-  const docRef = docNumber(doc.type, doc.number)
+  const docLabel = getDocumentLabel(doc)
   const typeInfo = DOC_TYPE_BADGE[doc.type]
   const accentInfo = DOC_TYPE_ACCENT[doc.type]
   const statusInfo = DOC_STATUS_BADGE[doc.status]
@@ -62,9 +63,12 @@ export function DocumentDetailHeader({
             </div>
             <div>
               <div className="flex items-center gap-3 flex-wrap">
-                <h1 className="text-2xl text-content font-mono">{docRef}</h1>
+                <h1 className="text-2xl text-content font-mono">{docLabel}</h1>
                 <span className={cn('pill-stamp', typeInfo.className)}>{typeInfo.label}</span>
-                <span className={cn('pill-stamp', statusInfo.className)}>{statusInfo.label}</span>
+                {/* El título ya dice "Borrador" */}
+                {!isDraftWithoutNumber(doc) && (
+                  <span className={cn('pill-stamp', statusInfo.className)}>{statusInfo.label}</span>
+                )}
                 {missingStockCount > 0 && (
                   <button
                     type="button"

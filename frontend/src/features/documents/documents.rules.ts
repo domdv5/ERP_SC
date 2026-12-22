@@ -4,10 +4,20 @@ import {
   SALE_PRICE_TYPES,
 } from './documents.constants'
 import type { DocumentDetail, DocumentDetailItem } from './types'
+import { docNumber } from '@/lib/format'
 
 // SAJ/T no guardan costo/subtotal en la línea; se calculan desde el costo promedio del producto
 function usesAvgCostFallback(docType: DocumentDetail['type']) {
   return docType === 'SAJ' || docType === 'T'
+}
+
+// El borrador POSO no tiene consecutivo: su number (relleno o uno viejo) se reemplaza al confirmar
+export function isDraftWithoutNumber(document: Pick<DocumentDetail, 'type' | 'status'>) {
+  return document.type === 'POSO' && document.status === 'draft'
+}
+
+export function getDocumentLabel(document: Pick<DocumentDetail, 'type' | 'status' | 'number'>) {
+  return isDraftWithoutNumber(document) ? 'Borrador' : docNumber(document.type, document.number)
 }
 
 export function operationFormTypes(permissions: readonly string[]) {

@@ -7,17 +7,20 @@ import {
   assertNoCreditPayment,
   assertPaymentsMatchTotal,
 } from '@/documents/helpers/payment.helpers';
+import { assertInvoiceAllowsVoid } from '@/documents/helpers/electronic-invoice.helpers';
 import type {
   ConfirmContext,
+  DocumentToVoid,
   DocumentWithItems,
 } from './document-effect.strategy';
 
-/** POS oficial: solo alimenta el libro de control oficial; no valida ni mueve stock, ni crea cuentas, ni aplica saldos a favor. Sí exige la sucursal del cliente. */
+/** POS oficial: solo alimenta el libro de control oficial; no valida ni mueve stock, ni crea cuentas, ni aplica saldos a favor. Sí exige la sucursal del cliente y deja la factura electrónica pendiente de envío. */
 @Injectable()
 export class PosoEffectStrategy extends BaseEffectStrategy {
   readonly type = DocumentType.POSO;
   readonly tracksCustomerBranch = true;
   readonly usesTodayDate = true;
+  readonly takesNumberAtConfirm = true;
   protected readonly tracksItemAddedAt = true;
 
   async validateCreate(createDocumentDto: CreateDocumentDto) {
@@ -29,7 +32,7 @@ export class PosoEffectStrategy extends BaseEffectStrategy {
   }
 
   async confirm(
-    _tx: Prisma.TransactionClient,
+    tx: Prisma.TransactionClient,
     document: DocumentWithItems,
     _userId: string,
     context?: ConfirmContext,
@@ -57,5 +60,15 @@ export class PosoEffectStrategy extends BaseEffectStrategy {
     // document.total ya incluye el IVA en POSO.
     assertNoCreditPayment(document.payments);
     assertPaymentsMatchTotal(document.payments, document.total);
+
+    await tx.electronicInvoice.create({ data: { documentId: document.id } });
+  }
+
+  async assertCanVoid(tx: Prisma.TransactionClient, document: DocumentToVoid) {
+    const invoice = await tx.electronicInvoice.findUnique({
+      where: { documentId: document.id },
+      select: { status: true, attempts: true },
+    });
+    assertInvoiceAllowsVoid(invoice);
   }
 }
