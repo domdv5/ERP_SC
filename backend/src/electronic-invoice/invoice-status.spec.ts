@@ -53,6 +53,24 @@ describe('afterRegister', () => {
     });
   });
 
+  it.each([false, true])(
+    'sin conexión: no agrega duda ni borra la que había (%p)',
+    (inDoubt) => {
+      const update = afterRegister(
+        { kind: 'not_sent' },
+        { attempts: 1, inDoubt },
+        now,
+      );
+
+      expect(update).toEqual({
+        hasUnansweredSend: inDoubt,
+        lastResponseCode: 'not_sent',
+        lastResponseMessage: 'No se pudo conectar con Britek',
+        nextCheckAt: after(60),
+      });
+    },
+  );
+
   it.each([
     [1, 60],
     [2, 300],

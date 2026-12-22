@@ -47,6 +47,30 @@ describe('buildRegisterXml', () => {
   });
 });
 
+describe('buildRegisterXml: montos y orden', () => {
+  const xml = buildRegisterXml(config, data);
+
+  it.each([
+    ['ValorUnitario', '41932.77'],
+    ['Cantidad', '1.00'],
+    ['BaseImpuesto', '41932.77'],
+    ['ValorImpuesto', '7967.23'],
+    ['ValorTotalDetalle', '41932.77'],
+    ['ValorTotalBruto', '41932.77'],
+    ['ValorTotalImpuestos', '7967.23'],
+    ['ValorTotalNeto', '49900.00'],
+  ])('%s lleva %s', (tag, value) => {
+    expect(xml).toContain(`<wsin:${tag}>${value}</wsin:${tag}>`);
+  });
+
+  // El servicio ignora o rechaza etiquetas fuera de su orden
+  it('respeta el orden de las etiquetas', () => {
+    const tags = [...xml.matchAll(/<wsin:(\w+)/g)].map((match) => match[1]);
+
+    expect(tags).toMatchSnapshot();
+  });
+});
+
 describe('buildConsultXml', () => {
   it('pide el estado de un CUFE', () => {
     expect(buildConsultXml('abc')).toContain('<tem:Cufe>abc</tem:Cufe>');

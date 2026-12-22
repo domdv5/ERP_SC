@@ -2,6 +2,7 @@ export type RegisterResult =
   | { kind: 'registered'; cufe: string }
   | { kind: 'exists'; message: string }
   | { kind: 'refused'; message: string }
+  | { kind: 'not_sent' }
   | { kind: 'unknown' };
 
 export interface ConsultResult {

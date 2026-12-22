@@ -11,6 +11,27 @@ import type { InvoiceData } from './invoice-data';
 
 const TIMEOUT_MS = 40_000;
 
+// Solo fallos al resolver o conectar: cualquier otro pudo ocurrir después de enviar
+function neverConnected(error: unknown): boolean {
+  const cause = (error as { cause?: NetworkCause }).cause;
+  if (!cause) return false;
+  if (
+    ['UND_ERR_CONNECT_TIMEOUT', 'ERR_INVALID_URL'].includes(cause.code ?? '')
+  ) {
+    return true;
+  }
+  const failures = cause.errors ?? [cause];
+  return failures.every((failure) =>
+    ['getaddrinfo', 'connect'].includes(failure.syscall ?? ''),
+  );
+}
+
+interface NetworkCause {
+  code?: string;
+  syscall?: string;
+  errors?: NetworkCause[];
+}
+
 @Injectable()
 export class BritekClient {
   private readonly logger = new Logger(BritekClient.name);
@@ -24,13 +45,14 @@ export class BritekClient {
 
   async register(data: InvoiceData): Promise<RegisterResult> {
     const body = buildRegisterXml(this.readSettings(), data);
-    return readRegisterResponse(await this.post('RegistrarDocumento', body));
+    const xml = await this.post('RegistrarDocumento', body);
+    return xml === null ? { kind: 'not_sent' } : readRegisterResponse(xml);
   }
 
   async consult(cufe: string): Promise<ConsultResult> {
     const body = buildConsultXml(cufe);
     return readConsultResponse(
-      await this.post('ConsultaEstadoDocumento', body),
+      (await this.post('ConsultaEstadoDocumento', body)) ?? '',
     );
   }
 
@@ -43,8 +65,8 @@ export class BritekClient {
     };
   }
 
-  // Un fallo de red devuelve vacío: se trata igual que una respuesta ilegible
-  private async post(action: string, body: string): Promise<string> {
+  // null = no llegó a conectar; vacío = pudo llegar y no hubo respuesta legible
+  private async post(action: string, body: string): Promise<string | null> {
     try {
       const response = await fetch(this.readSettings().url, {
         method: 'POST',
@@ -62,7 +84,7 @@ export class BritekClient {
       return await response.text();
     } catch (error) {
       this.logger.warn(`Britek ${action}: ${(error as Error).message}`);
-      return '';
+      return neverConnected(error) ? null : '';
     }
   }
 }

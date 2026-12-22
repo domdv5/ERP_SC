@@ -46,6 +46,14 @@ export function afterRegister(
       nextCheckAt: null,
     };
   }
+  if (result.kind === 'not_sent') {
+    return {
+      hasUnansweredSend: inDoubt,
+      lastResponseCode: 'not_sent',
+      lastResponseMessage: 'No se pudo conectar con Britek',
+      nextCheckAt: inSeconds(now, registerDelay(attempts)),
+    };
+  }
   if (result.kind === 'refused' && !inDoubt) {
     return {
       status: ElectronicInvoiceStatus.rejected,

@@ -132,6 +132,24 @@ describe('ElectronicInvoiceService.process', () => {
     });
   });
 
+  it.each(['refused', 'registered'] as const)(
+    'con un envío anterior sin respuesta, %s no borra la duda',
+    async (kind) => {
+      prisma.electronicInvoice.findUniqueOrThrow.mockResolvedValue({
+        ...invoice,
+        attempts: 1,
+        lastResponseCode: 'no_answer',
+        hasUnansweredSend: true,
+      });
+      britek.register.mockResolvedValue({ kind, cufe: 'abc', message: 'no' });
+
+      await service.process('invoice-1');
+
+      expect(events()[1].status).toBeUndefined();
+      expect(events()[1].hasUnansweredSend).not.toBe(false);
+    },
+  );
+
   it('tras un envío que quedó en el aire, un false no la rechaza', async () => {
     prisma.electronicInvoice.findUniqueOrThrow.mockResolvedValue({
       ...invoice,
