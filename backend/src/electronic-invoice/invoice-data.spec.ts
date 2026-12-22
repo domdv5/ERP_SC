@@ -1,0 +1,96 @@
+import { Prisma } from '@prisma/client';
+import { buildInvoiceData, InvoiceDocument } from './invoice-data';
+
+const money = (value: string) => new Prisma.Decimal(value);
+
+const sale = (overrides: Partial<InvoiceDocument> = {}): InvoiceDocument => ({
+  number: '005002',
+  notes: null,
+  total: money('149700'),
+  thirdParty: {
+    name: 'Cliente de Pruebas',
+    email: 'cliente@example.com',
+    phone: '3000000000',
+    address: 'Calle 1',
+    documentType: 'NIT',
+    documentNumber: '890942766',
+    personType: 'juridica',
+    ivaResponsible: null,
+    taxRegime: null,
+    city: { code: '11001', departmentCode: '11' },
+  },
+  customerBranch: {
+    address: 'Calle 50 # 50 - 50',
+    phone: null,
+    city: { code: '05001', departmentCode: '05' },
+  },
+  documentItems: [
+    {
+      quantity: 3,
+      subtotal: money('125798.32'),
+      taxAmount: money('23901.68'),
+      product: { name: 'Legging' },
+    },
+  ],
+  ...overrides,
+});
+
+describe('buildInvoiceData', () => {
+  it('envía el número sin ceros y el NIT con dígito de verificación', () => {
+    const data = buildInvoiceData(sale());
+
+    expect(data.number).toBe('5002');
+    expect(data.customer.identification).toBe('890942766-4');
+  });
+
+  it('usa los valores guardados de cada línea, sin recalcular el IVA', () => {
+    const data = buildInvoiceData(sale());
+
+    expect(data.lines).toEqual([
+      {
+        description: 'Legging',
+        unitValue: '41932.77',
+        quantity: '3.00',
+        base: '125798.32',
+        tax: '23901.68',
+      },
+    ]);
+    expect(data.totals).toEqual({
+      base: '125798.32',
+      tax: '23901.68',
+      total: '149700.00',
+    });
+  });
+
+  it('toma dirección y ciudad de la sucursal; sin sucursal, las del cliente', () => {
+    expect(buildInvoiceData(sale()).customer).toMatchObject({
+      address: 'Calle 50 # 50 - 50',
+      cityCode: '05001',
+      departmentCode: '05',
+      phone: '3000000000',
+    });
+    expect(
+      buildInvoiceData(sale({ customerBranch: null })).customer,
+    ).toMatchObject({ address: 'Calle 1', cityCode: '11001' });
+  });
+
+  it.each([
+    [null, null, '49', 'R-99-PN'],
+    [true, null, '48', 'R-99-PN'],
+    [false, 'rst', '49', 'O-47'],
+  ] as const)(
+    'IVA %p y régimen %p dan %s / %s',
+    (ivaResponsible, taxRegime, regime, responsibility) => {
+      const thirdParty = {
+        ...sale().thirdParty!,
+        ivaResponsible,
+        taxRegime,
+      };
+
+      expect(buildInvoiceData(sale({ thirdParty })).customer).toMatchObject({
+        regime,
+        responsibility,
+      });
+    },
+  );
+});

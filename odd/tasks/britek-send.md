@@ -25,8 +25,8 @@ Branch `feat/britek-send`. Habilitación only. No screen, PDF or credit notes (P
 ## Tasks
 
 - [x] T1 Habilitación check of line rounding (3 units at 49,900) (S7) — parent
-- [ ] T2 Migration `next_check_at` (S2) — parent
-- [ ] T3 XML builder and response reader, with tests (S3, S4, S7) — parent
+- [x] T2 Migration `next_check_at` (S2) — parent
+- [x] T3 XML builder and response reader, with tests (S3, S4, S7) — parent
 - [ ] T4 Status rules and processing of one invoice, with tests (S4, S5, S6) — parent
 - [ ] T5 Cron worker and retry endpoint, with tests (S1, S8); fix `strategy-flags.spec.ts`; `backend/CLAUDE.md` — parent
 - [ ] T6 Real sale from the screen against habilitación, mutations, review — parent + verify
@@ -38,4 +38,5 @@ Branch `feat/britek-send`. Habilitación only. No screen, PDF or credit notes (P
 - L3 (user, 2026-12-22): "ok dale" to the detailed plan: migration, `@nestjs/schedule`, first-attempt `false` = rejected, retry by whoever can sell POS.
 - L4 Proposed for PR 3, not yet confirmed: sales list filter "rejected or pending invoice".
 - L5 Habilitación facts: final answer 00/89 arrives 12-18 s after register; intermediate codes 30, 12, 22 and empty; repeated accepted number answers only "Ya Existe" without CUFE; a second register was accepted while the first was still code 12; Britek ignores `ValorTotalNeto`. Test numbers used: 900001-900005, 910011, 910012, 910021, 910022.
+- L7 T3 decisions: regime 48 when the record says IVA responsible, else 49; responsibility O-47 for simple regime (rst), else R-99-PN. "First attempt" for rejecting a `false` means no earlier attempt could have reached Britek (none, or the last one was refused or rejected 89).
 - L6 T1: 3x49900, 7x9900, 48x100 all accepted (00) with unit base = round(line base / qty, 2) and the stored line base/tax (910031-910033). Only notification FAJ43b.
