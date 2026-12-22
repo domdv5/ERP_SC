@@ -127,7 +127,6 @@ describe('undoEffects', () => {
   const WITH_UNDO: (typeof ALL_STRATEGIES)[number][] = [
     CmEffectStrategy,
     EaiEffectStrategy,
-    PosoEffectStrategy,
     PvEffectStrategy,
     RemEffectStrategy,
   ];

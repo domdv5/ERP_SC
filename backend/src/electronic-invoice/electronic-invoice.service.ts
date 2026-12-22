@@ -1,5 +1,11 @@
-import { Injectable } from '@nestjs/common';
-import { DocumentStatus, ElectronicInvoiceStatus } from '@prisma/client';
+import { BadRequestException, Injectable } from '@nestjs/common';
+import type { ElectronicInvoice } from '@/contracts/electronic-invoice';
+import { matchContract } from '@/common/types/as-json';
+import {
+  DocumentStatus,
+  ElectronicInvoiceStatus,
+  Prisma,
+} from '@prisma/client';
 import { lockDocumentStatus } from '@/documents/helpers/document-guards.helpers';
 import { PrismaService } from '@/prisma/prisma.service';
 import { BritekClient } from './britek.client';
@@ -49,6 +55,14 @@ const INVOICE_DOCUMENT_SELECT = {
   },
 } as const;
 
+function isBeingSent(invoice: {
+  lastResponseCode: string | null;
+  lastAttemptAt: Date | null;
+}): boolean {
+  if (invoice.lastResponseCode !== 'sending') return false;
+  return Date.now() - (invoice.lastAttemptAt?.getTime() ?? 0) < CLAIM_MS;
+}
+
 @Injectable()
 export class ElectronicInvoiceService {
   constructor(
@@ -67,6 +81,51 @@ export class ElectronicInvoiceService {
       select: { id: true },
     });
     return invoices.map((invoice) => invoice.id);
+  }
+
+  async retry(documentId: string) {
+    const invoice = await this.prisma.$transaction((tx) =>
+      this.markDueNow(tx, documentId),
+    );
+    const { status, attempts, cufe, lastResponseMessage } = invoice;
+    return matchContract<ElectronicInvoice>()({
+      status,
+      attempts,
+      cufe,
+      lastResponseMessage,
+    });
+  }
+
+  // Reabre una rechazada o adelanta una pendiente; el envío lo hace el cron
+  private async markDueNow(tx: Prisma.TransactionClient, documentId: string) {
+    const status = await lockDocumentStatus(tx, documentId);
+    if (status !== DocumentStatus.confirmed) {
+      throw new BadRequestException(
+        'Solo se envía la factura de una venta confirmada',
+      );
+    }
+    const invoice = await tx.electronicInvoice.findUnique({
+      where: { documentId },
+    });
+    if (!invoice) {
+      throw new BadRequestException('Esta venta no tiene factura electrónica');
+    }
+    if (invoice.status === ElectronicInvoiceStatus.sent) {
+      throw new BadRequestException('La factura electrónica ya fue enviada');
+    }
+    if (isBeingSent(invoice)) return invoice;
+
+    const rejected = invoice.status === ElectronicInvoiceStatus.rejected;
+    return tx.electronicInvoice.update({
+      where: { documentId },
+      data: {
+        ...(rejected && {
+          status: ElectronicInvoiceStatus.pending,
+          cufe: null,
+        }),
+        nextCheckAt: new Date(),
+      },
+    });
   }
 
   async process(invoiceId: string): Promise<void> {
