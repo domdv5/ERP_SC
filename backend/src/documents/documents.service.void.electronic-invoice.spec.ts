@@ -12,8 +12,8 @@ jest.mock('./helpers/stock.helpers', () => ({
   findLastPurchaseCostAfterVoid: jest.fn(),
 }));
 
-const ALREADY_ACCEPTED =
-  'No se puede anular: la factura electrónica ya fue aceptada';
+const ALREADY_SENT =
+  'No se puede anular: la factura electrónica ya fue enviada';
 const NO_ANSWER =
   'No se puede anular: la factura electrónica se envió y no hay respuesta';
 
@@ -39,7 +39,7 @@ describe('DocumentsService.void: factura electrónica de la POSO', () => {
   });
 
   it.each([
-    ['aceptada', { status: 'sent', attempts: 1 }, ALREADY_ACCEPTED],
+    ['enviada', { status: 'sent', attempts: 1 }, ALREADY_SENT],
     ['enviada sin respuesta', { status: 'pending', attempts: 1 }, NO_ANSWER],
   ])('no se anula con la factura %s', async (_label, invoice, message) => {
     tx.electronicInvoice.findUnique.mockResolvedValue(invoice);

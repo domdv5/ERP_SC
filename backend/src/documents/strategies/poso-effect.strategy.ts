@@ -64,7 +64,7 @@ export class PosoEffectStrategy extends BaseEffectStrategy {
     await tx.electronicInvoice.create({ data: { documentId: document.id } });
   }
 
-  async undoEffects(tx: Prisma.TransactionClient, document: DocumentToVoid) {
+  async assertCanVoid(tx: Prisma.TransactionClient, document: DocumentToVoid) {
     const invoice = await tx.electronicInvoice.findUnique({
       where: { documentId: document.id },
       select: { status: true, attempts: true },

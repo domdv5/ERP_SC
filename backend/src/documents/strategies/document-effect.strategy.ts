@@ -83,6 +83,12 @@ export interface DocumentEffectStrategy {
     context?: ConfirmContext,
   ): Promise<void>;
 
+  /** Lanza error si el tipo no permite anular este documento; corre antes de deshacer nada. */
+  assertCanVoid?(
+    tx: Prisma.TransactionClient,
+    document: DocumentToVoid,
+  ): Promise<void>;
+
   /** Efectos propios del tipo al anular, tras reclamar el estado y antes de revertir el stock; lo común lo hace el service. */
   undoEffects?(
     tx: Prisma.TransactionClient,
