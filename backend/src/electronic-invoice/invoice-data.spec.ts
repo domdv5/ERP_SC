@@ -29,7 +29,7 @@ const sale = (overrides: Partial<InvoiceDocument> = {}): InvoiceDocument => ({
       quantity: 3,
       subtotal: money('125798.32'),
       taxAmount: money('23901.68'),
-      product: { name: 'Legging' },
+      product: { description: 'Legging' },
     },
   ],
   ...overrides,

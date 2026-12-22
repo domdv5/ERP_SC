@@ -27,7 +27,7 @@ Branch `feat/britek-send`. Habilitación only. No screen, PDF or credit notes (P
 - [x] T1 Habilitación check of line rounding (3 units at 49,900) (S7) — parent
 - [x] T2 Migration `next_check_at` (S2) — parent
 - [x] T3 XML builder and response reader, with tests (S3, S4, S7) — parent
-- [ ] T4 Status rules and processing of one invoice, with tests (S4, S5, S6) — parent
+- [x] T4 Status rules and processing of one invoice, with tests (S4, S5, S6) — parent
 - [ ] T5 Cron worker and retry endpoint, with tests (S1, S8); fix `strategy-flags.spec.ts`; `backend/CLAUDE.md` — parent
 - [ ] T6 Real sale from the screen against habilitación, mutations, review — parent + verify
 

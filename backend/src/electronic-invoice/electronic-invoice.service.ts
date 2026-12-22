@@ -1,0 +1,153 @@
+import { Injectable } from '@nestjs/common';
+import { DocumentStatus, ElectronicInvoiceStatus } from '@prisma/client';
+import { lockDocumentStatus } from '@/documents/helpers/document-guards.helpers';
+import { PrismaService } from '@/prisma/prisma.service';
+import { BritekClient } from './britek.client';
+import { buildInvoiceData } from './invoice-data';
+import {
+  afterConsult,
+  afterRegister,
+  NOT_REGISTERED_CODES,
+} from './invoice-status';
+
+// Mientras dura el envío nadie más toma la factura
+const CLAIM_MS = 60_000;
+const BATCH_SIZE = 20;
+
+const INVOICE_DOCUMENT_SELECT = {
+  number: true,
+  notes: true,
+  total: true,
+  thirdParty: {
+    select: {
+      name: true,
+      email: true,
+      phone: true,
+      address: true,
+      documentType: true,
+      documentNumber: true,
+      personType: true,
+      ivaResponsible: true,
+      taxRegime: true,
+      city: { select: { code: true, departmentCode: true } },
+    },
+  },
+  customerBranch: {
+    select: {
+      address: true,
+      phone: true,
+      city: { select: { code: true, departmentCode: true } },
+    },
+  },
+  documentItems: {
+    select: {
+      quantity: true,
+      subtotal: true,
+      taxAmount: true,
+      product: { select: { description: true } },
+    },
+  },
+} as const;
+
+@Injectable()
+export class ElectronicInvoiceService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly britek: BritekClient,
+  ) {}
+
+  async findDueIds(): Promise<string[]> {
+    const invoices = await this.prisma.electronicInvoice.findMany({
+      where: {
+        status: ElectronicInvoiceStatus.pending,
+        nextCheckAt: { lte: new Date() },
+      },
+      orderBy: { nextCheckAt: 'asc' },
+      take: BATCH_SIZE,
+      select: { id: true },
+    });
+    return invoices.map((invoice) => invoice.id);
+  }
+
+  async process(invoiceId: string): Promise<void> {
+    if (!(await this.claim(invoiceId))) return;
+
+    const invoice = await this.prisma.electronicInvoice.findUniqueOrThrow({
+      where: { id: invoiceId },
+    });
+    if (invoice.cufe) {
+      await this.consult(invoice.id, invoice.cufe, invoice.lastAttemptAt);
+      return;
+    }
+    await this.register(invoice);
+  }
+
+  private async claim(invoiceId: string): Promise<boolean> {
+    const now = new Date();
+    const claimed = await this.prisma.electronicInvoice.updateMany({
+      where: {
+        id: invoiceId,
+        status: ElectronicInvoiceStatus.pending,
+        nextCheckAt: { lte: now },
+      },
+      data: { nextCheckAt: new Date(now.getTime() + CLAIM_MS) },
+    });
+    return claimed.count === 1;
+  }
+
+  private async consult(id: string, cufe: string, sentAt: Date | null) {
+    const result = await this.britek.consult(cufe);
+    const now = new Date();
+    await this.prisma.electronicInvoice.update({
+      where: { id },
+      data: afterConsult(result, sentAt ?? now, now),
+    });
+  }
+
+  private async register(invoice: {
+    id: string;
+    documentId: string;
+    attempts: number;
+    lastResponseCode: string | null;
+  }) {
+    const document = await this.prisma.document.findUniqueOrThrow({
+      where: { id: invoice.documentId },
+      select: INVOICE_DOCUMENT_SELECT,
+    });
+    const data = buildInvoiceData(document);
+
+    if (!(await this.startAttempt(invoice.id, invoice.documentId))) return;
+
+    const result = await this.britek.register(data);
+    const attempt = {
+      attempts: invoice.attempts + 1,
+      safe:
+        invoice.attempts === 0 ||
+        NOT_REGISTERED_CODES.includes(invoice.lastResponseCode ?? ''),
+    };
+    await this.prisma.electronicInvoice.update({
+      where: { id: invoice.id },
+      data: afterRegister(result, attempt, new Date()),
+    });
+  }
+
+  // Bloquea la venta como la anulación: así no se anula mientras se envía
+  private startAttempt(id: string, documentId: string): Promise<boolean> {
+    return this.prisma.$transaction(async (tx) => {
+      const status = await lockDocumentStatus(tx, documentId);
+      const confirmed = status === DocumentStatus.confirmed;
+
+      await tx.electronicInvoice.update({
+        where: { id },
+        data: confirmed
+          ? {
+              attempts: { increment: 1 },
+              lastAttemptAt: new Date(),
+              lastResponseCode: 'sending',
+            }
+          : { nextCheckAt: null },
+      });
+      return confirmed;
+    });
+  }
+}

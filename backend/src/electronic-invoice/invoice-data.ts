@@ -31,7 +31,7 @@ export interface InvoiceDocument {
     quantity: number;
     subtotal: Prisma.Decimal;
     taxAmount: Prisma.Decimal | null;
-    product: { name: string };
+    product: { description: string };
   }[];
 }
 
@@ -79,7 +79,7 @@ function buildCustomer(document: InvoiceDocument) {
 
 export function buildInvoiceData(document: InvoiceDocument) {
   const lines = document.documentItems.map((item) => ({
-    description: item.product.name,
+    description: item.product.description,
     unitValue: item.subtotal.div(item.quantity).toFixed(2),
     quantity: item.quantity.toFixed(2),
     base: item.subtotal.toFixed(2),
