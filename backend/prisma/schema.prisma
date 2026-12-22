@@ -537,6 +537,13 @@ enum PaymentMethod {
   credito
 }
 
+/// Estado de la factura electrónica ante la DIAN: pending con attempts > 0 = se envió y no hubo respuesta.
+enum ElectronicInvoiceStatus {
+  pending
+  sent
+  rejected
+}
+
 /// Motivo de anulación de un documento (CM, CMO, DVC, DVV, EAI); cada tipo acepta solo los suyos y otro exige voidReasonOther.
 enum DocumentVoidReason {
   cantidad_equivocada
@@ -676,6 +683,7 @@ model Document {
   appliedCustomerCredits CustomerCreditApplication[] @relation("CustomerCreditSaleApplication")
   inventoryCases         InventoryCase[]             @relation("InventoryCaseAdjustment")
   originOfCases          InventoryCase[]             @relation("InventoryCaseOrigin")
+  electronicInvoice      ElectronicInvoice?
 
   @@unique([type, number])
   // Listado e informes filtran por tipo + estado + rango de fecha.
@@ -1044,6 +1052,29 @@ model CustomerCreditApplication {
   @@index([accountReceivableId])
   @@index([customerPaymentId])
   @@map("customer_credit_application")
+}
+
+// ─── Factura electrónica ────────────────────────────────────────────────────────────
+
+// Una fila por POSO confirmada, creada en la misma transacción del confirm; CHECK a mano: attempts >= 0.
+model ElectronicInvoice {
+  id                  String                  @id @default(uuid(7)) @db.Uuid
+  documentId          String                  @unique @map("document_id") @db.Uuid
+  status              ElectronicInvoiceStatus @default(pending)
+  /// Se suma antes de cada envío, así un envío sin respuesta queda visible
+  attempts            Int                     @default(0)
+  cufe                String?                 @db.VarChar(100)
+  /// Solo la respuesta del último intento
+  lastResponseCode    String?                 @map("last_response_code") @db.VarChar(20)
+  lastResponseMessage String?                 @map("last_response_message")
+  lastAttemptAt       DateTime?               @map("last_attempt_at") @db.Timestamptz
+  sentAt              DateTime?               @map("sent_at") @db.Timestamptz
+  createdAt           DateTime                @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt           DateTime                @updatedAt @map("updated_at") @db.Timestamptz
+
+  document Document @relation(fields: [documentId], references: [id], onDelete: Restrict)
+
+  @@map("electronic_invoice")
 }
 
 // ─── Consecutivos ─────────────────────────────────────────────────────────────

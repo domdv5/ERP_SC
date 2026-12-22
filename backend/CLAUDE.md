@@ -360,6 +360,7 @@ Key domain models and their relationships:
   - **S10**: DVC/DVV cuyo total redondea a $0 se confirman y mueven stock pero no crean `SupplierCredit`/`CustomerCredit` (anular ya tolera que no exista: revisa `credits.length`).
   - **S11**: `calculateAvgCostAfterVoid` nunca devuelve menos de 0 (un negativo por redondeo a 4 decimales da 0); si el negativo pasa de -0.0001 deja un aviso en el log.
   - **S12**: `ProductsService.create/update` rechaza con 400 `minSalePrice > salePrice`; en update compara contra el valor guardado si solo llega uno de los dos.
+- **ElectronicInvoice** (2026-12-22, migración aditiva `20261222120000_electronic_invoice`, tabla `electronic_invoice`) — una fila por `POSO` confirmada (`documentId @unique`, `onDelete: Restrict`): `status` (`ElectronicInvoiceStatus`: `pending | sent | rejected`), `attempts` (default 0, `CHECK attempts >= 0` escrito a mano), `cufe`, `lastResponseCode`/`lastResponseMessage` (solo la última respuesta, sin historial de intentos), `lastAttemptAt`, `sentAt`. `pending` con `attempts >= 1` = se envió y no hubo respuesta. Ventas POSO anteriores a la tabla no tienen fila. Reglas de uso en el bullet de POSO (numeración al confirmar y anulación).
 - **User → UserRole → Role → RolePermission → Permission** — full RBAC graph
 
 ### Conventions
