@@ -102,7 +102,10 @@ describe('ElectronicInvoiceService.process', () => {
 
     expect(britek.register).not.toHaveBeenCalled();
     expect(britek.consult).toHaveBeenCalledWith('abc');
-    expect(events()[0]).toMatchObject({ status: 'sent' });
+    expect(prisma.electronicInvoice.updateMany).toHaveBeenLastCalledWith({
+      where: { id: 'invoice-1', cufe: 'abc', status: 'pending' },
+      data: expect.objectContaining({ status: 'sent' }),
+    });
   });
 
   it('no procesa una factura que otro ya tomó', async () => {

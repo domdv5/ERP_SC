@@ -179,8 +179,13 @@ export class ElectronicInvoiceService {
   ) {
     const result = await this.britek.consult(cufe);
     const now = new Date();
-    await this.prisma.electronicInvoice.update({
-      where: { id: invoice.id },
+    // Si otro proceso ya cambió el CUFE o el estado, esta respuesta es vieja
+    await this.prisma.electronicInvoice.updateMany({
+      where: {
+        id: invoice.id,
+        cufe,
+        status: ElectronicInvoiceStatus.pending,
+      },
       data: afterConsult(
         result,
         invoice.lastAttemptAt ?? now,
