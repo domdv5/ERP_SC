@@ -1,4 +1,5 @@
 export type * from './documents';
+export type * from './electronic-invoice';
 export type * from './inventory-cases';
 export type * from './products';
 export type * from './warehouses';

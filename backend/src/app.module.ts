@@ -3,6 +3,8 @@ import { APP_GUARD } from '@nestjs/core';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { LoggerModule } from 'nestjs-pino';
 import { ThrottlerModule } from '@nestjs/throttler';
+import { ScheduleModule } from '@nestjs/schedule';
+import { ElectronicInvoiceModule } from '@/electronic-invoice/electronic-invoice.module';
 import { buildLoggerParams } from '@/common/logger/logger.config';
 import { PrismaModule } from '@/prisma/prisma.module';
 import { SequenceModule } from '@/common/sequence/sequence.module';
@@ -45,6 +47,7 @@ import {
         }),
     }),
     ThrottlerModule.forRoot(THROTTLER_OPTIONS),
+    ScheduleModule.forRoot(),
     AuthModule,
     PrismaModule,
     SequenceModule,
@@ -63,6 +66,7 @@ import {
     InventoryCasesModule,
     CreditsModule,
     ExcessesModule,
+    ElectronicInvoiceModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: JwtAuthGuard },
