@@ -8,14 +8,14 @@ describe('afterRegister', () => {
     const result = { kind: 'registered', cufe: 'abc' } as const;
 
     expect(
-      afterRegister(result, { attempts: 1, safe: true }, now),
+      afterRegister(result, { attempts: 1, inDoubt: false }, now),
     ).toMatchObject({ cufe: 'abc', nextCheckAt: after(10) });
   });
 
   it('número que ya existe: queda pendiente y deja de intentar', () => {
     const result = { kind: 'exists', message: 'Ya Existe' } as const;
 
-    expect(afterRegister(result, { attempts: 2, safe: false }, now)).toEqual({
+    expect(afterRegister(result, { attempts: 2, inDoubt: true }, now)).toEqual({
       lastResponseCode: 'exists',
       lastResponseMessage: 'Ya existe en la DIAN: revisar en el portal',
       nextCheckAt: null,
@@ -28,12 +28,14 @@ describe('afterRegister', () => {
       message: 'Usuario no encontrado',
     } as const;
 
-    expect(afterRegister(result, { attempts: 1, safe: true }, now)).toEqual({
-      status: 'rejected',
-      lastResponseCode: 'refused',
-      lastResponseMessage: 'Usuario no encontrado',
-      nextCheckAt: null,
-    });
+    expect(afterRegister(result, { attempts: 1, inDoubt: false }, now)).toEqual(
+      {
+        status: 'rejected',
+        lastResponseCode: 'refused',
+        lastResponseMessage: 'Usuario no encontrado',
+        nextCheckAt: null,
+      },
+    );
   });
 
   it('false después de un envío sin respuesta: sigue pendiente', () => {
@@ -41,7 +43,7 @@ describe('afterRegister', () => {
       kind: 'refused',
       message: 'Usuario no encontrado',
     } as const;
-    const update = afterRegister(result, { attempts: 2, safe: false }, now);
+    const update = afterRegister(result, { attempts: 2, inDoubt: true }, now);
 
     expect(update.status).toBeUndefined();
     expect(update).toMatchObject({
@@ -58,7 +60,7 @@ describe('afterRegister', () => {
   ])('sin respuesta, intento %i: espera %i segundos', (attempts, seconds) => {
     const update = afterRegister(
       { kind: 'unknown' },
-      { attempts, safe: true },
+      { attempts, inDoubt: false },
       now,
     );
 
@@ -74,6 +76,19 @@ describe('afterConsult', () => {
     expect(
       afterConsult({ code: '00', message: 'ok' }, sentAgo(15), now),
     ).toMatchObject({ status: 'sent', sentAt: now, nextCheckAt: null });
+  });
+
+  it('89 con un envío anterior sin respuesta: no se rechaza', () => {
+    const update = afterConsult(
+      { code: '89', message: 'Rechazo' },
+      sentAgo(15),
+      now,
+      true,
+    );
+
+    expect(update.status).toBeUndefined();
+    expect(update).toMatchObject({ lastResponseCode: '89', nextCheckAt: null });
+    expect(update.lastResponseMessage).toContain('revisar en el portal');
   });
 
   it('89: rechazada con el motivo', () => {

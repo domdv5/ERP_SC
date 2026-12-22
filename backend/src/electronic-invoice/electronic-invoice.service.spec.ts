@@ -114,6 +114,21 @@ describe('ElectronicInvoiceService.process', () => {
     expect(britek.consult).not.toHaveBeenCalled();
   });
 
+  it('recuerda el envío sin respuesta aunque el repetido se registre', async () => {
+    prisma.electronicInvoice.findUniqueOrThrow.mockResolvedValue({
+      ...invoice,
+      attempts: 1,
+      lastResponseCode: 'sending',
+    });
+
+    await service.process('invoice-1');
+
+    expect(events()[1]).toMatchObject({
+      cufe: 'abc',
+      hasUnansweredSend: true,
+    });
+  });
+
   it('tras un envío que quedó en el aire, un false no la rechaza', async () => {
     prisma.electronicInvoice.findUniqueOrThrow.mockResolvedValue({
       ...invoice,

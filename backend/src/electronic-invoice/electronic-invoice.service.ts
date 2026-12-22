@@ -10,11 +10,7 @@ import { lockDocumentStatus } from '@/documents/helpers/document-guards.helpers'
 import { PrismaService } from '@/prisma/prisma.service';
 import { BritekClient } from './britek.client';
 import { buildInvoiceData } from './invoice-data';
-import {
-  afterConsult,
-  afterRegister,
-  NOT_REGISTERED_CODES,
-} from './invoice-status';
+import { afterConsult, afterRegister } from './invoice-status';
 
 // Mientras dura el envío nadie más toma la factura
 const CLAIM_MS = 60_000;
@@ -153,7 +149,7 @@ export class ElectronicInvoiceService {
       where: { id: invoiceId },
     });
     if (invoice.cufe) {
-      await this.consult(invoice.id, invoice.cufe, invoice.lastAttemptAt);
+      await this.consult(invoice, invoice.cufe);
       return;
     }
     await this.register(invoice, claimedUntil);
@@ -173,12 +169,24 @@ export class ElectronicInvoiceService {
     return claimed.count === 1 ? claimedUntil : null;
   }
 
-  private async consult(id: string, cufe: string, sentAt: Date | null) {
+  private async consult(
+    invoice: {
+      id: string;
+      lastAttemptAt: Date | null;
+      hasUnansweredSend: boolean;
+    },
+    cufe: string,
+  ) {
     const result = await this.britek.consult(cufe);
     const now = new Date();
     await this.prisma.electronicInvoice.update({
-      where: { id },
-      data: afterConsult(result, sentAt ?? now, now),
+      where: { id: invoice.id },
+      data: afterConsult(
+        result,
+        invoice.lastAttemptAt ?? now,
+        now,
+        invoice.hasUnansweredSend,
+      ),
     });
   }
 
@@ -188,6 +196,7 @@ export class ElectronicInvoiceService {
       documentId: string;
       attempts: number;
       lastResponseCode: string | null;
+      hasUnansweredSend: boolean;
     },
     claimedUntil: Date,
   ) {
@@ -206,9 +215,9 @@ export class ElectronicInvoiceService {
     }
     const attempt = {
       attempts: invoice.attempts + 1,
-      safe:
-        invoice.attempts === 0 ||
-        NOT_REGISTERED_CODES.includes(invoice.lastResponseCode ?? ''),
+      // 'sending' sin resultado = el proceso se cortó a mitad del envío
+      inDoubt:
+        invoice.hasUnansweredSend || invoice.lastResponseCode === 'sending',
     };
     await this.prisma.electronicInvoice.update({
       where: { id: invoice.id },

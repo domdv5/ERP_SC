@@ -3,14 +3,11 @@ import type { ConsultResult, RegisterResult } from './britek-response';
 
 type InvoiceUpdate = Prisma.ElectronicInvoiceUpdateInput;
 
-/** `safe`: ningún envío anterior pudo haber llegado a Britek. */
+/** `inDoubt`: un envío anterior pudo haber llegado a Britek. */
 export interface RegisterAttempt {
   attempts: number;
-  safe: boolean;
+  inDoubt: boolean;
 }
-
-// Respuestas que confirman que la factura no quedó registrada
-export const NOT_REGISTERED_CODES = ['refused', '89'];
 
 const inSeconds = (now: Date, seconds: number) =>
   new Date(now.getTime() + seconds * 1000);
@@ -29,12 +26,13 @@ function consultDelay(secondsSinceSent: number): number {
 
 export function afterRegister(
   result: RegisterResult,
-  { attempts, safe }: RegisterAttempt,
+  { attempts, inDoubt }: RegisterAttempt,
   now: Date,
 ): InvoiceUpdate {
   if (result.kind === 'registered') {
     return {
       cufe: result.cufe,
+      hasUnansweredSend: inDoubt,
       lastResponseCode: 'registered',
       lastResponseMessage: null,
       nextCheckAt: inSeconds(now, 10),
@@ -47,7 +45,7 @@ export function afterRegister(
       nextCheckAt: null,
     };
   }
-  if (result.kind === 'refused' && safe) {
+  if (result.kind === 'refused' && !inDoubt) {
     return {
       status: ElectronicInvoiceStatus.rejected,
       lastResponseCode: 'refused',
@@ -56,6 +54,7 @@ export function afterRegister(
     };
   }
   return {
+    hasUnansweredSend: true,
     lastResponseCode: 'no_answer',
     lastResponseMessage:
       result.kind === 'refused' ? result.message : 'Britek no respondió',
@@ -67,6 +66,7 @@ export function afterConsult(
   { code, message }: ConsultResult,
   sentToBritekAt: Date,
   now: Date,
+  inDoubt = false,
 ): InvoiceUpdate {
   const answer = { lastResponseCode: code, lastResponseMessage: message };
 
@@ -75,6 +75,14 @@ export function afterConsult(
       ...answer,
       status: ElectronicInvoiceStatus.sent,
       sentAt: now,
+      nextCheckAt: null,
+    };
+  }
+  // El rechazo es del último envío: el que quedó sin respuesta pudo entrar
+  if (code === '89' && inDoubt) {
+    return {
+      ...answer,
+      lastResponseMessage: `La DIAN rechazó, pero un envío anterior quedó sin respuesta: revisar en el portal. ${message}`,
       nextCheckAt: null,
     };
   }

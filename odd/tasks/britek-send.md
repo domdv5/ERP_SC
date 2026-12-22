@@ -42,4 +42,6 @@ Branch `feat/britek-send`. Habilitación only. No screen, PDF or credit notes (P
 - L8 T6: screen cycle against habilitación and mutations in britek-send-evidencia.md. The dev server has no BRITEK_* in .env; a temporary second backend got them from the Postman collection and was stopped. Client "Prueba jhon" document fixed in dev.
 - L9 Review review-1aee0e8783fa8b46 approved with advisory findings; fixed: re-register delay (R4-001), retry undoing a claim (R1/R3-002), mixed address (R3-005), CUFE logged (R4-005), personal ID removed from evidence.
 - L10 Independent verify found D1 (early retry) and D3 (old NIT with digit), fixed in b95ddfa. D2 (DIAN rejects a repeated register while an earlier one was in doubt, leaving the sale voidable): user chose "No, dejarlo como está"; known risk, not fixed.
+- L11 (user): "dale" to adding `has_unanswered_send` (supersedes L10 D2): with it set, `89`/`false` never reject; pending, no next check.
+- L12 (user): "otra caosa que quiero agregar es que de forma visaul informar como el estado final de la factura , el estado final obivamente de la dian" -> PR 3.
 - L6 T1: 3x49900, 7x9900, 48x100 all accepted (00) with unit base = round(line base / qty, 2) and the stored line base/tax (910031-910033). Only notification FAJ43b.
