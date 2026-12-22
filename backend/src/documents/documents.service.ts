@@ -39,6 +39,7 @@ import {
   DocumentsQueryService,
 } from './documents-query.service';
 import { resolveDocumentDate } from './helpers/document-date.helper';
+import { createDraftNumber } from './helpers/draft-number.helper';
 import {
   DOCUMENT_WITH_ITEMS_INCLUDE,
   DocumentEffectsRegistry,
@@ -217,6 +218,11 @@ export class DocumentsService {
         });
 
         await this.consumeSourceReservation(tx, document, user.sub);
+
+        // De último: el consecutivo queda bloqueado hasta el COMMIT y frena las demás confirmaciones
+        if (strategy.takesNumberAtConfirm) {
+          await this.assignNumber(tx, document);
+        }
       },
       { timeout: 30000 },
     );
@@ -321,7 +327,9 @@ export class DocumentsService {
     },
   ) {
     return this.prisma.$transaction(async (tx) => {
-      const number = await this.sequenceService.next(tx, dto.type);
+      const number = context.strategy.takesNumberAtConfirm
+        ? createDraftNumber()
+        : await this.sequenceService.next(tx, dto.type);
       const amounts = computeAmounts(dto.items, dto.type);
 
       return tx.document.create({
@@ -502,6 +510,14 @@ export class DocumentsService {
         'Solo se pueden confirmar documentos en borrador',
       );
     }
+  }
+
+  private async assignNumber(
+    tx: Prisma.TransactionClient,
+    document: DocumentWithItems,
+  ) {
+    const number = await this.sequenceService.next(tx, document.type);
+    await tx.document.update({ where: { id: document.id }, data: { number } });
   }
 
   // Si este documento nació de convertir una preventa o remisión, descuenta

@@ -62,7 +62,9 @@ describe('PosoEffectStrategy: sucursal del cliente', () => {
 
 describe('PosoEffectStrategy: formas de pago al confirmar', () => {
   const strategy = new PosoEffectStrategy({} as PrismaService);
-  const tx = {} as Prisma.TransactionClient;
+  const tx = {
+    electronicInvoice: { create: jest.fn() },
+  } as unknown as Prisma.TransactionClient;
   const makeDocument = (payments: { method: string; amount: number }[]) =>
     ({
       thirdPartyId: 'cus-1',

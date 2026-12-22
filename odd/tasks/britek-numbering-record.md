@@ -13,8 +13,8 @@ Branch `feat/britek-numbering-record`. Habilitación only. Nothing is sent to Br
 ## Tasks
 
 - [x] T1 Migration and Prisma model (S1) — worker
-- [ ] T2 Number at confirm (S2, backend) — worker
-- [ ] T3 Pending row at confirm (S3) — worker
+- [x] T2 Number at confirm (S2, backend) — worker
+- [x] T3 Pending row at confirm (S3) — worker
 - [ ] T4 Void rule (S4) — parent writes the rule, worker wires it
 - [ ] T5 `set-poso-start` command (S5) — worker
 - [ ] T6 Draft shows "Borrador" (S2, frontend and print) — worker
