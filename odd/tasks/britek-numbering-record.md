@@ -17,7 +17,7 @@ Branch `feat/britek-numbering-record`. Habilitación only. Nothing is sent to Br
 - [x] T3 Pending row at confirm (S3) — worker
 - [x] T4 Void rule (S4) — parent writes the rule, worker wires it
 - [x] T5 `set-poso-start` command (S5) — worker
-- [ ] T6 Draft shows "Borrador" (S2, frontend and print) — worker
+- [x] T6 Draft shows "Borrador" (S2, frontend and print) — worker
 - [ ] T7 On-screen cycle and docs — verify
 
 ## Log
@@ -27,3 +27,4 @@ Branch `feat/britek-numbering-record`. Habilitación only. Nothing is sent to Br
 - L3 Decisions: number assigned at confirm; only POSO (POS "M2"); void blocked after an unanswered or accepted send.
 - L4 (user): chose "Arrancá el PR 1" (includes the migration).
 - L5 T1 done: additive migration `20261222120000_electronic_invoice` (enum `ElectronicInvoiceStatus`, table `electronic_invoice`, `CHECK attempts >= 0`, table comment), applied to dev DB with `migrate deploy`.
+- L6 T6 done: a POSO draft (by type and status, so old numbered drafts too) shows "Borrador" in list, detail and checkout; print needs no change (PDF only for confirmed documents).
