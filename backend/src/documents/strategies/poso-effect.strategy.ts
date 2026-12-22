@@ -7,8 +7,10 @@ import {
   assertNoCreditPayment,
   assertPaymentsMatchTotal,
 } from '@/documents/helpers/payment.helpers';
+import { assertInvoiceAllowsVoid } from '@/documents/helpers/electronic-invoice.helpers';
 import type {
   ConfirmContext,
+  DocumentToVoid,
   DocumentWithItems,
 } from './document-effect.strategy';
 
@@ -60,5 +62,13 @@ export class PosoEffectStrategy extends BaseEffectStrategy {
     assertPaymentsMatchTotal(document.payments, document.total);
 
     await tx.electronicInvoice.create({ data: { documentId: document.id } });
+  }
+
+  async undoEffects(tx: Prisma.TransactionClient, document: DocumentToVoid) {
+    const invoice = await tx.electronicInvoice.findUnique({
+      where: { documentId: document.id },
+      select: { status: true, attempts: true },
+    });
+    assertInvoiceAllowsVoid(invoice);
   }
 }

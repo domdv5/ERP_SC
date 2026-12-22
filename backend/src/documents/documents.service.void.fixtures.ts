@@ -7,6 +7,7 @@ import { DocumentsQueryService } from './documents-query.service';
 import { DocumentEffectsRegistry } from './strategies/document-effects.registry';
 import { CmEffectStrategy } from './strategies/cm-effect.strategy';
 import { EaiEffectStrategy } from './strategies/eai-effect.strategy';
+import { PosoEffectStrategy } from './strategies/poso-effect.strategy';
 import { PvEffectStrategy } from './strategies/pv-effect.strategy';
 import { RemEffectStrategy } from './strategies/rem-effect.strategy';
 import {
@@ -27,6 +28,7 @@ const noPrisma = {} as PrismaService;
 const REAL_STRATEGIES: Partial<Record<DocumentType, object>> = {
   [DocumentType.CM]: new CmEffectStrategy(noPrisma),
   [DocumentType.EAI]: new EaiEffectStrategy(noPrisma, {} as SequenceService),
+  [DocumentType.POSO]: new PosoEffectStrategy(noPrisma),
   [DocumentType.PV]: new PvEffectStrategy(noPrisma),
   [DocumentType.REM]: new RemEffectStrategy(noPrisma),
 };
@@ -88,6 +90,7 @@ export function createVoidHarness() {
     customerPaymentAllocation: { deleteMany: jest.fn() },
     customerCreditApplication: { deleteMany: jest.fn() },
     inventoryCase: { updateMany: jest.fn() },
+    electronicInvoice: { findUnique: jest.fn() },
   };
   const prisma = {
     document: { findUnique: jest.fn() },
@@ -160,6 +163,7 @@ export function resetVoidHarness({
   tx.accountsPayable.findMany.mockResolvedValue([]);
   tx.accountsReceivable.findMany.mockResolvedValue([]);
   tx.supplierCredit.findUnique.mockResolvedValue(null);
+  tx.electronicInvoice.findUnique.mockResolvedValue(null);
   jest.mocked(applyStockChange).mockResolvedValue({
     previousStock: 10,
     newStock: 5,
