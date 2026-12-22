@@ -1069,9 +1069,9 @@ model ElectronicInvoice {
   lastResponseMessage String?                 @map("last_response_message")
   lastAttemptAt       DateTime?               @map("last_attempt_at") @db.Timestamptz
   sentAt              DateTime?               @map("sent_at") @db.Timestamptz
-  /// Cuándo le toca al trabajador; vacío = no tocar sola
+  /// Próxima revisión automática; vacía = ya no se revisa
   nextCheckAt         DateTime?               @default(now()) @map("next_check_at") @db.Timestamptz
-  /// Algún registro quedó sin respuesta: un rechazo posterior ya no es definitivo
+  /// Algún envío quedó sin respuesta: la factura pudo haber llegado
   hasUnansweredSend   Boolean                 @default(false) @map("has_unanswered_send")
   createdAt           DateTime                @default(now()) @map("created_at") @db.Timestamptz
   updatedAt           DateTime                @updatedAt @map("updated_at") @db.Timestamptz
