@@ -16,7 +16,7 @@ Branch `feat/britek-numbering-record`. Habilitación only. Nothing is sent to Br
 - [x] T2 Number at confirm (S2, backend) — worker
 - [x] T3 Pending row at confirm (S3) — worker
 - [x] T4 Void rule (S4) — parent writes the rule, worker wires it
-- [ ] T5 `set-poso-start` command (S5) — worker
+- [x] T5 `set-poso-start` command (S5) — worker
 - [ ] T6 Draft shows "Borrador" (S2, frontend and print) — worker
 - [ ] T7 On-screen cycle and docs — verify
 
