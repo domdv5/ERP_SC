@@ -17,6 +17,7 @@ const sale = (overrides: Partial<InvoiceDocument> = {}): InvoiceDocument => ({
     personType: 'juridica',
     ivaResponsible: null,
     taxRegime: null,
+    withholdingAgentType: null,
     city: { code: '11001', departmentCode: '11' },
   },
   customerBranch: {
@@ -36,6 +37,28 @@ const sale = (overrides: Partial<InvoiceDocument> = {}): InvoiceDocument => ({
 });
 
 describe('buildInvoiceData', () => {
+  it.each([
+    ['gran_contribuyente', null, 'O-13'],
+    ['autorretenedor_renta', null, 'O-15'],
+    ['agente_retencion_iva', null, 'O-23'],
+    ['gran_contribuyente', 'rst', 'O-13'],
+    ['ninguno', 'rst', 'O-47'],
+    ['ninguno', 'ordinario', 'R-99-PN'],
+  ] as const)(
+    'retenedor %s y régimen %p dan %s',
+    (withholdingAgentType, taxRegime, responsibility) => {
+      const thirdParty = {
+        ...sale().thirdParty!,
+        withholdingAgentType,
+        taxRegime,
+      };
+
+      expect(buildInvoiceData(sale({ thirdParty })).customer).toMatchObject({
+        responsibility,
+      });
+    },
+  );
+
   it('envía el número sin ceros y el NIT con dígito de verificación', () => {
     const data = buildInvoiceData(sale());
 

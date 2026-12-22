@@ -31,6 +31,7 @@ const INVOICE_DOCUMENT_SELECT = {
       personType: true,
       ivaResponsible: true,
       taxRegime: true,
+      withholdingAgentType: true,
       city: { select: { code: true, departmentCode: true } },
     },
   },

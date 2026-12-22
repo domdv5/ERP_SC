@@ -1,4 +1,4 @@
-import { Prisma, TaxRegime } from '@prisma/client';
+import { Prisma, TaxRegime, WithholdingAgentType } from '@prisma/client';
 import { formatDocumentNumber } from '@/third-parties/helpers/document-number';
 
 interface City {
@@ -20,6 +20,7 @@ export interface InvoiceDocument {
     personType: string;
     ivaResponsible: boolean | null;
     taxRegime: TaxRegime | null;
+    withholdingAgentType: WithholdingAgentType | null;
     city: City | null;
   } | null;
   customerBranch: {
@@ -47,7 +48,25 @@ const IDENTIFICATION_CODES: Record<string, string> = {
   RC: '11',
 };
 
+const WITHHOLDING_CODES: Record<WithholdingAgentType, string | null> = {
+  ninguno: null,
+  gran_contribuyente: 'O-13',
+  autorretenedor_renta: 'O-15',
+  agente_retencion_iva: 'O-23',
+};
+
 const NAME_MAX_LENGTH = 50;
+
+// Britek acepta un solo código: el tipo de retenedor va antes que el régimen simple
+function findResponsibility(
+  withholdingAgentType: WithholdingAgentType | null,
+  taxRegime: TaxRegime | null,
+): string {
+  const withholdingCode =
+    withholdingAgentType && WITHHOLDING_CODES[withholdingAgentType];
+  if (withholdingCode) return withholdingCode;
+  return taxRegime === 'rst' ? 'O-47' : 'R-99-PN';
+}
 
 function buildCustomer(document: InvoiceDocument) {
   const { thirdParty, customerBranch } = document;
@@ -72,7 +91,10 @@ function buildCustomer(document: InvoiceDocument) {
     ),
     personType: thirdParty.personType === 'juridica' ? '1' : '2',
     regime: thirdParty.ivaResponsible ? '48' : '49',
-    responsibility: thirdParty.taxRegime === 'rst' ? 'O-47' : 'R-99-PN',
+    responsibility: findResponsibility(
+      thirdParty.withholdingAgentType,
+      thirdParty.taxRegime,
+    ),
   };
 }
 

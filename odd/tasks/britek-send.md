@@ -45,4 +45,5 @@ Branch `feat/britek-send`. Habilitación only. No screen, PDF or credit notes (P
 - L11 (user): "dale" to adding `has_unanswered_send` (supersedes L10 D2): with it set, `89`/`false` never reject; pending, no next check.
 - L12 (user): "otra caosa que quiero agregar es que de forma visaul informar como el estado final de la factura , el estado final obivamente de la dian" -> PR 3.
 - L13 Reviews review-1aee0e8783fa8b46 and review-572d1017766b3795 approved (second after one correction: the doubt now survives "Ya existe"). Open follow-ups: no test for the flag passed to consult; a `false` while in doubt retries every 30 min with no portal hint; no in-app way to resolve an `89` in doubt. The screen sale was not repeated after the post-review fixes.
+- L14 (user): "dale" to reading the withholding agent type: O-13/O-15/O-23, before O-47 (Britek takes one code; `O-13;O-47` was rejected in habilitación; O-13, O-15, O-23 accepted).
 - L6 T1: 3x49900, 7x9900, 48x100 all accepted (00) with unit base = round(line base / qty, 2) and the stored line base/tax (910031-910033). Only notification FAJ43b.
