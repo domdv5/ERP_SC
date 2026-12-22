@@ -1069,11 +1069,14 @@ model ElectronicInvoice {
   lastResponseMessage String?                 @map("last_response_message")
   lastAttemptAt       DateTime?               @map("last_attempt_at") @db.Timestamptz
   sentAt              DateTime?               @map("sent_at") @db.Timestamptz
+  /// Cuándo le toca al trabajador; vacío = no tocar sola
+  nextCheckAt         DateTime?               @default(now()) @map("next_check_at") @db.Timestamptz
   createdAt           DateTime                @default(now()) @map("created_at") @db.Timestamptz
   updatedAt           DateTime                @updatedAt @map("updated_at") @db.Timestamptz
 
   document Document @relation(fields: [documentId], references: [id], onDelete: Restrict)
 
+  @@index([status, nextCheckAt])
   @@map("electronic_invoice")
 }
 
