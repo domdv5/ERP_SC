@@ -46,15 +46,14 @@ describe('afterRegister', () => {
     expect(update.status).toBeUndefined();
     expect(update).toMatchObject({
       lastResponseCode: 'no_answer',
-      nextCheckAt: after(60),
+      nextCheckAt: after(300),
     });
   });
 
   it.each([
-    [1, 10],
-    [2, 60],
-    [3, 300],
-    [4, 1800],
+    [1, 60],
+    [2, 300],
+    [3, 1800],
     [9, 1800],
   ])('sin respuesta, intento %i: espera %i segundos', (attempts, seconds) => {
     const update = afterRegister(

@@ -30,7 +30,7 @@ const data: InvoiceData = {
 };
 
 const config = {
-  issuerNit: '70695497-3',
+  issuerNit: '900000000-7',
   user: 'usuario',
   passwordHash: 'hash',
 };

@@ -91,6 +91,15 @@ describe('buildInvoiceData', () => {
     ).toMatchObject({ address: 'Calle 1', cityCode: '11001' });
   });
 
+  it('no mezcla la calle de la sucursal con la ciudad del cliente', () => {
+    const customerBranch = { address: 'Calle 9', phone: null, city: null };
+
+    expect(buildInvoiceData(sale({ customerBranch })).customer).toMatchObject({
+      address: 'Calle 1',
+      cityCode: '11001',
+    });
+  });
+
   it.each([
     [null, null, '49', 'R-99-PN'],
     [true, null, '48', 'R-99-PN'],

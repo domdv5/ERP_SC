@@ -16,7 +16,7 @@ Branch `feat/britek-send`. Habilitación only. No screen, PDF or credit notes (P
   | Consult anything else (`30`, `12`, `22`, empty) | pending | 10 s up to 1 min, then 1, 5, 30 min |
   | Register `false` on the first attempt | rejected | never |
   | "El Documento Ya Existe", no CUFE | pending, "revisar en el portal" | never |
-  | No answer | pending | 10 s, then 1, 5, 30 min |
+  | No answer to a register | pending | 1, 5, 30 min |
 - S5 Before registering: lock the document, check it is still `confirmed`, add 1 to `attempts`, in one transaction. A row is claimed before processing so it is never processed twice.
 - S6 Missing Britek configuration: the worker does nothing, no attempt is counted, the sale works. Env: `BRITEK_URL`, `BRITEK_NIT_EMISOR`, `BRITEK_USER`, `BRITEK_PASSWORD_HASH`.
 - S7 Invoice data: number without leading zeros and without prefix; customer from its record (NIT with check digit); address and city from the sale's branch; base and IVA from the stored line values (no recalculation); régimen and responsabilidad from the record, else `49` / `R-99-PN`; optional fields only when present; `CodigoDetalle` not sent. ID codes: CC 13, NIT 31, CE 22, PAS 41, TI 12, RC 11; jurídica 1, natural 2; CO, document type 01, operation 10, COP, tax 01.
@@ -40,4 +40,5 @@ Branch `feat/britek-send`. Habilitación only. No screen, PDF or credit notes (P
 - L5 Habilitación facts: final answer 00/89 arrives 12-18 s after register; intermediate codes 30, 12, 22 and empty; repeated accepted number answers only "Ya Existe" without CUFE; a second register was accepted while the first was still code 12; Britek ignores `ValorTotalNeto`. Test numbers used: 900001-900005, 910011, 910012, 910021, 910022.
 - L7 T3 decisions: regime 48 when the record says IVA responsible, else 49; responsibility O-47 for simple regime (rst), else R-99-PN. "First attempt" for rejecting a `false` means no earlier attempt could have reached Britek (none, or the last one was refused or rejected 89).
 - L8 T6: screen cycle against habilitación and mutations in britek-send-evidencia.md. The dev server has no BRITEK_* in .env; a temporary second backend got them from the Postman collection and was stopped. Client "Prueba jhon" document fixed in dev.
+- L9 Review review-1aee0e8783fa8b46 approved with advisory findings; fixed: re-register delay (R4-001), retry undoing a claim (R1/R3-002), mixed address (R3-005), CUFE logged (R4-005), personal ID removed from evidence.
 - L6 T1: 3x49900, 7x9900, 48x100 all accepted (00) with unit base = round(line base / qty, 2) and the stored line base/tax (910031-910033). Only notification FAJ43b.

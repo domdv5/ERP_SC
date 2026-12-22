@@ -16,7 +16,8 @@ const inSeconds = (now: Date, seconds: number) =>
   new Date(now.getTime() + seconds * 1000);
 
 function registerDelay(attempts: number): number {
-  return [10, 60, 300][attempts - 1] ?? 1800;
+  // La DIAN tarda hasta 18 s: repetir antes puede registrar la factura dos veces
+  return [60, 300][attempts - 1] ?? 1800;
 }
 
 function consultDelay(secondsSinceSent: number): number {

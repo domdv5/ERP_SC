@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import type { ElectronicInvoice } from '@/contracts/electronic-invoice';
 import { matchContract } from '@/common/types/as-json';
 import {
@@ -65,6 +65,8 @@ function isBeingSent(invoice: {
 
 @Injectable()
 export class ElectronicInvoiceService {
+  private readonly logger = new Logger(ElectronicInvoiceService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly britek: BritekClient,
@@ -129,7 +131,8 @@ export class ElectronicInvoiceService {
   }
 
   async process(invoiceId: string): Promise<void> {
-    if (!(await this.claim(invoiceId))) return;
+    const claimedUntil = await this.claim(invoiceId);
+    if (!claimedUntil) return;
 
     const invoice = await this.prisma.electronicInvoice.findUniqueOrThrow({
       where: { id: invoiceId },
@@ -138,20 +141,21 @@ export class ElectronicInvoiceService {
       await this.consult(invoice.id, invoice.cufe, invoice.lastAttemptAt);
       return;
     }
-    await this.register(invoice);
+    await this.register(invoice, claimedUntil);
   }
 
-  private async claim(invoiceId: string): Promise<boolean> {
+  private async claim(invoiceId: string): Promise<Date | null> {
     const now = new Date();
+    const claimedUntil = new Date(now.getTime() + CLAIM_MS);
     const claimed = await this.prisma.electronicInvoice.updateMany({
       where: {
         id: invoiceId,
         status: ElectronicInvoiceStatus.pending,
         nextCheckAt: { lte: now },
       },
-      data: { nextCheckAt: new Date(now.getTime() + CLAIM_MS) },
+      data: { nextCheckAt: claimedUntil },
     });
-    return claimed.count === 1;
+    return claimed.count === 1 ? claimedUntil : null;
   }
 
   private async consult(id: string, cufe: string, sentAt: Date | null) {
@@ -163,21 +167,28 @@ export class ElectronicInvoiceService {
     });
   }
 
-  private async register(invoice: {
-    id: string;
-    documentId: string;
-    attempts: number;
-    lastResponseCode: string | null;
-  }) {
+  private async register(
+    invoice: {
+      id: string;
+      documentId: string;
+      attempts: number;
+      lastResponseCode: string | null;
+    },
+    claimedUntil: Date,
+  ) {
     const document = await this.prisma.document.findUniqueOrThrow({
       where: { id: invoice.documentId },
       select: INVOICE_DOCUMENT_SELECT,
     });
     const data = buildInvoiceData(document);
 
-    if (!(await this.startAttempt(invoice.id, invoice.documentId))) return;
+    if (!(await this.startAttempt(invoice, claimedUntil))) return;
 
     const result = await this.britek.register(data);
+    // Si falla el guardado, el CUFE queda al menos en el log
+    if (result.kind === 'registered') {
+      this.logger.log(`Factura ${data.number} registrada: ${result.cufe}`);
+    }
     const attempt = {
       attempts: invoice.attempts + 1,
       safe:
@@ -191,10 +202,19 @@ export class ElectronicInvoiceService {
   }
 
   // Bloquea la venta como la anulación: así no se anula mientras se envía
-  private startAttempt(id: string, documentId: string): Promise<boolean> {
+  private startAttempt(
+    { id, documentId }: { id: string; documentId: string },
+    claimedUntil: Date,
+  ): Promise<boolean> {
     return this.prisma.$transaction(async (tx) => {
       const status = await lockDocumentStatus(tx, documentId);
       const confirmed = status === DocumentStatus.confirmed;
+      // Un reintento en el medio mueve la fecha: ya no es nuestra
+      const held = await tx.electronicInvoice.updateMany({
+        where: { id, nextCheckAt: claimedUntil },
+        data: { nextCheckAt: claimedUntil },
+      });
+      if (held.count === 0) return false;
 
       await tx.electronicInvoice.update({
         where: { id },

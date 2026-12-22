@@ -79,6 +79,17 @@ describe('ElectronicInvoiceService.process', () => {
     expect(events()).toEqual([{ nextCheckAt: null }]);
   });
 
+  it('no envía si un reintento movió la factura mientras la preparaba', async () => {
+    prisma.electronicInvoice.updateMany
+      .mockResolvedValueOnce({ count: 1 })
+      .mockResolvedValueOnce({ count: 0 });
+
+    await service.process('invoice-1');
+
+    expect(britek.register).not.toHaveBeenCalled();
+    expect(events()).toEqual([]);
+  });
+
   it('con CUFE solo consulta', async () => {
     prisma.electronicInvoice.findUniqueOrThrow.mockResolvedValue({
       ...invoice,

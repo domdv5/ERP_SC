@@ -57,15 +57,19 @@ function formatIdentification(type: string, number: string): string {
 function buildCustomer(document: InvoiceDocument) {
   const { thirdParty, customerBranch } = document;
   if (!thirdParty) throw new Error('La venta no tiene cliente');
-  const city = customerBranch?.city ?? thirdParty.city;
+  // Calle y ciudad salen siempre del mismo lugar
+  const place =
+    customerBranch?.address && customerBranch.city
+      ? customerBranch
+      : thirdParty;
 
   return {
     name: thirdParty.name.slice(0, NAME_MAX_LENGTH),
     email: thirdParty.email ?? '',
     phone: customerBranch?.phone ?? thirdParty.phone ?? '',
-    address: customerBranch?.address ?? thirdParty.address ?? '',
-    cityCode: city?.code ?? '',
-    departmentCode: city?.departmentCode ?? '',
+    address: place.address ?? '',
+    cityCode: place.city?.code ?? '',
+    departmentCode: place.city?.departmentCode ?? '',
     identificationType: IDENTIFICATION_CODES[thirdParty.documentType] ?? '',
     identification: formatIdentification(
       thirdParty.documentType,
