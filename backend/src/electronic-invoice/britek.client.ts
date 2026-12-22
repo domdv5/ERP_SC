@@ -70,6 +70,8 @@ export class BritekClient {
     try {
       const response = await fetch(this.readSettings().url, {
         method: 'POST',
+        // Seguir un 3xx haría parecer "no conectó" a un envío que ya llegó
+        redirect: 'manual',
         headers: {
           'Content-Type': 'text/xml; charset=utf-8',
           SOAPAction: `"http://tempuri.org/IWsIntermedio/${action}"`,
