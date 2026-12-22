@@ -29,7 +29,7 @@ Branch `feat/britek-send`. Habilitación only. No screen, PDF or credit notes (P
 - [x] T3 XML builder and response reader, with tests (S3, S4, S7) — parent
 - [x] T4 Status rules and processing of one invoice, with tests (S4, S5, S6) — parent
 - [x] T5 Cron worker and retry endpoint, with tests (S1, S8); fix `strategy-flags.spec.ts`; `backend/CLAUDE.md` — parent
-- [ ] T6 Real sale from the screen against habilitación, mutations, review — parent + verify
+- [x] T6 Real sale from the screen against habilitación, mutations, review — parent + verify
 
 ## Log
 
@@ -44,4 +44,5 @@ Branch `feat/britek-send`. Habilitación only. No screen, PDF or credit notes (P
 - L10 Independent verify found D1 (early retry) and D3 (old NIT with digit), fixed in b95ddfa. D2 (DIAN rejects a repeated register while an earlier one was in doubt, leaving the sale voidable): user chose "No, dejarlo como está"; known risk, not fixed.
 - L11 (user): "dale" to adding `has_unanswered_send` (supersedes L10 D2): with it set, `89`/`false` never reject; pending, no next check.
 - L12 (user): "otra caosa que quiero agregar es que de forma visaul informar como el estado final de la factura , el estado final obivamente de la dian" -> PR 3.
+- L13 Reviews review-1aee0e8783fa8b46 and review-572d1017766b3795 approved (second after one correction: the doubt now survives "Ya existe"). Open follow-ups: no test for the flag passed to consult; a `false` while in doubt retries every 30 min with no portal hint; no in-app way to resolve an `89` in doubt. The screen sale was not repeated after the post-review fixes.
 - L6 T1: 3x49900, 7x9900, 48x100 all accepted (00) with unit base = round(line base / qty, 2) and the stored line base/tax (910031-910033). Only notification FAJ43b.
