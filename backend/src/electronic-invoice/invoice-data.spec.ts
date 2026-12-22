@@ -62,6 +62,23 @@ describe('buildInvoiceData', () => {
     });
   });
 
+  it('envía el IVA guardado aunque un recálculo dé otro valor', () => {
+    const data = buildInvoiceData(
+      sale({
+        documentItems: [
+          {
+            quantity: 1,
+            subtotal: money('100.00'),
+            taxAmount: money('18.99'),
+            product: { description: 'Legging' },
+          },
+        ],
+      }),
+    );
+
+    expect(data.lines[0].tax).toBe('18.99');
+  });
+
   it('toma dirección y ciudad de la sucursal; sin sucursal, las del cliente', () => {
     expect(buildInvoiceData(sale()).customer).toMatchObject({
       address: 'Calle 50 # 50 - 50',
