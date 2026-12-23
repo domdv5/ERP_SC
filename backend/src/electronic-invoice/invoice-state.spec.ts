@@ -95,7 +95,7 @@ describe('getInvoiceView', () => {
     },
   );
 
-  it.each(['exists', '89'])(
+  it.each(['exists', '89', 'no_answer'])(
     'el sistema dejó de intentar (%s): revisar, sin reintento',
     (lastResponseCode) => {
       expect(
@@ -140,5 +140,56 @@ describe('buildInvoiceStateFilter', () => {
     ['rejected', { status: 'rejected' }],
   ] as const)('%s filtra por estado guardado', (state, expected) => {
     expect(buildInvoiceStateFilter(state, NOW)).toEqual(expected);
+  });
+
+  // Evalúa el filtro como lo haría Postgres: comparar contra null nunca coincide
+  const matches = (row: any, filter: any): boolean =>
+    Object.entries<any>(filter).every(([field, rule]) => {
+      if (field === 'AND') return rule.every((part: any) => matches(row, part));
+      if (field === 'OR') return rule.some((part: any) => matches(row, part));
+      const value = row[field];
+      if (rule === null || typeof rule !== 'object') return value === rule;
+      if (value === null) return false;
+      return Object.entries<any>(rule).every(([operator, limit]) => {
+        if (operator === 'gte') return value >= limit;
+        if (operator === 'gt') return value > limit;
+        if (operator === 'lte') return value <= limit;
+        if (operator === 'lt') return value < limit;
+        if (operator === 'in') return limit.includes(value);
+        if (operator === 'notIn') return !limit.includes(value);
+        throw new Error(`Operador sin evaluar: ${operator}`);
+      });
+    });
+
+  it('cada factura cae solo en el filtro del estado que muestra el detalle', () => {
+    const states = [
+      'accepted',
+      'rejected',
+      'in_process',
+      'needs_review',
+    ] as const;
+    const codes = ['', '30', 'sending', 'no_answer', 'refused', '89', 'exists'];
+    const rows = [null, -61, -5, 5].flatMap((nextCheck) =>
+      [-10, -61].flatMap((created) => [
+        { nextCheck, created, code: null, attempt: null },
+        ...codes.flatMap((code) =>
+          [-10, -61].map((attempt) => ({ nextCheck, created, code, attempt })),
+        ),
+      ]),
+    );
+
+    for (const { nextCheck, created, code, attempt } of rows) {
+      const invoice: InvoiceRow = {
+        ...pending,
+        lastResponseCode: code,
+        lastAttemptAt: attempt === null ? null : minutesFromNow(attempt),
+        nextCheckAt: nextCheck === null ? null : minutesFromNow(nextCheck),
+        createdAt: minutesFromNow(created),
+      };
+      const matching = states.filter((state) =>
+        matches(invoice, buildInvoiceStateFilter(state, NOW)),
+      );
+      expect(matching).toEqual([getInvoiceView(invoice, NOW).state]);
+    }
   });
 });
