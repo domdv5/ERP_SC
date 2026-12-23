@@ -134,6 +134,19 @@ describe('buildInvoiceData', () => {
     });
   });
 
+  it('usa la ciudad de la sucursal sin dirección solo si el cliente no tiene ciudad', () => {
+    const customerBranch = { ...sale().customerBranch!, address: null };
+    const thirdParty = { ...sale().thirdParty!, city: null };
+
+    expect(
+      buildInvoiceData(sale({ customerBranch, thirdParty })).customer,
+    ).toMatchObject({ address: '', cityCode: '05001', departmentCode: '05' });
+    expect(buildInvoiceData(sale({ customerBranch })).customer).toMatchObject({
+      address: 'Calle 1',
+      cityCode: '11001',
+    });
+  });
+
   it.each([
     [null, null, '49', 'R-99-PN'],
     [true, null, '48', 'R-99-PN'],

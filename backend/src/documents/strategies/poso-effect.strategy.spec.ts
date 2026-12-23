@@ -62,8 +62,12 @@ describe('PosoEffectStrategy: sucursal del cliente', () => {
 
 describe('PosoEffectStrategy: formas de pago al confirmar', () => {
   const strategy = new PosoEffectStrategy({} as PrismaService);
+  const city = { code: '05001', departmentCode: '05' };
+  const findPlaces = jest.fn();
+  const createInvoice = jest.fn();
   const tx = {
-    electronicInvoice: { create: jest.fn() },
+    document: { findUniqueOrThrow: findPlaces },
+    electronicInvoice: { create: createInvoice },
   } as unknown as Prisma.TransactionClient;
   const makeDocument = (payments: { method: string; amount: number }[]) =>
     ({
@@ -75,6 +79,11 @@ describe('PosoEffectStrategy: formas de pago al confirmar', () => {
     }) as unknown as DocumentWithItems;
 
   beforeEach(() => {
+    createInvoice.mockReset();
+    findPlaces.mockResolvedValue({
+      thirdParty: { address: null, city },
+      customerBranch: null,
+    });
     jest
       .spyOn(
         strategy as unknown as {
@@ -99,6 +108,35 @@ describe('PosoEffectStrategy: formas de pago al confirmar', () => {
     const document = makeDocument([
       { method: 'efectivo_almacen', amount: 69000 },
       { method: 'consignacion_almacen', amount: 50000 },
+    ]);
+
+    await expect(strategy.confirm(tx, document, 'u1')).resolves.toBeUndefined();
+  });
+
+  it('sin ciudad en el cliente ni en la sucursal no confirma ni crea la factura', async () => {
+    findPlaces.mockResolvedValue({
+      thirdParty: { address: 'Calle 1', city: null },
+      customerBranch: { address: 'Calle 2', city: null },
+    });
+    const document = makeDocument([
+      { method: 'efectivo_almacen', amount: 119000 },
+    ]);
+
+    await expect(strategy.confirm(tx, document, 'u1')).rejects.toThrow(
+      new BadRequestException(
+        'No se puede facturar: el cliente no tiene ciudad registrada.',
+      ),
+    );
+    expect(createInvoice).not.toHaveBeenCalled();
+  });
+
+  it('confirma si solo la sucursal tiene ciudad', async () => {
+    findPlaces.mockResolvedValue({
+      thirdParty: { address: null, city: null },
+      customerBranch: { address: null, city },
+    });
+    const document = makeDocument([
+      { method: 'efectivo_almacen', amount: 119000 },
     ]);
 
     await expect(strategy.confirm(tx, document, 'u1')).resolves.toBeUndefined();

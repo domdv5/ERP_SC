@@ -37,7 +37,12 @@ const makeDraft = (type: DocumentType, number: string, paid = 119000) => ({
 
 describe('DocumentsService: consecutivo de la factura de venta (POSO)', () => {
   const tx = {
-    document: { create: jest.fn(), updateMany: jest.fn(), update: jest.fn() },
+    document: {
+      create: jest.fn(),
+      updateMany: jest.fn(),
+      update: jest.fn(),
+      findUniqueOrThrow: jest.fn(),
+    },
     electronicInvoice: { create: jest.fn() },
   };
   const prisma = {
@@ -87,6 +92,13 @@ describe('DocumentsService: consecutivo de la factura de venta (POSO)', () => {
     prisma.customerBranch.findMany.mockResolvedValue([]);
     tx.document.create.mockResolvedValue({ derivedDocuments: [] });
     tx.document.updateMany.mockResolvedValue({ count: 1 });
+    tx.document.findUniqueOrThrow.mockResolvedValue({
+      thirdParty: {
+        address: null,
+        city: { code: '05001', departmentCode: '05' },
+      },
+      customerBranch: null,
+    });
     sequence.next.mockResolvedValue('004821');
   });
 

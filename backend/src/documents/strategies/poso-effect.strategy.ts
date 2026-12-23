@@ -8,11 +8,17 @@ import {
   assertPaymentsMatchTotal,
 } from '@/documents/helpers/payment.helpers';
 import { assertInvoiceAllowsVoid } from '@/documents/helpers/electronic-invoice.helpers';
+import { findInvoicePlace } from '@/electronic-invoice/invoice-data';
 import type {
   ConfirmContext,
   DocumentToVoid,
   DocumentWithItems,
 } from './document-effect.strategy';
+
+const INVOICE_PLACE_SELECT = {
+  address: true,
+  city: { select: { code: true, departmentCode: true } },
+} as const;
 
 /** POS oficial: solo alimenta el libro de control oficial; no valida ni mueve stock, ni crea cuentas, ni aplica saldos a favor. Sí exige la sucursal del cliente y deja la factura electrónica pendiente de envío. */
 @Injectable()
@@ -57,11 +63,31 @@ export class PosoEffectStrategy extends BaseEffectStrategy {
       document.customerBranchId,
     );
 
+    await this.assertHasInvoiceCity(tx, document.id);
+
     // document.total ya incluye el IVA en POSO.
     assertNoCreditPayment(document.payments);
     assertPaymentsMatchTotal(document.payments, document.total);
 
     await tx.electronicInvoice.create({ data: { documentId: document.id } });
+  }
+
+  private async assertHasInvoiceCity(
+    tx: Prisma.TransactionClient,
+    documentId: string,
+  ) {
+    const { thirdParty, customerBranch } = await tx.document.findUniqueOrThrow({
+      where: { id: documentId },
+      select: {
+        thirdParty: { select: INVOICE_PLACE_SELECT },
+        customerBranch: { select: INVOICE_PLACE_SELECT },
+      },
+    });
+    if (!thirdParty || !findInvoicePlace(thirdParty, customerBranch).city) {
+      throw new BadRequestException(
+        'No se puede facturar: el cliente no tiene ciudad registrada.',
+      );
+    }
   }
 
   async assertCanVoid(tx: Prisma.TransactionClient, document: DocumentToVoid) {
