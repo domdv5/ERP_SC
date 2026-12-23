@@ -13,6 +13,7 @@ import {
   BadgeCheck,
   type LucideIcon,
 } from 'lucide-react'
+import { INVOICE_STATE_BADGE } from '@/lib/document-badges'
 import type {
   DocumentType,
   DocumentVoidReason,
@@ -264,6 +265,16 @@ export const DOCUMENTS_STATUS_OPTIONS: { value: string; label: string }[] = [
   { value: 'confirmed', label: 'Confirmado' },
   { value: 'voided', label: 'Anulado' },
 ]
+
+export const INVOICE_STATE_OPTIONS: { value: string; label: string }[] = [
+  { value: '', label: 'Todas las facturas DIAN' },
+  ...Object.entries(INVOICE_STATE_BADGE).map(([state, { label }]) => ({
+    value: state,
+    label: `DIAN: ${label}`,
+  })),
+]
+
+export const INVOICE_WARNING = 'Se enviará a la DIAN. Si la acepta, la venta ya no se podrá anular.'
 
 export const DOCUMENTS_TABLE_COLUMNS = [
   'Número',

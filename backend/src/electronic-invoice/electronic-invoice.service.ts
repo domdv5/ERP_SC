@@ -10,6 +10,7 @@ import { lockDocumentStatus } from '@/documents/helpers/document-guards.helpers'
 import { PrismaService } from '@/prisma/prisma.service';
 import { BritekClient } from './britek.client';
 import { buildInvoiceData } from './invoice-data';
+import { getInvoiceView } from './invoice-state';
 import { afterConsult, afterRegister } from './invoice-status';
 
 // Mientras dura el envío nadie más toma la factura
@@ -101,13 +102,7 @@ export class ElectronicInvoiceService {
     const invoice = await this.prisma.$transaction((tx) =>
       this.markDueNow(tx, documentId),
     );
-    const { status, attempts, cufe, lastResponseMessage } = invoice;
-    return matchContract<ElectronicInvoice>()({
-      status,
-      attempts,
-      cufe,
-      lastResponseMessage,
-    });
+    return matchContract<ElectronicInvoice>()(getInvoiceView(invoice));
   }
 
   // Reabre una rechazada o adelanta una pendiente; el envío lo hace el cron

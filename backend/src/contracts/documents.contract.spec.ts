@@ -39,6 +39,7 @@ function buildResult() {
         createdAt: new Date('2026-10-29'),
         pv: null,
         officialPurchases: null,
+        electronicInvoice: null,
         _count: { documentItems: 1 },
       },
     ],

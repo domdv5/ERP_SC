@@ -1,10 +1,11 @@
 // Contrato de la factura electrónica de una venta, tal como viaja en JSON.
 
-export type ElectronicInvoiceStatus = 'pending' | 'sent' | 'rejected';
+export type ElectronicInvoiceState =
+  'accepted' | 'rejected' | 'in_process' | 'needs_review';
 
 export interface ElectronicInvoice {
-  status: ElectronicInvoiceStatus;
-  attempts: number;
-  cufe: string | null;
-  lastResponseMessage: string | null;
+  state: ElectronicInvoiceState;
+  // Motivo del rechazo o qué revisar; null si no hay nada que mostrar.
+  message: string | null;
+  canRetry: boolean;
 }

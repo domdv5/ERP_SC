@@ -14,13 +14,17 @@ import type {
   PendingOfficialPurchasesResponse,
 } from '@/contracts';
 import { PrismaService } from '@/prisma/prisma.service';
+import {
+  buildInvoiceStateFilter,
+  INVOICE_STATE_SELECT,
+} from '@/electronic-invoice/invoice-state';
 import { buildDateColumnRange } from '@/common/utils/date-range.util';
 import {
   FindAllDocumentsDto,
   FindPendingOfficialPurchasesDto,
 } from './dto/index';
 import { getCreditLimitSummary } from './helpers/credit.helpers';
-import { withPvStatus } from './helpers/pv-status.helper';
+import { toDocumentResponse } from './helpers/document-response.helper';
 import {
   assertCanViewDocument,
   findVisibleDocumentTypes,
@@ -72,6 +76,7 @@ export const DETAIL_INCLUDE = {
       city: { select: { name: true, department: { select: { name: true } } } },
     },
   },
+  electronicInvoice: { select: INVOICE_STATE_SELECT },
   user: { select: { id: true, name: true } },
   confirmedBy: { select: { id: true, name: true } },
   voidedBy: { select: { id: true, name: true } },
@@ -167,6 +172,7 @@ const LIST_INCLUDE = {
   derivedDocuments: {
     select: { id: true, type: true, number: true, status: true },
   },
+  electronicInvoice: { select: INVOICE_STATE_SELECT },
   _count: { select: { documentItems: true } },
 } satisfies Prisma.DocumentInclude;
 
@@ -248,7 +254,7 @@ export class DocumentsQueryService {
       ]);
 
     return matchListContract({
-      items: items.map((document) => withPvStatus(document)),
+      items: items.map((document) => toDocumentResponse(document)),
       meta: {
         total,
         page,
@@ -264,13 +270,19 @@ export class DocumentsQueryService {
     findAllDocumentsDto: FindAllDocumentsDto,
     user: JwtPayload,
   ): Prisma.DocumentWhereInput {
-    const { type, status, search, thirdPartyId } = findAllDocumentsDto;
+    const { type, status, search, thirdPartyId, invoiceState } =
+      findAllDocumentsDto;
 
     return {
       type: { in: this.findTypesToShow(type, user) },
       ...(status && { status }),
       ...(search && { number: { contains: search } }),
       ...(thirdPartyId && { thirdPartyId }),
+      ...(invoiceState && {
+        electronicInvoice: buildInvoiceStateFilter(invoiceState),
+        // En AND para no pisar el estado pedido: una anulada no muestra su factura
+        AND: [{ status: DocumentStatus.confirmed }],
+      }),
     };
   }
 
@@ -343,7 +355,7 @@ export class DocumentsQueryService {
       throw new NotFoundException('Documento no encontrado');
     }
 
-    return matchDetailContract(withPvStatus(document));
+    return matchDetailContract(toDocumentResponse(document));
   }
 
   /** Datos mínimos para el PDF. Solo documentos confirmados: un borrador todavía puede cambiar y un PDF de algo no definitivo confunde. */

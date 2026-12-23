@@ -1,7 +1,24 @@
 import { PV_CONVERSION_BADGE, SALE_PRICE_TYPES } from '../documents.constants'
 import { calculateItemSubtotal } from '../documents.rules'
-import type { DocumentDetail, DocumentDetailItem, DocumentType } from '../types'
+import type {
+  DocumentDetail,
+  DocumentDetailItem,
+  DocumentType,
+  ElectronicInvoiceState,
+} from '../types'
 import { daysSince, formatDaysSince } from '@/lib/utils'
+
+const FAST_REFRESH_MS = 5_000
+const SLOW_REFRESH_MS = 30_000
+const SLOW_REFRESH_AFTER_MS = 2 * 60_000
+
+export function getInvoiceRefreshInterval(
+  state: ElectronicInvoiceState | undefined,
+  waitedMs: number,
+): number | false {
+  if (state !== 'in_process') return false
+  return waitedMs > SLOW_REFRESH_AFTER_MS ? SLOW_REFRESH_MS : FAST_REFRESH_MS
+}
 
 // CMO: valores sin IVA; POSO: precio con IVA y subtotal/IVA separados por línea; IVA 19% guardado aparte; no mueven inventario ni cuentas.
 export function isOfficialType(docType: DocumentType) {

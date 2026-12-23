@@ -5,6 +5,7 @@ import { VoidDocumentDialog } from '../../components/VoidDocumentDialog'
 import { MissingStockDialog } from '../../components/MissingStockDialog'
 import { ReleaseItemsDialog } from '../../form/ReleaseItemsDialog'
 import { docNumber } from '@/lib/format'
+import { INVOICE_WARNING } from '../../documents.constants'
 import { isDraftWithoutNumber } from '../../documents.rules'
 import { isOfficialType, isReservationType } from '../document-detail.rules'
 import type { DocumentActions } from '../hooks/useDocumentActions'
@@ -25,7 +26,7 @@ export function DocumentDetailDialogs({ doc, missingStock, actions }: DocumentDe
       <ConfirmDialog
         open={actions.confirmOpen}
         title="Confirmar operación"
-        description={`Al confirmar ${docRef}, ${isOfficialType(doc.type) ? 'quedará registrada en el libro de facturas; no se mueve inventario ni cuentas.' : 'se ejecutarán los movimientos de inventario correspondientes.'} Esta acción no se puede deshacer directamente (solo anulando la operación después).`}
+        description={`Al confirmar ${docRef}, ${isOfficialType(doc.type) ? 'quedará registrada en el libro de facturas; no se mueve inventario ni cuentas.' : 'se ejecutarán los movimientos de inventario correspondientes.'} ${doc.type === 'POSO' ? INVOICE_WARNING : 'Esta acción no se puede deshacer directamente (solo anulando la operación después).'}`}
         confirmLabel="Confirmar operación"
         confirmClass="btn-primary"
         isPending={actions.isConfirming}

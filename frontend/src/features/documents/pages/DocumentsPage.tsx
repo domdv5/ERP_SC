@@ -22,12 +22,13 @@ import {
   DOCUMENTS_STATUS_OPTIONS,
   ALL_TYPES,
   DOCUMENTS_TABLE_COLUMNS,
+  INVOICE_STATE_OPTIONS,
   PV_CONVERSION_BADGE,
 } from '../documents.constants'
 import { getDocumentLabel, operationFormTypes } from '../documents.rules'
-import { DOC_TYPE_BADGE, DOC_STATUS_BADGE } from '@/lib/document-badges'
+import { DOC_TYPE_BADGE, DOC_STATUS_BADGE, INVOICE_STATE_BADGE } from '@/lib/document-badges'
 import { HistoryLine } from '../components/HistoryLine'
-import type { DocumentType, DocumentStatus } from '../types'
+import type { DocumentType, DocumentStatus, ElectronicInvoiceState } from '../types'
 
 export default function DocumentsPage() {
   const navigate = useNavigate()
@@ -48,23 +49,37 @@ export default function DocumentsPage() {
   const [search, setSearch] = useState('')
   const [typeFilter, setTypeFilter] = useState<DocumentType | ''>('')
   const [statusFilter, setStatusFilter] = useState<DocumentStatus | ''>('')
+  const [selectedInvoiceState, setSelectedInvoiceState] = useState<ElectronicInvoiceState | ''>('')
   const [page, setPage] = useState(1)
   const [limit, setLimit] = useState(DEFAULT_PAGE_SIZE)
 
   const [debouncedSearch] = useDebounce(search, 400)
 
+  const canFilterInvoices =
+    allowedTypes.includes('POSO') && (typeFilter === '' || typeFilter === 'POSO')
+  const invoiceStateFilter = canFilterInvoices ? selectedInvoiceState : ''
+
   // Volver a la página 1 cuando cambian los filtros.
   useEffect(() => {
     setPage(1)
-  }, [debouncedSearch, typeFilter, statusFilter])
+  }, [debouncedSearch, typeFilter, statusFilter, invoiceStateFilter])
 
   const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: ['documents', debouncedSearch, typeFilter, statusFilter, page, limit],
+    queryKey: [
+      'documents',
+      debouncedSearch,
+      typeFilter,
+      statusFilter,
+      invoiceStateFilter,
+      page,
+      limit,
+    ],
     queryFn: () =>
       getDocuments({
         search: debouncedSearch || undefined,
         type: typeFilter || undefined,
         status: statusFilter || undefined,
+        invoiceState: invoiceStateFilter || undefined,
         page,
         limit,
       }),
@@ -165,6 +180,21 @@ export default function DocumentsPage() {
                 </option>
               ))}
             </select>
+            {canFilterInvoices && (
+              <select
+                value={selectedInvoiceState}
+                onChange={(event) =>
+                  setSelectedInvoiceState(event.target.value as ElectronicInvoiceState | '')
+                }
+                className="input-hard max-w-full text-sm border-ui-border-medium px-3 py-1.5 text-content transition-all"
+              >
+                {INVOICE_STATE_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            )}
           </FilterRow>
         </div>
 
@@ -209,6 +239,8 @@ export default function DocumentsPage() {
                 {items.map((doc) => {
                   const typeInfo = DOC_TYPE_BADGE[doc.type]
                   const statusInfo = DOC_STATUS_BADGE[doc.status]
+                  const invoiceBadge =
+                    doc.electronicInvoice && INVOICE_STATE_BADGE[doc.electronicInvoice.state]
                   // El bloque de conversión solo llega en preventas y remisiones, y puede venir vacío.
                   const isReservationType = doc.type === 'PV' || doc.type === 'REM'
                   const pvConversion = isReservationType ? doc.pv?.conversion : undefined
@@ -280,6 +312,13 @@ export default function DocumentsPage() {
                           <span className={cn('pill-stamp', statusInfo.className)}>
                             {statusInfo.label}
                           </span>
+                          {invoiceBadge && (
+                            <span
+                              className={cn('pill-stamp whitespace-nowrap', invoiceBadge.className)}
+                            >
+                              DIAN: {invoiceBadge.label}
+                            </span>
+                          )}
                           {conversionChip && (
                             <span className={cn('pill-stamp', conversionChip.className)}>
                               {conversionChip.label}

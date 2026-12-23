@@ -17,7 +17,7 @@ import {
   assertDocumentPermission,
   lockDocumentStatus,
 } from './helpers/document-guards.helpers';
-import { withPvStatus } from './helpers/pv-status.helper';
+import { toDocumentResponse } from './helpers/document-response.helper';
 import { resolveDocumentDate } from './helpers/document-date.helper';
 import { findActiveStore } from './helpers/active-store.helper';
 import { DETAIL_INCLUDE } from './documents-query.service';
@@ -82,7 +82,7 @@ export class DocumentConversionService {
       this.insertPurchaseDraft(tx, source, itemRows, user.sub),
     );
 
-    return matchDetailContract(withPvStatus(document));
+    return matchDetailContract(toDocumentResponse(document));
   }
 
   /** Convierte una preventa o remisión confirmada en una venta real; el descuento de la reserva ocurre al confirmar la derivada, no acá. */
@@ -122,7 +122,7 @@ export class DocumentConversionService {
 
     // La respuesta es la venta derivada, así que el bloque de conversión sale
     // vacío; se mantiene la misma forma que el resto de las lecturas.
-    return matchDetailContract(withPvStatus(saleDraft));
+    return matchDetailContract(toDocumentResponse(saleDraft));
   }
 
   private async findPurchaseToDuplicateOrThrow(id: string) {
