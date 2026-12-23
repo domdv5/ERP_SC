@@ -395,7 +395,7 @@ export default function POSCheckoutPage() {
         title="Confirmar venta"
         description={INVOICE_WARNING}
         confirmLabel="Confirmar venta"
-        isPending={isSubmitting}
+        isPending={isSubmitting || isScanPending}
         onConfirm={() => void acceptWarning()}
         onCancel={() => {
           if (!isSubmitting) cancelWarning()
