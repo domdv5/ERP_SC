@@ -44,6 +44,12 @@ export function DocumentActionButtons({ doc, actions }: DocumentActionButtonsPro
   const canConvert = doc.type === 'PV' ? canConvertPV : doc.type === 'REM' ? canConvertREM : false
   const { activeDerivedSale } = getReservationState(doc)
   const config = DOCUMENT_DETAIL_BY_TYPE[doc.type]
+  const isAcceptedByDian = doc.electronicInvoice?.state === 'accepted'
+  const canVoid =
+    isConfirmed &&
+    !activeDerivedSale &&
+    !isAcceptedByDian &&
+    canVoidDocument(doc.type, userPermissions ?? [])
 
   return (
     <div className="flex items-center gap-2 shrink-0">
@@ -153,7 +159,7 @@ export function DocumentActionButtons({ doc, actions }: DocumentActionButtonsPro
           Imprimir
         </button>
       )}
-      {isConfirmed && !activeDerivedSale && canVoidDocument(doc.type, userPermissions ?? []) && (
+      {canVoid && (
         <button
           onClick={() => actions.setVoidOpen(true)}
           className="btn-secondary flex items-center gap-2 px-3 py-2 text-sm text-red-600 dark:text-red-400"

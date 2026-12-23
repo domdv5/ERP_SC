@@ -68,14 +68,25 @@ function findResponsibility(
   return taxRegime === 'rst' ? 'O-47' : 'R-99-PN';
 }
 
+interface Place {
+  address: string | null;
+  city: City | null;
+}
+
+/** Calle y ciudad salen siempre del mismo lugar; sin ciudad Britek rechaza la factura. */
+export function findInvoicePlace(
+  thirdParty: Place,
+  customerBranch: Place | null,
+): Place {
+  if (!customerBranch?.city) return thirdParty;
+  const useBranch = customerBranch.address || !thirdParty.city;
+  return useBranch ? customerBranch : thirdParty;
+}
+
 function buildCustomer(document: InvoiceDocument) {
   const { thirdParty, customerBranch } = document;
   if (!thirdParty) throw new Error('La venta no tiene cliente');
-  // Calle y ciudad salen siempre del mismo lugar
-  const place =
-    customerBranch?.address && customerBranch.city
-      ? customerBranch
-      : thirdParty;
+  const place = findInvoicePlace(thirdParty, customerBranch);
 
   return {
     name: thirdParty.name.slice(0, NAME_MAX_LENGTH),
