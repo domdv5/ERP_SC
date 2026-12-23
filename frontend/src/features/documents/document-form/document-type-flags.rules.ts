@@ -17,6 +17,7 @@ export function getDocumentTypeFlags(docType: DocumentFormValues['type']) {
   const needsSeller = docType === 'PV' || docType === 'REM'
   const isTodayOnly = docType === 'REM' || docType === 'T'
   const needsReceiver = docType === 'CM'
+  const needsBrand = docType === 'CM'
 
   const needsThirdParty = needsSupplier || needsCustomer
   const needsTransfer = docType === 'T'
@@ -43,6 +44,7 @@ export function getDocumentTypeFlags(docType: DocumentFormValues['type']) {
     needsSeller,
     isTodayOnly,
     needsReceiver,
+    needsBrand,
     needsThirdParty,
     needsTransfer,
     needsAdjustmentReason,

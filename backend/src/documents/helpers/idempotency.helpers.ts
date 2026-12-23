@@ -15,6 +15,7 @@ export type ExistingDocumentForIdempotency = {
   thirdPartyId: string | null;
   sellerId: string | null;
   receiverId: string | null;
+  brandId: string | null;
   customerBranchId: string | null;
   refundMethod: string | null;
   creditUsableIn: string | null;
@@ -66,6 +67,7 @@ function signature(doc: ExistingDocumentForIdempotency): string {
     doc.thirdPartyId ?? null,
     doc.sellerId ?? null,
     doc.receiverId ?? null,
+    doc.brandId ?? null,
     doc.customerBranchId ?? null,
     doc.refundMethod ?? null,
     doc.creditUsableIn ?? null,
@@ -101,8 +103,9 @@ export function isSameDocumentRequest(
     date: strategy.usesTodayDate ? existing.date : new Date(dto.date),
     thirdPartyId: dto.thirdPartyId ?? null,
     sellerId: dto.sellerId ?? null,
-    // Solo la compra guarda quién recibió; en los demás tipos el campo se ignora.
+    // Solo la compra guarda quién recibió y la marca; en los demás tipos se ignoran.
     receiverId: dto.type === 'CM' ? (dto.receiverId ?? null) : null,
+    brandId: dto.type === 'CM' ? (dto.brandId ?? null) : null,
     // Solo las ventas guardan la sucursal; en los demás tipos el campo se ignora.
     customerBranchId: strategy.tracksCustomerBranch
       ? (dto.customerBranchId ?? null)

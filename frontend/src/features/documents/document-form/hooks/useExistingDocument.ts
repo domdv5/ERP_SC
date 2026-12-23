@@ -19,7 +19,7 @@ export function useExistingDocument({
     setThirdPartySelectedName,
     setSellerSelectedName,
     setReceiverSelectedName,
-    setSelectedSupplierBrandIds,
+    setSelectedSupplierBrands,
     setSelectedSupplierDiscountNotes,
   } = parties
 
@@ -50,9 +50,8 @@ export function useExistingDocument({
     setThirdPartySelectedName(existingDoc.thirdParty?.name ?? '')
     setSellerSelectedName(existingDoc.seller?.name ?? '')
     setReceiverSelectedName(existingDoc.receiver?.name ?? '')
-    setSelectedSupplierBrandIds(
-      existingDoc.thirdParty?.supplier?.brands.map((brand) => brand.id) ?? [],
-    )
+    const supplierBrands = existingDoc.thirdParty?.supplier?.brands ?? []
+    setSelectedSupplierBrands(supplierBrands)
     setSelectedSupplierDiscountNotes(existingDoc.thirdParty?.supplier?.discountNotes ?? undefined)
     setSourceRef(existingDoc.type === 'CMO' ? existingDoc.sourceDocument : null)
     setScannedProductInfo(
@@ -73,6 +72,8 @@ export function useExistingDocument({
       thirdPartyId: existingDoc.thirdParty?.id ?? undefined,
       sellerId: existingDoc.seller?.id ?? undefined,
       receiverId: existingDoc.receiver?.id ?? undefined,
+      // Una marca desactivada después de crear el borrador queda vacía para volver a elegirla.
+      brandId: supplierBrands.find((brand) => brand.id === existingDoc.brand?.id)?.id,
       warehouseId: existingDoc.warehouse?.id ?? undefined,
       sourceBinId: existingDoc.sourceBinId ?? undefined,
       destWarehouseId: existingDoc.destWarehouse?.id ?? undefined,

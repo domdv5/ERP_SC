@@ -2,6 +2,7 @@ import { Plus } from 'lucide-react'
 import type { UseFieldArrayAppend, UseFormGetValues, UseFormSetValue } from 'react-hook-form'
 import { BarcodeScanInput } from '../../components/BarcodeScanInput'
 import type { DocumentFormValues } from '../document-form.schema'
+import type { DocumentTypeFlags } from '../document-type-flags.rules'
 import { DocumentItemsTable } from './DocumentItemsTable'
 import type { DocumentItems } from '../hooks/useDocumentItems'
 
@@ -9,7 +10,7 @@ type TableProps = Parameters<typeof DocumentItemsTable>[0]
 
 interface DocumentItemsEditorProps {
   docType: DocumentFormValues['type']
-  typeFlags: TableProps['typeFlags']
+  typeFlags: TableProps['typeFlags'] & Pick<DocumentTypeFlags, 'needsBrand'>
   items: DocumentItems
   append: UseFieldArrayAppend<DocumentFormValues, 'items'>
   register: TableProps['register']
@@ -17,7 +18,7 @@ interface DocumentItemsEditorProps {
   setValue: UseFormSetValue<DocumentFormValues>
   watch: TableProps['watch']
   getValues: UseFormGetValues<DocumentFormValues>
-  selectedSupplierBrandIds: string[]
+  allowedBrandIds: string[]
   thirdPartySelectedName: string
 }
 
@@ -31,7 +32,7 @@ export function DocumentItemsEditor({
   setValue,
   watch,
   getValues,
-  selectedSupplierBrandIds,
+  allowedBrandIds,
   thirdPartySelectedName,
 }: DocumentItemsEditorProps) {
   const {
@@ -84,8 +85,14 @@ export function DocumentItemsEditor({
           }))
         }
         onPendingChange={setIsScanPending}
-        supplierBrandIds={typeFlags.needsSupplier ? selectedSupplierBrandIds : undefined}
-        disabled={typeFlags.needsSupplier && !watch('thirdPartyId')}
+        supplierBrandIds={typeFlags.needsSupplier ? allowedBrandIds : undefined}
+        disabled={
+          (typeFlags.needsSupplier && !watch('thirdPartyId')) ||
+          (typeFlags.needsBrand && !watch('brandId'))
+        }
+        disabledPlaceholder={
+          typeFlags.needsBrand ? 'Selecciona proveedor y marca primero' : undefined
+        }
         supplierName={thirdPartySelectedName}
       />
 
@@ -105,7 +112,7 @@ export function DocumentItemsEditor({
           watch={watch}
           getValues={getValues}
           scannedProductInfo={scannedProductInfo}
-          selectedSupplierBrandIds={selectedSupplierBrandIds}
+          allowedBrandIds={allowedBrandIds}
           barcodeInputRef={barcodeInputRef}
         />
       )}

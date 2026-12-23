@@ -8,6 +8,7 @@ export type DocumentMetaSection =
   | 'payments'
   | 'seller'
   | 'receiver'
+  | 'brand'
   | 'transferWarehouses'
   | 'warehouse'
 
@@ -26,7 +27,14 @@ const SELLER_META_SECTIONS: readonly DocumentMetaSection[] = ['payments', 'selle
 export const DOCUMENT_DETAIL_BY_TYPE: Record<DocumentType, DocumentDetailConfig> = {
   CM: {
     partyLabel: 'Proveedor',
-    metaSections: ['supplierInvoice', 'officialPurchases', 'payments', 'receiver', 'warehouse'],
+    metaSections: [
+      'brand',
+      'supplierInvoice',
+      'officialPurchases',
+      'payments',
+      'receiver',
+      'warehouse',
+    ],
     canDuplicate: true,
     editsInCheckout: false,
   },

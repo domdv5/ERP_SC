@@ -27,7 +27,7 @@ import { DocumentEffectsRegistry } from './strategies/index';
 const matchDetailContract = matchContract<DocumentDetail>();
 
 const PURCHASE_TO_DUPLICATE_INCLUDE = {
-  documentItems: true,
+  documentItems: { include: { product: { select: { brandId: true } } } },
 } satisfies Prisma.DocumentInclude;
 
 const RESERVATION_TO_CONVERT_INCLUDE = {
@@ -75,11 +75,16 @@ export class DocumentConversionService {
     const source = await this.findPurchaseToDuplicateOrThrow(id);
     assertDocumentPermission(user, source.type);
     this.assertIsPurchase(source.type);
-    await this.assertPurchaseCanBeCreated(source);
+    const brandId = this.findBrandIdToDuplicate(source);
+    await this.assertPurchaseCanBeCreated(source, brandId);
 
     const itemRows = this.buildDuplicateItemRows(source);
     const document = await this.prisma.$transaction((tx) =>
-      this.insertPurchaseDraft(tx, source, itemRows, user.sub),
+      this.insertPurchaseDraft(tx, source, {
+        itemRows,
+        brandId,
+        userId: user.sub,
+      }),
     );
 
     return matchDetailContract(toDocumentResponse(document));
@@ -142,13 +147,32 @@ export class DocumentConversionService {
     }
   }
 
-  // Igual que al crear: revalida receptor y que los productos sigan en una marca del proveedor.
-  private async assertPurchaseCanBeCreated(source: PurchaseToDuplicate) {
+  // Las compras anteriores al campo no tienen marca: se toma la de sus productos si es una sola.
+  private findBrandIdToDuplicate(source: PurchaseToDuplicate) {
+    if (source.brandId) return source.brandId;
+
+    const productBrandIds = new Set(
+      source.documentItems.map((item) => item.product.brandId),
+    );
+    if (productBrandIds.size > 1) {
+      throw new BadRequestException(
+        'La compra original tiene productos de varias marcas; crea una compra por cada marca',
+      );
+    }
+    return [...productBrandIds][0];
+  }
+
+  // Igual que al crear: revalida receptor, marca y que los productos sean de esa marca.
+  private async assertPurchaseCanBeCreated(
+    source: PurchaseToDuplicate,
+    brandId: string | undefined,
+  ) {
     const purchaseInput: CreateDocumentDto = {
       type: DocumentType.CM,
       date: new Date().toISOString(),
       thirdPartyId: source.thirdPartyId ?? undefined,
       receiverId: source.receiverId ?? undefined,
+      brandId,
       items: source.documentItems.map((item) => ({
         productId: item.productId,
         quantity: item.quantity,
@@ -180,8 +204,15 @@ export class DocumentConversionService {
   private async insertPurchaseDraft(
     tx: Prisma.TransactionClient,
     source: PurchaseToDuplicate,
-    itemRows: DuplicateItemRow[],
-    userId: string,
+    {
+      itemRows,
+      brandId,
+      userId,
+    }: {
+      itemRows: DuplicateItemRow[];
+      brandId: string | undefined;
+      userId: string;
+    },
   ) {
     const number = await this.sequenceService.next(tx, DocumentType.CM);
     return tx.document.create({
@@ -195,6 +226,7 @@ export class DocumentConversionService {
         warehouseId: source.warehouseId,
         thirdPartyId: source.thirdPartyId,
         receiverId: source.receiverId,
+        brandId,
         notes: source.notes,
         documentItems: { create: itemRows },
         total: computeTotal(itemRows, DocumentType.CM),

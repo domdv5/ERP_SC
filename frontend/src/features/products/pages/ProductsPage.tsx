@@ -47,6 +47,7 @@ const HEADER_CELL = 'text-xs font-semibold text-content-faint uppercase tracking
 const LEADING_COLUMNS = [
   { label: 'Código', align: 'text-left' },
   { label: 'Descripción', align: 'text-left' },
+  { label: 'Proveedor', align: 'text-left' },
   { label: 'Marca', align: 'text-left' },
   { label: 'Género', align: 'text-left' },
   { label: 'Categoría', align: 'text-left' },
@@ -342,6 +343,14 @@ export default function ProductsPage() {
                     </td>
                     <td className="px-5 py-3.5 max-w-[240px]">
                       <p className="text-content truncate">{product.description}</p>
+                    </td>
+                    <td className="px-5 py-3.5 text-content-muted text-xs max-w-[180px]">
+                      <span
+                        className="truncate block"
+                        title={product.brand.supplier.thirdParty.name}
+                      >
+                        {product.brand.supplier.thirdParty.name}
+                      </span>
                     </td>
                     <td className="px-5 py-3.5 text-content-muted text-xs">{product.brand.name}</td>
                     <td className="px-5 py-3.5 text-content-muted text-xs">

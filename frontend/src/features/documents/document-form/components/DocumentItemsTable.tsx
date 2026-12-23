@@ -34,7 +34,7 @@ interface DocumentItemsTableProps {
   watch: UseFormWatch<DocumentFormValues>
   getValues: UseFormGetValues<DocumentFormValues>
   scannedProductInfo: ScannedProductInfo
-  selectedSupplierBrandIds: string[]
+  allowedBrandIds: string[]
   barcodeInputRef: React.RefObject<{ focus: () => void } | null>
 }
 
@@ -57,7 +57,7 @@ export function DocumentItemsTable({
   watch,
   getValues,
   scannedProductInfo,
-  selectedSupplierBrandIds,
+  allowedBrandIds,
   barcodeInputRef,
 }: DocumentItemsTableProps) {
   const watchedItems = watch('items')
@@ -126,7 +126,7 @@ export function DocumentItemsTable({
               initialUnitOfMeasure={scannedProductInfo[field.productId]?.unitOfMeasure}
               initialAvailableToSell={scannedProductInfo[field.productId]?.availableToSell}
               initialStockByWarehouse={scannedProductInfo[field.productId]?.stockByWarehouse}
-              supplierBrandIds={needsSupplier ? selectedSupplierBrandIds : undefined}
+              supplierBrandIds={needsSupplier ? allowedBrandIds : undefined}
               onQuantityConfirmed={() => barcodeInputRef.current?.focus()}
             />
           ))}

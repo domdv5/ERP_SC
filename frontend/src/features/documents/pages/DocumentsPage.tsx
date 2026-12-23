@@ -290,6 +290,11 @@ export default function DocumentsPage() {
                         <span className="truncate block">{doc.thirdParty?.name ?? '—'}</span>
                       </td>
 
+                      {/* Brand */}
+                      <td className="px-5 py-3.5 text-content-muted text-xs max-w-[140px]">
+                        <span className="truncate block">{doc.brand?.name ?? '—'}</span>
+                      </td>
+
                       {/* Warehouse */}
                       <td className="px-5 py-3.5 text-content-muted text-xs max-w-[140px]">
                         <span className="truncate block">

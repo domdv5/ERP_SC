@@ -66,6 +66,7 @@ export function ProductRow({
     totalProductQuantity,
     showObservaciones,
     noSupplierYet,
+    noBrandYet,
     showCost,
     showTax,
     showCostReadonly,
@@ -102,9 +103,13 @@ export function ProductRow({
             onChange={handleProductChange}
             options={displayOptions}
             isLoading={isLoadingProducts}
-            disabled={noSupplierYet}
+            disabled={noSupplierYet || noBrandYet}
             placeholder={
-              noSupplierYet ? 'Selecciona un proveedor primero' : 'Selecciona un producto...'
+              noSupplierYet
+                ? 'Selecciona un proveedor primero'
+                : noBrandYet
+                  ? 'Selecciona una marca primero'
+                  : 'Selecciona un producto...'
             }
             searchValue={productSearch}
             onSearchChange={setProductSearch}

@@ -40,6 +40,15 @@ const PRODUCT_WITH_STOCK_INCLUDE = {
   inventoryRecords: { select: { warehouseId: true, quantity: true } },
 } satisfies Prisma.ProductInclude;
 
+const PRODUCT_LIST_INCLUDE = {
+  ...PRODUCT_WITH_STOCK_INCLUDE,
+  brand: {
+    include: {
+      supplier: { select: { thirdParty: { select: { name: true } } } },
+    },
+  },
+} satisfies Prisma.ProductInclude;
+
 const PRODUCT_LOCATIONS_SELECT = {
   id: true,
   code: true,
@@ -67,7 +76,7 @@ export class ProductsService {
       await this.prisma.$transaction([
         this.prisma.product.findMany({
           where,
-          include: PRODUCT_WITH_STOCK_INCLUDE,
+          include: PRODUCT_LIST_INCLUDE,
           skip: (page - 1) * limit,
           take: limit,
           orderBy: { createdAt: 'desc' },

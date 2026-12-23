@@ -134,6 +134,7 @@ export default function AccountsPayableSupplierStatementPage() {
                 <tr className="border-b-2 border-ui-border-medium">
                   {[
                     'Documento',
+                    'Marca',
                     'Fecha',
                     'Total',
                     'Pagado',
@@ -167,6 +168,9 @@ export default function AccountsPayableSupplierStatementPage() {
                           {DOCUMENT_TYPE_LABELS[payable.document.type] ?? payable.document.type}
                         </span>
                       </div>
+                    </td>
+                    <td className="px-5 py-3.5 text-content-muted text-xs whitespace-nowrap">
+                      {payable.document.brand?.name ?? '—'}
                     </td>
                     <td className="px-5 py-3.5 text-content-muted text-xs whitespace-nowrap">
                       {formatDate(payable.document.date)}

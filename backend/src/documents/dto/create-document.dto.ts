@@ -85,6 +85,11 @@ export class CreateDocumentDto {
   @IsUUID()
   receiverId?: string;
 
+  // Solo se exige en compras (CM); debe ser una marca activa del proveedor.
+  @IsOptional()
+  @IsUUID()
+  brandId?: string;
+
   // Solo en ventas (PV, REM, COT, POS, DVV); obligatoria si el cliente tiene sucursales activas.
   @IsOptional()
   @IsUUID()
