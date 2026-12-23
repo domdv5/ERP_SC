@@ -1,4 +1,4 @@
-import { DocumentType } from '@/common/enums';
+import { DocumentStatus, DocumentType } from '@/common/enums';
 import type { JwtPayload } from '@/common/types';
 import { PrismaService } from '@/prisma/prisma.service';
 import { DocumentsQueryService } from './documents-query.service';
@@ -65,6 +65,44 @@ describe('DocumentsQueryService.findDocuments: el listado solo trae tipos visibl
       { in: [DocumentType.CM] },
       { in: [DocumentType.CM] },
       { in: [DocumentType.CM] },
+    ]);
+  });
+
+  it('el filtro de factura solo trae confirmadas y no pisa el estado pedido', async () => {
+    await service.findDocuments(
+      { invoiceState: 'rejected', status: DocumentStatus.voided },
+      userWith('document.create.POSO'),
+    );
+
+    expect(prisma.document.findMany.mock.calls[0][0].where).toMatchObject({
+      status: 'voided',
+      electronicInvoice: { status: 'rejected' },
+      AND: [{ status: 'confirmed' }],
+    });
+  });
+
+  it('una venta anulada no muestra su factura y una confirmada sí', async () => {
+    const sale = {
+      type: DocumentType.POSO,
+      derivedDocuments: [],
+      electronicInvoice: {
+        status: 'rejected',
+        lastResponseMessage: 'Falta la ciudad',
+      },
+    };
+    prisma.document.findMany.mockResolvedValue([
+      { ...sale, status: DocumentStatus.confirmed },
+      { ...sale, status: DocumentStatus.voided },
+    ]);
+
+    const { items } = await service.findDocuments(
+      {},
+      userWith('document.create.POSO'),
+    );
+
+    expect(items.map((item) => item.electronicInvoice)).toEqual([
+      { state: 'rejected', message: 'Falta la ciudad', canRetry: true },
+      null,
     ]);
   });
 });

@@ -33,7 +33,7 @@ import {
   assertDocumentPermission,
   lockDocumentStatus,
 } from './helpers/document-guards.helpers';
-import { withPvStatus } from './helpers/pv-status.helper';
+import { toDocumentResponse } from './helpers/document-response.helper';
 import {
   DETAIL_INCLUDE,
   DocumentsQueryService,
@@ -105,7 +105,7 @@ export class DocumentsService {
         userId: user.sub,
         now,
       });
-      return matchDetailContract(withPvStatus(document));
+      return matchDetailContract(toDocumentResponse(document));
     } catch (error) {
       return this.findRaceWinnerOrThrow(error, createDocumentDto, user);
     }
@@ -168,7 +168,7 @@ export class DocumentsService {
       });
     });
 
-    return matchDetailContract(withPvStatus(updated));
+    return matchDetailContract(toDocumentResponse(updated));
   }
 
   /** Faltantes de stock de un borrador, con la misma regla que usa confirmDraft(); [] si el tipo no valida stock. */
@@ -287,7 +287,7 @@ export class DocumentsService {
     if (!isSameDocumentRequest(dto, existing, user.sub, strategy)) {
       throw new ConflictException(DUPLICATE_REQUEST_MESSAGE);
     }
-    return matchDetailContract(withPvStatus(existing));
+    return matchDetailContract(toDocumentResponse(existing));
   }
 
   // Carrera real entre dos pedidos con la misma clave: el @unique revienta con P2002 después de que ambos pasaron la búsqueda.

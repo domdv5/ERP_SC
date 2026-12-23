@@ -2,6 +2,8 @@
 // Solo tipos planos: sin importar Prisma ni NestJS (el frontend lo importa con `import type`).
 // Decimal y Date viajan como string.
 
+import type { ElectronicInvoice } from './electronic-invoice';
+
 export type DocumentType =
   | 'CM'
   | 'DVC'
@@ -185,6 +187,8 @@ interface DocumentBase {
   pv: PvStatus | null;
   // Solo CM: sus CMO no anuladas; null en otros tipos.
   officialPurchases: PvDerivedDocRef[] | null;
+  // Solo POSO confirmada; null en el resto y en ventas anteriores a la facturación electrónica.
+  electronicInvoice: ElectronicInvoice | null;
 }
 
 // Una fila de GET /documents.

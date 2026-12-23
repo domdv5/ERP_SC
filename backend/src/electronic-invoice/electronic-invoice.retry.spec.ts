@@ -42,10 +42,9 @@ describe('ElectronicInvoiceService.retry', () => {
       nextCheckAt: expect.any(Date),
     });
     expect(result).toEqual({
-      status: 'pending',
-      attempts: 1,
-      cufe: null,
-      lastResponseMessage: 'Rechazo',
+      state: 'in_process',
+      message: null,
+      canRetry: false,
     });
   });
 

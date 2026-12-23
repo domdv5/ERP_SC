@@ -1,5 +1,6 @@
 import {
   IsEnum,
+  IsIn,
   IsInt,
   IsOptional,
   IsString,
@@ -9,6 +10,14 @@ import {
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { DocumentStatus, DocumentType } from '@/common/enums';
+import type { ElectronicInvoiceState } from '@/contracts';
+
+const INVOICE_STATES: ElectronicInvoiceState[] = [
+  'accepted',
+  'rejected',
+  'in_process',
+  'needs_review',
+];
 
 export class FindAllDocumentsDto {
   @IsOptional()
@@ -39,4 +48,8 @@ export class FindAllDocumentsDto {
   @IsOptional()
   @IsUUID()
   thirdPartyId?: string;
+
+  @IsOptional()
+  @IsIn(INVOICE_STATES)
+  invoiceState?: ElectronicInvoiceState;
 }
