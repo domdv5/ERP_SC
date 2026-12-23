@@ -84,7 +84,7 @@ export const INVOICE_STATE_BADGE: Record<
 > = {
   accepted: {
     label: 'Aceptada',
-    className: 'bg-green-100  text-green-700  dark:bg-green-500/20  dark:text-green-400',
+    className: 'bg-blue-100   text-blue-700   dark:bg-blue-500/20   dark:text-blue-400',
   },
   rejected: {
     label: 'Rechazada',

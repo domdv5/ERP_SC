@@ -34,3 +34,4 @@ Branch `feat/britek-screen`. Shows the DIAN result of a POSO (M2) sale. The auto
 - L7 T1 commit 844a7e7. T2 written by a worker, read by the parent: vitest 348 passed, build clean. Slice boundary: backend commit, then frontend commit; delivered in one PR.
 - L8 T3: screen cycle and mutations in britek-screen-evidencia.md. Native review not due (medium risk). Finding for PR 4: Britek only required the city.
 - L9 Risk map by jd-judge-a: no blockers. Fixed: the M2 dialog could be accepted with scans still queued. Not fixed: a failed poll shows no error while in process.
+- L10 (user): "no me gusta que ambos esten en verde, es confuso" -> "Aceptada" is blue, in the list and the detail.
