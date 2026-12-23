@@ -1,4 +1,5 @@
 import type { DocumentStatus, DocumentType } from '@/features/documents'
+import type { ElectronicInvoiceState } from '@contracts/electronic-invoice'
 
 // Pill de tipo — se usa en el listado y en el encabezado del detalle.
 export const DOC_TYPE_BADGE: Record<DocumentType, { label: string; className: string }> = {
@@ -73,5 +74,28 @@ export const DOC_STATUS_BADGE: Record<DocumentStatus, { label: string; className
   voided: {
     label: 'Anulado',
     className: 'bg-red-100   text-red-700   dark:bg-red-500/20   dark:text-red-400',
+  },
+}
+
+// Pill de la factura electrónica: se usa en el listado y en el detalle.
+export const INVOICE_STATE_BADGE: Record<
+  ElectronicInvoiceState,
+  { label: string; className: string }
+> = {
+  accepted: {
+    label: 'Aceptada',
+    className: 'bg-green-100  text-green-700  dark:bg-green-500/20  dark:text-green-400',
+  },
+  rejected: {
+    label: 'Rechazada',
+    className: 'bg-red-100    text-red-700    dark:bg-red-500/20    dark:text-red-400',
+  },
+  in_process: {
+    label: 'En proceso',
+    className: 'bg-amber-100  text-amber-700  dark:bg-amber-500/20  dark:text-amber-400',
+  },
+  needs_review: {
+    label: 'Revisar',
+    className: 'bg-orange-100 text-orange-700 dark:bg-orange-500/20 dark:text-orange-400',
   },
 }

@@ -1,10 +1,17 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useForm, useFieldArray } from 'react-hook-form'
-import { CalendarDays, User, UserCog } from 'lucide-react'
-import { Combobox, SegmentedToggle, CreditsPanel, CustomerBranchSelect } from '@/components/shared'
+import { CalendarDays, CheckCircle2, User, UserCog } from 'lucide-react'
+import {
+  Combobox,
+  ConfirmDialog,
+  SegmentedToggle,
+  CreditsPanel,
+  CustomerBranchSelect,
+} from '@/components/shared'
 import { cn } from '@/lib/utils'
 import { docNumber, todayInBogota } from '@/lib/format'
+import { INVOICE_WARNING } from '../documents.constants'
 import type { DocumentFormValues } from '../document-form/document-form.schema'
 import {
   canOfferCredit,
@@ -27,6 +34,7 @@ import { useAppliedCredits } from '../pos-checkout/hooks/useAppliedCredits'
 import { useCartProducts } from '../pos-checkout/hooks/useCartProducts'
 import { useConfirmSale } from '../pos-checkout/hooks/useConfirmSale'
 import { useCreditLimit } from '../pos-checkout/hooks/useCreditLimit'
+import { useInvoiceWarning } from '../pos-checkout/hooks/useInvoiceWarning'
 import { usePaymentLines } from '../pos-checkout/hooks/usePaymentLines'
 import { useSaleDraft } from '../pos-checkout/hooks/useSaleDraft'
 import { useSaleMode } from '../pos-checkout/hooks/useSaleMode'
@@ -155,6 +163,11 @@ export default function POSCheckoutPage() {
     selectedCredits: credits.selectedCredits,
     clearCreditError,
     handleCreditError,
+  })
+
+  const { isWarningOpen, requestConfirm, acceptWarning, cancelWarning } = useInvoiceWarning({
+    official,
+    confirmSale: handleConfirm,
   })
 
   if (draft.resumeDraftId && !draftId) {
@@ -372,12 +385,27 @@ export default function POSCheckoutPage() {
           missingItems={missingItems}
           canConfirm={canConfirm && !isScanPending}
           isSubmitting={isSubmitting}
-          onConfirm={() => {
-            void handleConfirm()
-          }}
+          onConfirm={requestConfirm}
           onCancel={() => navigate('/documents')}
         />
       </div>
+
+      <ConfirmDialog
+        open={isWarningOpen}
+        title="Confirmar venta"
+        description={INVOICE_WARNING}
+        confirmLabel="Confirmar venta"
+        isPending={isSubmitting}
+        onConfirm={() => void acceptWarning()}
+        onCancel={() => {
+          if (!isSubmitting) cancelWarning()
+        }}
+        icon={
+          <div className="w-10 h-10 rounded-xl flex items-center justify-center selected-ink shrink-0">
+            <CheckCircle2 className="w-5 h-5" />
+          </div>
+        }
+      />
 
       {missingStock && (
         <MissingStockDialog missingStock={missingStock} onClose={() => setMissingStock(null)} />

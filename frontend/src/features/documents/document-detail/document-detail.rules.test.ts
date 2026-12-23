@@ -6,6 +6,7 @@ import {
   calculateNetPaid,
   calculateTaxTotal,
   getFooterSkipColumns,
+  getInvoiceRefreshInterval,
   getItemTableColumns,
   getReservationState,
 } from './document-detail.rules'
@@ -204,4 +205,23 @@ describe('getReservationState', () => {
     expect(getReservationState(pending).conversionBadge).not.toBeNull()
     expect(getReservationState(none).conversionBadge).toBeNull()
   })
+})
+
+describe('getInvoiceRefreshInterval', () => {
+  it('en proceso: cada 5 segundos durante los primeros 2 minutos', () => {
+    expect(getInvoiceRefreshInterval('in_process', 0)).toBe(5_000)
+    expect(getInvoiceRefreshInterval('in_process', 120_000)).toBe(5_000)
+  })
+
+  it('en proceso por más de 2 minutos: cada 30 segundos', () => {
+    expect(getInvoiceRefreshInterval('in_process', 120_001)).toBe(30_000)
+  })
+
+  it.each(['accepted', 'rejected', 'needs_review', undefined] as const)(
+    'con estado %s no consulta',
+    (state) => {
+      expect(getInvoiceRefreshInterval(state, 0)).toBe(false)
+      expect(getInvoiceRefreshInterval(state, 120_001)).toBe(false)
+    },
+  )
 })

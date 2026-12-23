@@ -5,6 +5,7 @@ import type {
   DocumentDetail,
   DocumentListItem,
   DocumentMeta,
+  ElectronicInvoice,
   GetDocumentsParams,
   CreateDocumentPayload,
   UpdateDocumentPayload,
@@ -58,6 +59,13 @@ export async function confirmDocument(
   payload?: ConfirmDocumentPayload,
 ): Promise<DocumentDetail> {
   const response = await api.post<ApiResponse<DocumentDetail>>(`/documents/${id}/confirm`, payload)
+  return response.data.data
+}
+
+export async function retryElectronicInvoice(id: string): Promise<ElectronicInvoice> {
+  const response = await api.post<ApiResponse<ElectronicInvoice>>(
+    `/documents/${id}/electronic-invoice/retry`,
+  )
   return response.data.data
 }
 

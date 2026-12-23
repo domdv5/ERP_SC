@@ -30,6 +30,7 @@ export type {
   PvDerivedDocRef,
   PvStatus,
 } from '@contracts/documents'
+export type { ElectronicInvoice, ElectronicInvoiceState } from '@contracts/electronic-invoice'
 import type {
   CreditLimitSummary,
   DocumentDetail,
@@ -40,6 +41,7 @@ import type {
   DvvRefundMethod,
   PaymentMethod,
 } from '@contracts/documents'
+import type { ElectronicInvoiceState } from '@contracts/electronic-invoice'
 
 export type DocumentDetailItem = DocumentDetail['documentItems'][number]
 
@@ -65,6 +67,7 @@ export interface GetDocumentsParams {
   limit?: number
   type?: DocumentType
   status?: DocumentStatus
+  invoiceState?: ElectronicInvoiceState
   search?: string
   // Buscar preventas activas de un cliente (lo usa el checkout de ventas): trae las preventas
   // confirmadas de ese cliente.

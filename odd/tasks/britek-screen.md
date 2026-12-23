@@ -20,7 +20,7 @@ Branch `feat/britek-screen`. Shows the DIAN result of a POSO (M2) sale. The auto
 ## Tasks
 
 - [x] T1 State rule, list filter, contract, tests (S1, S3, S4) — parent
-- [ ] T2 Detail panel, polling, retry, list badge and filter, warning (S1-S5) — parent
+- [x] T2 Detail panel, polling, retry, list badge and filter, warning (S1-S5) — parent
 - [ ] T3 Screen cycle against habilitación, mutations, review — parent
 
 ## Log
@@ -31,3 +31,4 @@ Branch `feat/britek-screen`. Shows the DIAN result of a POSO (M2) sale. The auto
 - L4 (user): "el 2 para que?" about the CUFE copy button -> removed.
 - L5 (user): "dale" to: DIAN state in the detail, Reintentar, filter in Operaciones, warning before confirming an M2 sale.
 - L6 T1: 456 combinations of a real row (rolled back) gave the same state in the detail rule and the list filter. Backend jest 1144 passed, tsc clean.
+- L7 T1 commit 844a7e7. T2 written by a worker, read by the parent: vitest 348 passed, build clean. Slice boundary: backend commit, then frontend commit; delivered in one PR.
