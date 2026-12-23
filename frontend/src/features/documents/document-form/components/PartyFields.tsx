@@ -156,9 +156,10 @@ export function PartyFields({
                 value={field.value ?? ''}
                 onBlur={field.onBlur}
                 onChange={(event) => {
+                  const hadBrand = Boolean(field.value)
                   field.onChange(event.target.value || undefined)
-                  // Los productos cargados son de la marca anterior.
-                  if (getValues('items').length > 0) replace([])
+                  // Un borrador anterior al campo llega con productos y sin marca: esos se conservan.
+                  if (hadBrand && getValues('items').length > 0) replace([])
                 }}
                 disabled={selectedSupplierBrands.length === 0}
                 className="input-hard w-full px-3 py-2 text-sm text-content transition-all border-ui-border-medium disabled:opacity-60"
