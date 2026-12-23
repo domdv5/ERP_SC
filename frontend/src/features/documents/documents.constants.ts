@@ -281,6 +281,7 @@ export const DOCUMENTS_TABLE_COLUMNS = [
   'Fecha',
   'Tipo',
   'Tercero',
+  'Marca',
   'Bodega',
   'Total',
   'Estado',

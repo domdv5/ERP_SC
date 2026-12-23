@@ -5,6 +5,7 @@ import { DetailField } from '@/components/shared'
 import type { DocumentDetail } from '../../types'
 import { formatDateOnlyLong } from '@/lib/format'
 import { DOCUMENT_DETAIL_BY_TYPE, type DocumentMetaSection } from '../document-detail.constants'
+import { BrandSection } from './meta-sections/BrandSection'
 import { OfficialPurchasesSection } from './meta-sections/OfficialPurchasesSection'
 import { PaymentsSection } from './meta-sections/PaymentsSection'
 import { ReceiverSection } from './meta-sections/ReceiverSection'
@@ -23,6 +24,7 @@ const META_SECTION_COMPONENTS: Record<
   DocumentMetaSection,
   ComponentType<{ doc: DocumentDetail }>
 > = {
+  brand: BrandSection,
   supplierInvoice: SupplierInvoiceSection,
   sourcePurchase: SourcePurchaseSection,
   officialPurchases: OfficialPurchasesSection,

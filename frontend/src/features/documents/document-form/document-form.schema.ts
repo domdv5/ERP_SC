@@ -38,6 +38,8 @@ export const documentFormSchema = z
     // Preventas y remisiones: vendedora responsable de la operación.
     sellerId: z.string().optional(),
     receiverId: z.string().optional(),
+    // Solo CM: marca del proveedor a la que pertenece la compra.
+    brandId: z.string().optional(),
     warehouseId: z.string().optional(),
     sourceBinId: z.string().optional(),
     destWarehouseId: z.string().optional(),
@@ -113,6 +115,13 @@ export const documentFormSchema = z
           path: ['sellerId'],
         })
       }
+    }
+    if (data.type === 'CM' && !data.brandId) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'La marca es requerida',
+        path: ['brandId'],
+      })
     }
     if (data.type === 'CM' && !data.receiverId) {
       ctx.addIssue({

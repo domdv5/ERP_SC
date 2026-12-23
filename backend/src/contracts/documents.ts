@@ -172,6 +172,8 @@ interface DocumentBase {
   // Solo CMO/POSO: IVA total del documento.
   taxTotal: string | null;
   thirdParty: DocumentThirdParty | null;
+  // Solo CM; null en compras anteriores al campo y en otros tipos.
+  brand: { id: string; name: string } | null;
   user: DocumentUser;
   updatedBy: DocumentUser | null;
   confirmedBy: DocumentUser | null;

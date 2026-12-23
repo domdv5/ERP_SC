@@ -195,8 +195,9 @@ model Brand {
   createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz
   updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz
 
-  supplier Supplier  @relation(fields: [supplierId], references: [id])
-  products Product[]
+  supplier  Supplier   @relation(fields: [supplierId], references: [id])
+  products  Product[]
+  documents Document[]
 
   @@index([active])
   @@index([supplierId])
@@ -604,6 +605,8 @@ model Document {
   sellerId              String?                 @map("seller_id") @db.Uuid
   /// Quién recibió la mercancía — obligatorio solo en CM nuevas; ThirdParty con isReceiver=true
   receiverId            String?                 @map("receiver_id") @db.Uuid
+  /// Marca de la compra — obligatoria en CM nuevas, siempre del proveedor; null en compras anteriores y en otros tipos
+  brandId               String?                 @map("brand_id") @db.Uuid
   /// Sucursal del cliente a la que se factura — solo PV, REM, COT, POS, DVV; obligatoria si el cliente tiene sucursales activas
   customerBranchId      String?                 @map("customer_branch_id") @db.Uuid
   userId                String                  @map("user_id") @db.Uuid
@@ -657,6 +660,7 @@ model Document {
   thirdParty       ThirdParty?     @relation(fields: [thirdPartyId], references: [id])
   seller           ThirdParty?     @relation("DocumentSeller", fields: [sellerId], references: [id])
   receiver         ThirdParty?     @relation("DocumentReceiver", fields: [receiverId], references: [id])
+  brand            Brand?          @relation(fields: [brandId], references: [id], onDelete: Restrict)
   customerBranch   CustomerBranch? @relation(fields: [customerBranchId], references: [id], onDelete: Restrict)
   user             User            @relation(fields: [userId], references: [id])
   confirmedBy      User?           @relation("DocumentConfirmedBy", fields: [confirmedById], references: [id])
@@ -693,6 +697,7 @@ model Document {
   @@index([thirdPartyId])
   @@index([sellerId])
   @@index([receiverId])
+  @@index([brandId])
   @@index([customerBranchId])
   @@index([userId])
   @@index([warehouseId])

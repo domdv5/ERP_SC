@@ -223,7 +223,7 @@ export default function DocumentFormPage() {
           setValue={setValue}
           watch={watch}
           getValues={getValues}
-          selectedSupplierBrandIds={parties.selectedSupplierBrandIds}
+          allowedBrandIds={parties.allowedBrandIds}
           thirdPartySelectedName={parties.thirdPartySelectedName}
         />
 

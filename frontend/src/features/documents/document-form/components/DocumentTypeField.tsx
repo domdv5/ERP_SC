@@ -59,6 +59,7 @@ export function DocumentTypeField({
                 setValue('thirdPartyId', undefined)
                 setValue('sellerId', undefined)
                 setValue('receiverId', undefined)
+                setValue('brandId', undefined)
                 setValue('warehouseId', undefined)
                 setValue('sourceBinId', undefined)
                 setValue('destWarehouseId', undefined)

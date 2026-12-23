@@ -364,6 +364,7 @@ export class DocumentsService {
       thirdPartyId: dto.thirdPartyId,
       sellerId: dto.sellerId,
       receiverId: strategy.tracksReceiver ? dto.receiverId : undefined,
+      brandId: strategy.tracksBrand ? dto.brandId : undefined,
       customerBranchId: strategy.tracksCustomerBranch
         ? (dto.customerBranchId ?? null)
         : null,
@@ -455,6 +456,7 @@ export class DocumentsService {
       date: _date,
       supplierInvoiceNumber,
       receiverId,
+      brandId,
       customerBranchId,
       creditUsableIn,
       ...rest
@@ -473,6 +475,9 @@ export class DocumentsService {
     }
     if (strategy.tracksReceiver && receiverId !== undefined) {
       change.receiverId = receiverId;
+    }
+    if (strategy.tracksBrand && brandId !== undefined) {
+      change.brandId = brandId;
     }
     if (strategy.tracksCustomerBranch && customerBranchId !== undefined) {
       change.customerBranchId = customerBranchId;

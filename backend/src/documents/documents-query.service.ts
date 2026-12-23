@@ -68,6 +68,7 @@ export const DETAIL_INCLUDE = {
   },
   seller: { select: { id: true, name: true } },
   receiver: { select: { id: true, name: true } },
+  brand: { select: { id: true, name: true } },
   customerBranch: {
     select: {
       id: true,
@@ -163,6 +164,7 @@ const ID_AND_NAME = { select: { id: true, name: true } } as const;
 
 const LIST_INCLUDE = {
   thirdParty: ID_AND_NAME,
+  brand: ID_AND_NAME,
   user: ID_AND_NAME,
   updatedBy: ID_AND_NAME,
   confirmedBy: ID_AND_NAME,

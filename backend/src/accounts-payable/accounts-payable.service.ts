@@ -46,6 +46,7 @@ const LIST_INCLUDE = {
       number: true,
       date: true,
       receiver: { select: { id: true, name: true } },
+      brand: { select: { id: true, name: true } },
     },
   },
   // Solo el monto: alcanza para sumar creditApplied sin traer el objeto completo.
@@ -64,6 +65,7 @@ const DETAIL_INCLUDE = {
       number: true,
       date: true,
       receiver: { select: { id: true, name: true } },
+      brand: { select: { id: true, name: true } },
     },
   },
   creditApplications: {

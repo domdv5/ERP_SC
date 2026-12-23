@@ -16,9 +16,10 @@ export interface PayableDocumentRef {
   date: string;
 }
 
-// receiver es null en compras anteriores al campo "Recibido por"
+// receiver y brand son null en compras anteriores a cada campo
 export interface PayableDocument extends PayableDocumentRef {
   receiver: { id: string; name: string } | null;
+  brand: { id: string; name: string } | null;
 }
 
 export interface PayableSupplier {

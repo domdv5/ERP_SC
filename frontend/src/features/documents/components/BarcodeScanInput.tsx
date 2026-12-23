@@ -36,6 +36,7 @@ interface BarcodeScanInputProps {
   // Marcas del proveedor elegido (solo compras/devoluciones); otra marca bloquea el escaneo, no solo avisa
   supplierBrandIds?: string[]
   disabled?: boolean
+  disabledPlaceholder?: string
   // Solo para el mensaje de bloqueo por marca
   supplierName?: string
 }
@@ -53,6 +54,7 @@ export const BarcodeScanInput = forwardRef<BarcodeScanInputHandle, BarcodeScanIn
       onPendingChange,
       supplierBrandIds,
       disabled,
+      disabledPlaceholder = 'Selecciona un proveedor primero',
       supplierName,
     },
     ref,
@@ -105,7 +107,9 @@ export const BarcodeScanInput = forwardRef<BarcodeScanInputHandle, BarcodeScanIn
       // Bloqueo total, no solo aviso: marca distinta del proveedor elegido es siempre un error real
       if (supplierBrandIds !== undefined && !supplierBrandIds.includes(product.brandId)) {
         toast.error(
-          `${product.code} no pertenece a las marcas de ${supplierName ?? 'este proveedor'}`,
+          docType === 'CM'
+            ? `${product.code} no pertenece a la marca de la compra`
+            : `${product.code} no pertenece a las marcas de ${supplierName ?? 'este proveedor'}`,
         )
         return
       }
@@ -234,9 +238,7 @@ export const BarcodeScanInput = forwardRef<BarcodeScanInputHandle, BarcodeScanIn
                 type="text"
                 defaultValue=""
                 onKeyDown={handleKeyDown}
-                placeholder={
-                  disabled ? 'Selecciona un proveedor primero' : 'Escanear código de barras...'
-                }
+                placeholder={disabled ? disabledPlaceholder : 'Escanear código de barras...'}
                 autoComplete="off"
                 disabled={disabled}
                 className={cn(

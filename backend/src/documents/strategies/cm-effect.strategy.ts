@@ -14,6 +14,7 @@ import { computeNewAvgCost } from '@/documents/helpers/stock.helpers';
 export class CmEffectStrategy extends BaseEffectStrategy {
   readonly type = DocumentType.CM;
   readonly tracksReceiver = true;
+  readonly tracksBrand = true;
 
   undoEffects(tx: Prisma.TransactionClient, document: DocumentToVoid) {
     return this.undoCosts(tx, document, {
@@ -34,12 +35,13 @@ export class CmEffectStrategy extends BaseEffectStrategy {
       where: {
         id: { in: createDocumentDto.items.map((item) => item.productId) },
       },
-      select: { id: true, brandId: true },
+      select: { brandId: true },
     });
 
-    await this.assertItemsMatchSupplierBrands(
+    await this.assertValidBrand(
       createDocumentDto.thirdPartyId!,
-      products.map((p) => ({ productId: p.id, brandId: p.brandId })),
+      createDocumentDto.brandId,
+      products.map((product) => product.brandId),
     );
   }
 
@@ -64,14 +66,11 @@ export class CmEffectStrategy extends BaseEffectStrategy {
       document.supplierInvoiceNumber,
     );
 
-    // Chequeo extra: editar un borrador no vuelve a validar, así que un ítem de una
-    // marca equivocada podría colarse si solo se revisara al crear.
-    await this.assertItemsMatchSupplierBrands(
+    // Editar un borrador no vuelve a validar: la marca se revisa otra vez al confirmar.
+    await this.assertValidBrand(
       supplier.id,
-      document.documentItems.map((item) => ({
-        productId: item.productId,
-        brandId: item.product.brandId,
-      })),
+      document.brandId,
+      document.documentItems.map((item) => item.product.brandId),
     );
 
     for (const item of document.documentItems) {
@@ -132,6 +131,32 @@ export class CmEffectStrategy extends BaseEffectStrategy {
     if (!receiver?.isReceiver || !receiver.isActive) {
       throw new BadRequestException(
         'La persona que recibió la mercancía no es válida',
+      );
+    }
+  }
+
+  private async assertValidBrand(
+    supplierId: string,
+    brandId: string | null | undefined,
+    productBrandIds: string[],
+  ) {
+    if (!brandId) {
+      throw new BadRequestException('La compra requiere indicar la marca');
+    }
+
+    const brand = await this.prisma.brand.findFirst({
+      where: { id: brandId, supplierId, active: true },
+      select: { id: true },
+    });
+    if (!brand) {
+      throw new BadRequestException(
+        'La marca no pertenece al proveedor seleccionado o está inactiva',
+      );
+    }
+
+    if (productBrandIds.some((productBrandId) => productBrandId !== brandId)) {
+      throw new BadRequestException(
+        'Uno o más productos no pertenecen a la marca de la compra',
       );
     }
   }

@@ -27,12 +27,14 @@ describe('DocumentsService: confirmar y editar borradores', () => {
   const saleStrategy = {
     usesTodayDate: true,
     tracksReceiver: false,
+    tracksBrand: false,
     tracksCustomerBranch: true,
     confirm: jest.fn(),
   };
   const purchaseStrategy = {
     usesTodayDate: false,
     tracksReceiver: true,
+    tracksBrand: true,
     tracksCustomerBranch: false,
   };
   const reservationStrategy = {
@@ -110,7 +112,7 @@ describe('DocumentsService: confirmar y editar borradores', () => {
     expect(reservationStrategy.consumeForConversion).not.toHaveBeenCalled();
   });
 
-  it('updateDraft de una CM guarda el receptor y descarta la sucursal', async () => {
+  it('updateDraft de una CM guarda el receptor y la marca, y descarta la sucursal', async () => {
     prisma.document.findUnique.mockResolvedValue({
       id: 'cm-1',
       type: DocumentType.CM,
@@ -119,16 +121,17 @@ describe('DocumentsService: confirmar y editar borradores', () => {
 
     await service.updateDraft(
       'cm-1',
-      { receiverId: 'r1', customerBranchId: 'b1' },
+      { receiverId: 'r1', brandId: 'brand-1', customerBranchId: 'b1' },
       user,
     );
 
     const data = tx.document.update.mock.calls[0][0].data;
     expect(data.receiverId).toBe('r1');
+    expect(data.brandId).toBe('brand-1');
     expect(data).not.toHaveProperty('customerBranchId');
   });
 
-  it('updateDraft de una venta guarda la sucursal y descarta el receptor', async () => {
+  it('updateDraft de una venta guarda la sucursal y descarta el receptor y la marca', async () => {
     prisma.document.findUnique.mockResolvedValue({
       id: 'pos-2',
       type: DocumentType.POS,
@@ -137,12 +140,13 @@ describe('DocumentsService: confirmar y editar borradores', () => {
 
     await service.updateDraft(
       'pos-2',
-      { receiverId: 'r1', customerBranchId: 'b1' },
+      { receiverId: 'r1', brandId: 'brand-1', customerBranchId: 'b1' },
       user,
     );
 
     const data = tx.document.update.mock.calls[0][0].data;
     expect(data.customerBranchId).toBe('b1');
     expect(data).not.toHaveProperty('receiverId');
+    expect(data).not.toHaveProperty('brandId');
   });
 });

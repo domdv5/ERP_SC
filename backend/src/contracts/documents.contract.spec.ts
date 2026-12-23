@@ -24,6 +24,7 @@ function buildResult() {
         officialPurchase: false,
         supplierInvoiceNumber: null,
         taxTotal: null,
+        brand: null,
         thirdParty: null,
         user,
         updatedBy: null,

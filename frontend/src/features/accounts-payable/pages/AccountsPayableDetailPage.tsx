@@ -2,7 +2,7 @@ import { useGoBack } from '@/hooks/useGoBack'
 import { BackLink, DetailField, StatusBadge } from '@/components/shared'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { Wallet, FileText, CreditCard, Landmark, Receipt, History } from 'lucide-react'
+import { Wallet, FileText, CreditCard, Landmark, Receipt, History, Tag } from 'lucide-react'
 import { getAccountPayable } from '../api'
 import { cn } from '@/lib/utils'
 import { formatCOP, docNumber } from '@/lib/format'
@@ -112,6 +112,8 @@ export default function AccountsPayableDetailPage() {
 
         {/* Meta grid */}
         <div className="mt-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-5 border-t border-ui-divide pt-5">
+          <DetailField icon={Tag} label="Marca" value={account.document.brand?.name ?? '—'} />
+
           <DetailField icon={Wallet} label="Monto total" value={formatCOP(totalAmount)} money />
 
           <DetailField icon={CreditCard} label="Pagado" value={formatCOP(paidAmount)} money />

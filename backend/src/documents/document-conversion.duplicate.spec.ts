@@ -11,13 +11,17 @@ const user = {
   permissions: ['document.create.CM'],
 } as unknown as JwtPayload;
 
-const makeSource = (receiverId: string | null) => ({
+const makeSource = (
+  receiverId: string | null,
+  brandId: string | null = 'brand-1',
+) => ({
   id: 'cm-1',
   type: DocumentType.CM,
   status: DocumentStatus.confirmed,
   warehouseId: 'w1',
   thirdPartyId: 'sup-1',
   receiverId,
+  brandId,
   notes: null,
   documentItems: [
     {
@@ -36,6 +40,7 @@ describe('DocumentConversionService.duplicatePurchase', () => {
     document: { findUnique: jest.fn() },
     thirdParty: { findUnique: jest.fn() },
     product: { findMany: jest.fn() },
+    brand: { findFirst: jest.fn() },
     $transaction: jest.fn((fn: (client: typeof tx) => unknown) => fn(tx)),
   };
   const strategy = new CmEffectStrategy(prisma as unknown as PrismaService);
@@ -50,16 +55,15 @@ describe('DocumentConversionService.duplicatePurchase', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     prisma.product.findMany.mockResolvedValue([]);
+    prisma.brand.findFirst.mockResolvedValue({ id: 'brand-1' });
     prisma.thirdParty.findUnique.mockResolvedValue({
       isReceiver: true,
       isActive: true,
     });
     const internals = strategy as unknown as {
       assertValidSupplier: () => Promise<void>;
-      assertItemsMatchSupplierBrands: () => Promise<void>;
     };
     jest.spyOn(internals, 'assertValidSupplier').mockResolvedValue();
-    jest.spyOn(internals, 'assertItemsMatchSupplierBrands').mockResolvedValue();
     tx.document.create.mockResolvedValue({
       id: 'cm-2',
       type: DocumentType.CM,
@@ -128,6 +132,49 @@ describe('DocumentConversionService.duplicatePurchase', () => {
         data: expect.objectContaining({ receiverId: 'rec-1' }),
       }),
     );
+  });
+
+  const makeOldPurchase = (...productBrandIds: string[]) => ({
+    ...makeSource('rec-1', null),
+    documentItems: productBrandIds.map((brandId, index) => ({
+      productId: `p${index}`,
+      quantity: 1,
+      unitCost: 5,
+      unitPrice: 0,
+      observaciones: null,
+      product: { brandId },
+    })),
+  });
+
+  it('copia la marca del original', async () => {
+    prisma.document.findUnique.mockResolvedValue(makeSource('rec-1'));
+
+    await service.duplicatePurchase('cm-1', user);
+
+    expect(tx.document.create.mock.calls[0][0].data.brandId).toBe('brand-1');
+  });
+
+  it('una compra anterior sin marca toma la única marca de sus productos', async () => {
+    prisma.document.findUnique.mockResolvedValue(
+      makeOldPurchase('brand-1', 'brand-1'),
+    );
+
+    await service.duplicatePurchase('cm-1', user);
+
+    expect(tx.document.create.mock.calls[0][0].data.brandId).toBe('brand-1');
+  });
+
+  it('rechaza duplicar una compra anterior con productos de varias marcas', async () => {
+    prisma.document.findUnique.mockResolvedValue(
+      makeOldPurchase('brand-1', 'brand-2'),
+    );
+
+    await expect(service.duplicatePurchase('cm-1', user)).rejects.toThrow(
+      new BadRequestException(
+        'La compra original tiene productos de varias marcas; crea una compra por cada marca',
+      ),
+    );
+    expect(tx.document.create).not.toHaveBeenCalled();
   });
 
   it('rechaza duplicar una compra sin receptor y no crea nada', async () => {

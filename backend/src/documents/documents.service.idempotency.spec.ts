@@ -80,6 +80,7 @@ const makeExisting = (overrides: Record<string, unknown> = {}) => ({
 
 const SALE_FLAGS = { tracksCustomerBranch: true, usesTodayDate: true };
 const OTHER_FLAGS = { tracksCustomerBranch: false, usesTodayDate: false };
+const PURCHASE_FLAGS = { ...OTHER_FLAGS, tracksBrand: true };
 
 const uniqueKeyError = () =>
   new Prisma.PrismaClientKnownRequestError('Unique constraint failed', {
@@ -99,7 +100,7 @@ describe('DocumentsService.createDraft: clave para no duplicar al reintentar', (
     get: jest.fn((type: DocumentType) => ({
       validateCreate: jest.fn(),
       resolveItemAddedAt: (_requested: string | undefined, now: Date) => now,
-      ...(type === DocumentType.CM ? OTHER_FLAGS : SALE_FLAGS),
+      ...(type === DocumentType.CM ? PURCHASE_FLAGS : SALE_FLAGS),
     })),
   };
   const sequence = { next: jest.fn().mockResolvedValue('000001') };
@@ -127,6 +128,27 @@ describe('DocumentsService.createDraft: clave para no duplicar al reintentar', (
     expect(tx.document.create).toHaveBeenCalledTimes(1);
     expect(prisma.document.findUnique).not.toHaveBeenCalled();
     expect(tx.document.create.mock.calls[0][0].data.idempotencyKey).toBeNull();
+  });
+
+  it('la compra guarda la marca y los demás tipos la ignoran', async () => {
+    const buyer = {
+      sub: 'u1',
+      permissions: ['document.create.CM', 'document.create.POS'],
+    } as unknown as JwtPayload;
+
+    await service.createDraft(
+      makeDto({
+        type: DocumentType.CM,
+        brandId: 'brand-1',
+        payments: undefined,
+      }),
+      buyer,
+    );
+    await service.createDraft(makeDto({ brandId: 'brand-1' }), buyer);
+
+    const [[purchase], [sale]] = tx.document.create.mock.calls;
+    expect(purchase.data.brandId).toBe('brand-1');
+    expect(sale.data.brandId).toBeUndefined();
   });
 
   it('en un tipo distinto de compra no guarda receiverId', async () => {
@@ -301,6 +323,22 @@ describe('isSameDocumentRequest: receiverId en la compra', () => {
         OTHER_FLAGS,
       ),
     ).toBe(false);
+  });
+});
+
+describe('isSameDocumentRequest: marca en la compra', () => {
+  it.each([
+    ['es el mismo pedido si la marca coincide', 'brand-1', true],
+    ['es otro pedido si la marca cambia', 'brand-2', false],
+  ])('%s', (_case, brandId, expected) => {
+    expect(
+      isSameDocumentRequest(
+        makeDto({ type: DocumentType.CM, brandId }),
+        makeExisting({ type: DocumentType.CM, brandId: 'brand-1' }) as never,
+        'u1',
+        OTHER_FLAGS,
+      ),
+    ).toBe(expected);
   });
 });
 

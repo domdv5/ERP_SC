@@ -7,6 +7,7 @@ import { useCustomerBranches } from '@/hooks/useCustomerBranches'
 import type { ComboboxOption } from '@/components/shared'
 import type { DocumentFormValues } from '../document-form.schema'
 import type { DocumentTypeFlags } from '../document-type-flags.rules'
+import type { SupplierBrandOption } from '../types'
 
 // Las marcas bajo el nombre: en la empresa se reconoce al proveedor por ellas
 function supplierSublabel(thirdParty: ThirdPartyDetail) {
@@ -17,15 +18,14 @@ function supplierSublabel(thirdParty: ThirdPartyDetail) {
 
 export function useDocumentParties(
   watch: UseFormWatch<DocumentFormValues>,
-  { needsSupplier, needsCustomer, needsSeller, needsReceiver }: DocumentTypeFlags,
+  { needsSupplier, needsCustomer, needsSeller, needsReceiver, needsBrand }: DocumentTypeFlags,
 ) {
   // Búsqueda de tercero: proveedor en compras y devoluciones, cliente en preventas y remisiones.
   const [thirdPartySearch, setThirdPartySearch] = useState('')
   const [debouncedThirdPartySearch] = useDebounce(thirdPartySearch, 400)
   const [thirdPartySelectedName, setThirdPartySelectedName] = useState('')
-  // Marcas activas del proveedor elegido (solo compras y devoluciones): el buscador y el
-  // escaneo de productos quedan restringidos a esas marcas.
-  const [selectedSupplierBrandIds, setSelectedSupplierBrandIds] = useState<string[]>([])
+  // Marcas activas del proveedor elegido (solo compras y devoluciones).
+  const [selectedSupplierBrands, setSelectedSupplierBrands] = useState<SupplierBrandOption[]>([])
   // Condiciones de descuento del proveedor elegido, solo informativas (no se calcula nada).
   // Se muestran en un aviso, solo en compras.
   const [selectedSupplierDiscountNotes, setSelectedSupplierDiscountNotes] = useState<
@@ -96,6 +96,11 @@ export function useDocumentParties(
   )
 
   const currentThirdPartyId = watch('thirdPartyId') ?? ''
+  const currentBrandId = watch('brandId')
+  // El buscador y el escáner solo aceptan estas marcas: en la compra, únicamente la elegida.
+  const allowedBrandIds = selectedSupplierBrands
+    .map((brand) => brand.id)
+    .filter((brandId) => !needsBrand || brandId === currentBrandId)
   const { branches: customerBranches, isLoading: isLoadingBranches } = useCustomerBranches(
     needsCustomer ? currentThirdPartyId : undefined,
   )
@@ -150,7 +155,7 @@ export function useDocumentParties(
     setThirdPartySelectedName('')
     setSellerSelectedName('')
     setReceiverSelectedName('')
-    setSelectedSupplierBrandIds([])
+    setSelectedSupplierBrands([])
     setSelectedSupplierDiscountNotes(undefined)
   }
 
@@ -165,8 +170,9 @@ export function useDocumentParties(
     findThirdParty,
     customerBranches,
     isLoadingBranches,
-    selectedSupplierBrandIds,
-    setSelectedSupplierBrandIds,
+    selectedSupplierBrands,
+    setSelectedSupplierBrands,
+    allowedBrandIds,
     selectedSupplierDiscountNotes,
     setSelectedSupplierDiscountNotes,
     sellerSearch,

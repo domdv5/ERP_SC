@@ -69,6 +69,9 @@ export interface DocumentEffectStrategy {
   /** Si el documento guarda quién recibe la mercancía (solo compras). */
   readonly tracksReceiver: boolean;
 
+  /** Si el documento guarda la marca (solo compras). */
+  readonly tracksBrand: boolean;
+
   /** Si el consecutivo se toma al confirmar y no al crear el borrador (solo la factura de venta). */
   readonly takesNumberAtConfirm: boolean;
 

@@ -60,6 +60,11 @@ export interface UseProductRowParams {
   supplierBrandIds?: string[]
 }
 
+export interface SupplierBrandOption {
+  id: string
+  name: string
+}
+
 export interface UseSaveDocumentArgs {
   id: string | undefined
   isEditing: boolean

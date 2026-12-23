@@ -15,7 +15,7 @@ export function useOfficialPurchasePrefill({
   setSourceRef,
   setScannedProductInfo,
 }: UseOfficialPurchasePrefillArgs) {
-  const { setThirdPartySelectedName, setSelectedSupplierBrandIds } = parties
+  const { setThirdPartySelectedName, setSelectedSupplierBrands } = parties
   const prefilledFromCMRef = useRef(false)
 
   // Prefill desde la bandeja: proveedor, factura, ítems y precios de la CM origen, todo editable.
@@ -38,9 +38,7 @@ export function useOfficialPurchasePrefill({
       return
     }
     setThirdPartySelectedName(fromCMDoc.thirdParty?.name ?? '')
-    setSelectedSupplierBrandIds(
-      fromCMDoc.thirdParty?.supplier?.brands.map((brand) => brand.id) ?? [],
-    )
+    setSelectedSupplierBrands(fromCMDoc.thirdParty?.supplier?.brands ?? [])
     setScannedProductInfo(
       Object.fromEntries(
         fromCMDoc.documentItems.map((item) => [

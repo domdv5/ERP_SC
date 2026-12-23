@@ -56,6 +56,9 @@ export function useProductRow({
   // Sin proveedor elegido el buscador queda deshabilitado, no se muestra sin filtrar.
   const needsSupplier = docType === 'CM' || docType === 'DVC' || docType === 'CMO'
   const noSupplierYet = needsSupplier && !watch('thirdPartyId')
+  // La compra es de una sola marca: sin elegirla tampoco se busca.
+  const purchaseBrandId = docType === 'CM' ? watch('brandId') : undefined
+  const noBrandYet = docType === 'CM' && !purchaseBrandId
   const showCost = docType === 'CM' || docType === 'DVC' || docType === 'EAI' || docType === 'CMO'
   // CMO digita el valor sin IVA: la columna extra muestra el IVA 19% de la línea.
   const showTax = docType === 'CMO'
@@ -92,16 +95,18 @@ export function useProductRow({
   const thirdPartyId = watch('thirdPartyId')
 
   const { data: productData, isLoading: isLoadingProducts } = useQuery({
-    queryKey: ['products-search', debouncedProductSearch, thirdPartyId],
+    queryKey: ['products-search', debouncedProductSearch, thirdPartyId, purchaseBrandId],
     queryFn: () =>
       getProducts({
         search: debouncedProductSearch,
         page: 1,
         limit: 30,
-        supplierId: needsSupplier ? thirdPartyId : undefined,
+        // El backend ignora brandId si llega supplierId, por eso va uno u otro.
+        supplierId: needsSupplier && !purchaseBrandId ? thirdPartyId : undefined,
+        brandId: purchaseBrandId,
       }),
     staleTime: 2 * 60 * 1000,
-    enabled: hasSearch && !noSupplierYet,
+    enabled: hasSearch && !noSupplierYet && !noBrandYet,
   })
 
   const productOptions: ComboboxOption[] = (productData?.items ?? []).map(
@@ -126,7 +131,11 @@ export function useProductRow({
       product &&
       !supplierBrandIds.includes(product.brandId)
     ) {
-      toast.error(`${product.code} no pertenece a las marcas del proveedor seleccionado`)
+      toast.error(
+        docType === 'CM'
+          ? `${product.code} no pertenece a la marca de la compra`
+          : `${product.code} no pertenece a las marcas del proveedor seleccionado`,
+      )
       return
     }
 
@@ -168,6 +177,7 @@ export function useProductRow({
     totalProductQuantity,
     showObservaciones,
     noSupplierYet,
+    noBrandYet,
     showCost,
     showTax,
     showCostReadonly,

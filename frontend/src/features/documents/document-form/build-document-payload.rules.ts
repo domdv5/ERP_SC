@@ -15,6 +15,7 @@ export function buildDocumentPayload(
     sellerId:
       values.type === 'PV' || values.type === 'REM' ? values.sellerId || undefined : undefined,
     receiverId: values.type === 'CM' ? values.receiverId || undefined : undefined,
+    brandId: values.type === 'CM' ? values.brandId || undefined : undefined,
     warehouseId: values.type === 'T' ? values.warehouseId || undefined : undefined,
     sourceBinId: values.sourceBinId || undefined,
     destWarehouseId: values.destWarehouseId || undefined,

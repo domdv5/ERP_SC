@@ -20,7 +20,12 @@ interface PartyFieldsProps {
   docType: DocumentFormValues['type']
   typeFlags: Pick<
     DocumentTypeFlags,
-    'needsThirdParty' | 'needsCustomer' | 'needsSupplier' | 'needsSeller' | 'needsReceiver'
+    | 'needsThirdParty'
+    | 'needsCustomer'
+    | 'needsSupplier'
+    | 'needsSeller'
+    | 'needsReceiver'
+    | 'needsBrand'
   >
   parties: DocumentParties
   setSourceRef: (ref: DocumentSourceRef | null) => void
@@ -32,7 +37,14 @@ export function PartyFields({
   getValues,
   replace,
   docType,
-  typeFlags: { needsThirdParty, needsCustomer, needsSupplier, needsSeller, needsReceiver },
+  typeFlags: {
+    needsThirdParty,
+    needsCustomer,
+    needsSupplier,
+    needsSeller,
+    needsReceiver,
+    needsBrand,
+  },
   parties,
   setSourceRef,
 }: PartyFieldsProps) {
@@ -46,7 +58,8 @@ export function PartyFields({
     findThirdParty,
     customerBranches,
     isLoadingBranches,
-    setSelectedSupplierBrandIds,
+    selectedSupplierBrands,
+    setSelectedSupplierBrands,
     selectedSupplierDiscountNotes,
     setSelectedSupplierDiscountNotes,
     sellerSearch,
@@ -81,8 +94,11 @@ export function PartyFields({
                   setValue('customerBranchId', undefined)
 
                   const thirdParty = findThirdParty(selectedId)
-                  setSelectedSupplierBrandIds(
-                    thirdParty?.supplier?.brands.map((brand) => brand.id) ?? [],
+                  const supplierBrands = thirdParty?.supplier?.brands ?? []
+                  setSelectedSupplierBrands(supplierBrands)
+                  setValue(
+                    'brandId',
+                    needsBrand && supplierBrands.length === 1 ? supplierBrands[0].id : undefined,
                   )
                   setSelectedSupplierDiscountNotes(thirdParty?.supplier?.discountNotes ?? undefined)
 
@@ -119,6 +135,48 @@ export function PartyFields({
             </div>
           )}
         </div>
+      )}
+
+      {/* Marca — solo compras */}
+      {needsBrand && currentThirdPartyId && (
+        <Controller
+          name="brandId"
+          control={control}
+          render={({ field }) => (
+            <div className="space-y-1.5">
+              <label
+                htmlFor="purchase-brand"
+                className="block text-sm font-medium text-content-secondary"
+              >
+                Marca <span className="text-red-500">*</span>
+              </label>
+              <select
+                id="purchase-brand"
+                ref={field.ref}
+                value={field.value ?? ''}
+                onBlur={field.onBlur}
+                onChange={(event) => {
+                  field.onChange(event.target.value || undefined)
+                  // Los productos cargados son de la marca anterior.
+                  if (getValues('items').length > 0) replace([])
+                }}
+                disabled={selectedSupplierBrands.length === 0}
+                className="input-hard w-full px-3 py-2 text-sm text-content transition-all border-ui-border-medium disabled:opacity-60"
+              >
+                <option value="">
+                  {selectedSupplierBrands.length === 0
+                    ? 'Este proveedor no tiene marcas activas'
+                    : 'Selecciona una marca...'}
+                </option>
+                {selectedSupplierBrands.map((brand) => (
+                  <option key={brand.id} value={brand.id}>
+                    {brand.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+        />
       )}
 
       {needsCustomer && currentThirdPartyId && (

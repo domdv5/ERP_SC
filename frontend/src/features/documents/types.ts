@@ -95,6 +95,8 @@ export interface CreateDocumentPayload {
   sellerId?: string
   // Solo compras (CM), obligatorio: quién recibió la mercancía.
   receiverId?: string
+  // Solo compras (CM), obligatoria: marca activa del proveedor.
+  brandId?: string
   warehouseId?: string
   sourceBinId?: string
   destWarehouseId?: string
