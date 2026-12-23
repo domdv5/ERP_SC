@@ -74,6 +74,7 @@ export interface StockByWarehouse extends WarehouseQuantity {
 }
 
 export interface ProductListItem extends ProductDetail {
+  brand: ProductBrand & { supplier: { thirdParty: { name: string } } };
   stockByWarehouse: StockByWarehouse[];
   totalStock: number;
   reservedQuantity: number;
